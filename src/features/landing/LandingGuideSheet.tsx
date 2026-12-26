@@ -1,6 +1,7 @@
-import { Check, CircleHelp, Download, LoaderCircle, MapPin, Shield, Smartphone, Wifi } from 'lucide-react';
+import { Check, CircleHelp, Download, LoaderCircle, MapPin, Smartphone, Wifi } from 'lucide-react';
 import Sheet from '@/components/ui/Sheet';
-import { APP_NAME, MAX_PHOTOS } from '@/lib/constants';
+import SadewaHeadIcon from '@/components/ui/SadewaHeadIcon';
+import { APP_NAME, APP_TAGLINE, APP_VERSION, DEVELOPER_PHOTO, DEVELOPER_ROLE, MAX_PHOTOS } from '@/lib/constants';
 import { useInstallPrompt } from '@/components/pwa/useInstallPrompt';
 
 interface LandingGuideSheetProps {
@@ -64,7 +65,7 @@ function TipIcon({ name }: { name: GuideTip['icon'] }) {
   const cls = 'w-4 h-4';
   if (name === 'wifi') return <Wifi className={cls} />;
   if (name === 'mapPin') return <MapPin className={cls} />;
-  return <Shield className={cls} />;
+  return <SadewaHeadIcon className={cls} />;
 }
 
 /** Panduan pelaporan — dibuka dari halaman awal. */
@@ -92,7 +93,7 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
       <div className="space-y-5">
         <div className="rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 px-4 py-4">
           <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--wa-accent-rgb),0.2)] bg-[rgba(var(--wa-accent-rgb),0.12)] px-2.5 py-1 text-[11px] font-bold text-[var(--wa-text)] mb-2.5">
-            <Shield className="w-3.5 h-3.5" />
+            <SadewaHeadIcon className="w-3.5 h-3.5" />
             <span>{APP_NAME}</span>
           </div>
           <p className="text-sm text-[var(--wa-text-muted)] leading-relaxed">
@@ -164,6 +165,26 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
             )}
           </div>
         ) : null}
+
+        <div className="rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/40 px-4 py-4">
+          <div className="flex items-center gap-2 mb-3">
+            <SadewaHeadIcon className="w-4 h-4 text-[var(--wa-accent)]" />
+            <h3 className="text-sm font-semibold text-[var(--wa-text)]">Info Sistem</h3>
+          </div>
+          <div className="flex items-center gap-3 rounded-xl border border-[var(--wa-border)]/60 bg-[var(--wa-panel)]/60 p-3">
+            <img
+              src={DEVELOPER_PHOTO}
+              alt="Ahmad Basith"
+              className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[var(--wa-border)]"
+              loading="lazy"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--wa-text-muted)]">{APP_NAME} · {APP_VERSION}</p>
+              <p className="mt-0.5 text-[13px] font-semibold text-[var(--wa-text)] leading-snug">{APP_TAGLINE}</p>
+              <p className="mt-1 text-[12px] text-[var(--wa-text-muted)]"><span className="font-medium text-[var(--wa-text)]">Ahmad Basith</span> <span className="opacity-70">·</span> {DEVELOPER_ROLE}</p>
+            </div>
+          </div>
+        </div>
       </div>
     </Sheet>
   );
