@@ -96,7 +96,7 @@ export default function PhotoTile({
           </div>
 
           <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm">
+            <span className="grid h-10 w-10 place-items-center rounded-full bg-white/92 text-slate-700 ring-1 ring-black/10 shadow-sm backdrop-blur-sm dark:bg-slate-950/60 dark:text-white dark:ring-white/20">
               <Maximize2 className="w-5 h-5" />
             </span>
           </span>

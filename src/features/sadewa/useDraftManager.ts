@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../core/AppContext';
 import { apiFetch, parallelLimit, withRetry } from '../core/apiClient';
 import { formatExifTime } from '../core/exif';
@@ -51,8 +51,8 @@ function nextId() {
 }
 
 export function useDraftManager(opts?: { getDynamicValues?: () => Record<string, string> }) {
-  const getDynamicValuesRef = useRef(opts?.getDynamicValues);
-  getDynamicValuesRef.current = opts?.getDynamicValues;
+  const getDynamicValuesRef = useRef<(() => Record<string, string>) | undefined>(undefined);
+  useEffect(() => { getDynamicValuesRef.current = opts?.getDynamicValues; });
   const {
     scope,
     photos,
@@ -313,8 +313,4 @@ export function useDraftManager(opts?: { getDynamicValues?: () => Record<string,
     loadDraft,
     removeDraft,
   };
-}
-
-function categoryLabel(scope: string): string {
-  return scope === 'sadewa' ? 'Sadewa' : scope;
 }

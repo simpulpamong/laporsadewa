@@ -49,14 +49,27 @@ export function valueAsText(value: FieldValue | undefined): string {
   return String(value ?? '');
 }
 
+function looksLikeTemplateGarbage(field: DynamicFormatField, value: string): boolean {
+  const v = String(value || '').trim();
+  if (!v) return false;
+  if (/\{\{?\s*[\w.-]+\s*\}?\}/.test(v)) return true; // unresolved template token
+  if (/^(?:tanggal|lokasi|hari|waktu|jam|personil|keterangan|yang melaporkan)\s*[:ï¼š-]*$/i.test(v)) return true;
+  const label = String(field.label || '').trim().toLowerCase();
+  if (label && v.toLowerCase() === label) return true;
+  if (/demikian laporan|nama\/jabatan|isi .*secara lengkap|tulis .*lengkap/i.test(v) && v.length > 40) return true;
+  // value that is only punctuation/labels remnants
+  if (/^[\s:;,.()/-]+$/.test(v)) return true;
+  return false;
+}
+
 export function normalizeFieldValue(field: DynamicFormatField, raw: unknown): FieldValue {
   const type = effectiveFieldType(field);
   if (type === 'checklist') {
-    if (Array.isArray(raw)) return raw.map(item => String(item ?? '').trim()).filter(Boolean);
-    return String(raw ?? '')
-      .split(/\s*,\s*|\s*;\s*/)
-      .map(item => item.trim())
-      .filter(Boolean);
+    const items = (Array.isArray(raw) ? raw : String(raw ?? '').split(/\s*,\s*|\s*;\s*/))
+      .map(item => String(item ?? '').trim())
+      .filter(Boolean)
+      .filter(item => !looksLikeTemplateGarbage(field, item));
+    return items;
   }
   if (type === 'date') {
     const value = String(raw ?? '').trim();
@@ -79,7 +92,8 @@ export function normalizeFieldValue(field: DynamicFormatField, raw: unknown): Fi
     }
     return '';
   }
-  return String(raw ?? '');
+  const value = String(raw ?? '');
+  return looksLikeTemplateGarbage(field, value) ? '' : value;
 }
 
 /** Pisahkan nilai datetime lokal menjadi pasangan tanggal & jam untuk picker. */
@@ -119,7 +133,11 @@ export function mergeParsedText(
   base: FieldValues,
 ): FieldValues {
   const next: FieldValues = { ...base };
-  if (!String(text || '').trim()) return next;
+  const source = String(text || '').trim();
+  if (!source) return next;
+  // Jangan parse template WA mentah (placeholder {key}) sebagai isi laporan.
+  const unresolved = source.match(/\{\{?\s*[\w.-]+\s*\}?\}/g) || [];
+  if (unresolved.length > 0) return next;
   try {
     const parsed = parseDynamic(text, format);
     for (const field of fields) {

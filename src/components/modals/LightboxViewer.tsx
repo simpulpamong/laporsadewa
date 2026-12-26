@@ -28,8 +28,10 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const zoomRef = useRef(1);
   const panRef = useRef({ x: 0, y: 0 });
   const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
+  const mouseDragRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const pinchRef = useRef<{ distance: number; startZoom: number } | null>(null);
   const rafRef = useRef<number | null>(null);
+  const [dragging, setDragging] = useState(false);
   const [zoomByIndex, setZoomByIndex] = useState<Record<number, number>>({});
   const photo = index !== null ? photos[index] : null;
   const zoom = index !== null ? (zoomByIndex[index] ?? 1) : 1;
@@ -269,7 +271,25 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           </button>
         ) : null}
 
-        <div ref={viewportRef} className={cn('flex h-full w-full items-center justify-center overflow-hidden touch-none', zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default')}>
+        <div
+          ref={viewportRef}
+          className={cn('flex h-full w-full items-center justify-center overflow-hidden touch-none select-none', zoom > 1 ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-default')}
+          onMouseDown={(e) => {
+            if (zoomRef.current <= 1 || e.button !== 0) return;
+            e.preventDefault();
+            mouseDragRef.current = { x: e.clientX, y: e.clientY, panX: panRef.current.x, panY: panRef.current.y };
+            setDragging(true);
+          }}
+          onMouseMove={(e) => {
+            const drag = mouseDragRef.current;
+            if (!drag || zoomRef.current <= 1) return;
+            panRef.current = { x: drag.panX + (e.clientX - drag.x), y: drag.panY + (e.clientY - drag.y) };
+            if (rafRef.current) cancelAnimationFrame(rafRef.current);
+            rafRef.current = requestAnimationFrame(() => applyTransform(zoomRef.current, panRef.current));
+          }}
+          onMouseUp={() => { mouseDragRef.current = null; setDragging(false); }}
+          onMouseLeave={() => { mouseDragRef.current = null; setDragging(false); }}
+        >
           {photo.data ? (
             <img
               ref={imgRef}
