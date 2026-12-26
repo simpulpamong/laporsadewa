@@ -118,7 +118,7 @@ export default function PhotoTile({
                   a.download = `SADEWA_Foto${index + 1}_${stampCompact()}.jpg`;
                   a.click();
                 })}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/92 text-slate-700 ring-1 ring-black/10 shadow-sm backdrop-blur-sm transition-colors hover:bg-white dark:bg-slate-950/60 dark:text-white dark:ring-white/20 dark:hover:bg-slate-950/80"
                 aria-label={`Unduh foto ${index + 1}`}
                 title="Unduh"
               >
