@@ -37,7 +37,7 @@ export default function SettingsSheet() {
       size="lg"
     >
       {/* Category info card */}
-      <div className="flex items-center gap-3 p-3.5 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 mb-5">
+      <div className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] mb-4 shadow-sm">
         <img src={catLogo} alt="" className="w-9 h-9 rounded-lg object-contain" />
         <div className="min-w-0">
           <strong className="block text-sm font-semibold text-[var(--wa-text)]">{category.name}</strong>

@@ -86,6 +86,40 @@ export function getStoredTheme(): ThemeMode {
   return 'dark';
 }
 
+/** Warna status bar / title bar PWA: mengikuti topbar terang/gelap. */
+function themeColorMeta(isLight: boolean): string {
+  if (!isLight) return '#202c33';
+  const mobile = typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 767px)').matches;
+  return '#f0f2f5';
+}
+
+let metaThemeBound = false;
+
+/** Sinkronkan meta theme-color + warna kanvas dengan tema & ukuran layar aktif. */
+export function syncThemeChrome(isLight?: boolean): void {
+  if (typeof document === 'undefined') return;
+  const light = isLight ?? document.documentElement.classList.contains('light-mode');
+  const metaTheme = document.getElementById('theme-color-meta') || document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', themeColorMeta(light));
+  const canvas = light ? '#f0f2f5' : '#0b141a';
+  document.documentElement.style.backgroundColor = canvas;
+  if (document.body) document.body.style.backgroundColor = canvas;
+
+  if (!metaThemeBound && typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    metaThemeBound = true;
+    try {
+      const mq = window.matchMedia('(max-width: 767px)');
+      const onChange = () => syncThemeChrome();
+      if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
+      else if (typeof (mq as MediaQueryList & { addListener?: (fn: () => void) => void }).addListener === 'function') {
+        (mq as MediaQueryList & { addListener?: (fn: () => void) => void }).addListener?.(onChange);
+      }
+    } catch { /* matchMedia tidak tersedia */ }
+  }
+}
+
 /**
  * Menerapkan tema pada <html> (satu-satunya sumber kebenaran) serta
  * menyinkronkan meta theme-color pada browser.
@@ -102,8 +136,7 @@ export function applyThemeToDOM(theme: ThemeMode): void {
   const prev = root.classList.contains('light-mode');
   if (prev === isLight) {
     // Tetap sinkronkan meta (aman), tapi hindari kerja DOM tak perlu.
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f5f7fc' : '#080d18');
+    syncThemeChrome(isLight);
     return;
   }
 
@@ -115,10 +148,7 @@ export function applyThemeToDOM(theme: ThemeMode): void {
   document.body?.classList.remove('light-mode', 'dark');
   root.style.colorScheme = isLight ? 'light' : 'dark';
 
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute('content', isLight ? '#f5f7fc' : '#080d18');
-  }
+  syncThemeChrome(isLight);
 
   // Lepas pengunci transisi setelah frame berikutnya.
   requestAnimationFrame(() => {

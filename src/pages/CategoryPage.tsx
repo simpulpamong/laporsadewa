@@ -27,7 +27,7 @@ function humanizeSlug(slug?: string) {
 function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle: string; embedded?: boolean }) {
   const { theme, toggleTheme } = useTheme();
   return (
-    <header className="wa-mobile-header sticky top-0 z-40 -mx-[max(14px,env(safe-area-inset-left))] px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2 mb-0 border-b border-[var(--wa-border)]">
+    <header className="wa-mobile-header relative z-40 w-full shrink-0 px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2 mb-0 border-b border-[var(--wa-border)]">
       <div className="flex items-center justify-between gap-2 min-h-[52px]">
         <div className="flex items-center gap-1.5 min-w-0">
           <Link
@@ -81,12 +81,12 @@ function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
           type="button"
           disabled
           aria-label="Reset laporan"
-          className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[var(--wa-shadow)] opacity-45"
+          className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[0_2px_8px_rgba(11,20,26,.14)] opacity-45"
         >
           <Trash2 className="h-[20px] w-[20px]" />
         </button>
 
-        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[var(--wa-shadow)]">
+        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[0_2px_8px_rgba(11,20,26,.14)]">
           <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
             Memuat laporan...
           </span>
@@ -106,66 +106,80 @@ function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
   );
 }
 
-/** Hanya isi form/foto di bawah topbar yang skeleton. */
+/** Hanya isi form/foto di bawah topbar yang skeleton (bentuk bubble chat). */
+function LoadingChatIntro({ title }: { title: string }) {
+  return (
+    <div className="mb-3 flex flex-col items-center gap-2.5 pt-1">
+      <span className="wa-date-chip">HARI INI</span>
+      <div className="wa-notice-bubble max-w-[min(92%,560px)] rounded-[12px] px-3.5 py-2 text-center shadow-sm">
+        <p className="m-0 text-[12px] leading-relaxed">
+          <span className="font-medium">{title}</span> — isi data dengan lengkap, lalu lampirkan foto dan kirim.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function FormContentSkeleton() {
   return (
     <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
-      <div className={cn(sectionCardClass, 'overflow-hidden bg-[var(--wa-panel)] border-[var(--wa-border)]')}>
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--wa-border)]">
-          <Shimmer className="w-9 h-9 !rounded-full" />
-          <div className="flex-1 space-y-1.5">
-            <Shimmer className="w-32 h-4" />
-            <Shimmer className="w-20 h-3" />
-          </div>
-          <Shimmer className="w-20 h-8 !rounded-full" />
-        </div>
-        <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--wa-border)] space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <Shimmer className="w-28 h-3" />
-            <Shimmer className="w-10 h-3" />
-          </div>
-          <Shimmer className="h-1.5 w-full !rounded-full" />
-          <div className="flex gap-2">
-            <Shimmer className="h-9 w-24 !rounded-full" />
-            <Shimmer className="h-9 w-20 !rounded-full" />
-            <Shimmer className="h-9 w-24 !rounded-full" />
-          </div>
-        </div>
-        <div className="p-4 sm:p-5 space-y-3">
-          {[...Array(5)].map((_, i) => (
-            <div key={i} className="rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-3">
-                <Shimmer className="w-24 h-3" />
-                <Shimmer className="w-12 h-3" />
-              </div>
-              <Shimmer className={i >= 3 ? 'h-24 w-full' : 'h-11 w-full'} />
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <div className="wa-bubble flex w-full max-w-[460px] min-w-0 flex-col gap-2.5 self-start px-3.5 py-3">
+          <div className="flex items-center gap-2.5">
+            <Shimmer className="h-8 w-8 shrink-0 !rounded-full" />
+            <div className="flex-1 space-y-1.5">
+              <Shimmer className="h-3.5 w-28" />
+              <Shimmer className="h-2.5 w-16" />
             </div>
-          ))}
+            <Shimmer className="h-6 w-24 !rounded-full" />
+          </div>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between">
+              <Shimmer className="h-2.5 w-24" />
+              <Shimmer className="h-2.5 w-8" />
+            </div>
+            <Shimmer className="h-1.5 w-full !rounded-full" />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Shimmer className="h-9 w-full !rounded-full" />
+            <Shimmer className="h-9 w-full !rounded-full" />
+          </div>
         </div>
+        {[...Array(5)].map((_, i) => (
+          <div key={i} className="wa-bubble-sent w-full space-y-2 px-3.5 py-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <Shimmer className="h-3 w-24" />
+              <Shimmer className="h-3 w-3 !rounded-full" />
+            </div>
+            <Shimmer className={i >= 3 ? 'h-20 w-full' : 'h-10 w-full'} />
+          </div>
+        ))}
       </div>
 
-      <div className="space-y-4">
-        <div className={cn(sectionCardClass, 'overflow-hidden bg-[var(--wa-panel)] border-[var(--wa-border)]')}>
-          <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--wa-border)]">
-            <Shimmer className="w-9 h-9 !rounded-full" />
+      <div className="flex min-w-0 flex-col gap-2.5">
+        <div className="wa-bubble flex w-full max-w-[460px] min-w-0 flex-col gap-2.5 self-start px-3.5 py-3">
+          <div className="flex items-center gap-2.5">
+            <Shimmer className="h-8 w-8 shrink-0 !rounded-full" />
             <div className="flex-1 space-y-1.5">
-              <Shimmer className="w-36 h-4" />
-              <Shimmer className="w-24 h-3" />
+              <Shimmer className="h-3.5 w-32" />
+              <Shimmer className="h-2.5 w-20" />
             </div>
-            <Shimmer className="w-12 h-6 !rounded-full" />
+            <Shimmer className="h-6 w-12 !rounded-full" />
           </div>
-          <div className="p-4 sm:p-5 space-y-4">
-            <Shimmer className="h-14 w-full !rounded-2xl" />
-            <div className="grid grid-cols-2 gap-3">
-              <Shimmer className="h-20 !rounded-2xl" />
-              <Shimmer className="h-20 !rounded-2xl" />
-            </div>
-            <Shimmer className="h-36 w-full !rounded-2xl" />
-          </div>
+          <Shimmer className="h-8 w-full" />
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Shimmer className="h-12 !rounded-full" />
-          <Shimmer className="h-12 !rounded-full" />
+        <div className="wa-bubble-sent flex w-full min-w-0 flex-col gap-3 px-3.5 py-3">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Shimmer className="h-[78px] w-full !rounded-xl" />
+            <Shimmer className="h-[78px] w-full !rounded-xl" />
+          </div>
+          <Shimmer className="h-36 w-full !rounded-2xl" />
+        </div>
+        <div className="wa-bubble-sent w-full min-w-0 px-3.5 py-3">
+          <div className="grid grid-cols-2 gap-2.5">
+            <Shimmer className="h-10 w-full !rounded-full" />
+            <Shimmer className="h-10 w-full !rounded-full" />
+          </div>
         </div>
       </div>
     </div>
@@ -241,10 +255,11 @@ export default function CategoryPage() {
           </div>
           <div className="relative flex flex-1 min-w-0 h-full min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)]">
             <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+            <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} embedded />
             <div className="relative z-[1] flex-1 min-h-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
               <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
-                <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} embedded />
                 <div className="h-4" />
+                <LoadingChatIntro title={loadingTitle} />
                 <FormContentSkeleton />
               </main>
             </div>
@@ -257,9 +272,9 @@ export default function CategoryPage() {
       /* Mobile: topbar + submit bar sudah terbentuk, hanya isi form yang skeleton */
       <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-[var(--wa-app-bg)]">
         <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+        <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} />
         <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
           <main className="mx-auto flex min-h-full w-full min-w-0 flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
-            <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} />
             <div className="h-4" />
             <FormContentSkeleton />
           </main>

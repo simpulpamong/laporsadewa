@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Crosshair, LoaderCircle, MapPin, X } from 'lucide-react';
+import { Crosshair, LoaderCircle, MapPin } from 'lucide-react';
 import LocationPickerModal from './location/LocationPickerModal';
 import {
   describeGeoError,
@@ -51,8 +51,6 @@ export default function LocationPickerField({
   const [quickNote, setQuickNote] = useState('');
 
   const parsed = useMemo(() => parseLocationValue(value), [value]);
-  const hasValue = Boolean(String(value || '').trim());
-
   const openPicker = useCallback(() => {
     setQuickError('');
     setQuickNote('');
@@ -89,7 +87,7 @@ export default function LocationPickerField({
     }
   }, [locating, disabled, onChange]);
 
-  const inputCls = 'w-full min-h-[50px] h-[50px] rounded-[10px] border border-[var(--wa-border)]/70 bg-[var(--wa-panel)]/45 text-[15px] text-[var(--wa-text)] px-[14px] pr-11 py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--wa-text-muted)] dark:placeholder:text-[var(--wa-text-muted)] hover:border-[rgba(134,150,160,0.35)] focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[var(--wa-accent)]/10 disabled:opacity-45 disabled:cursor-not-allowed text-ellipsis';
+  const inputCls = 'w-full min-h-[50px] h-[50px] rounded-[10px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] text-[15px] text-[var(--wa-bubble-out-text)] px-[14px] pr-11 py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--wa-text-muted)] dark:placeholder:text-[var(--wa-text-muted)] hover:border-[rgba(134,150,160,0.35)] focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[var(--wa-accent)]/10 disabled:opacity-45 disabled:cursor-not-allowed text-ellipsis';
 
   return (
     <>
@@ -109,22 +107,7 @@ export default function LocationPickerField({
             }}
             aria-describedby={id ? `${id}-hint` : undefined}
           />
-          {hasValue ? (
-            <button
-              type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors"
-              onClick={() => {
-                onChange('');
-                setQuickNote('');
-                setQuickError('');
-              }}
-              aria-label="Kosongkan lokasi"
-              title="Kosongkan lokasi"
-              disabled={disabled}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          ) : null}
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +115,7 @@ export default function LocationPickerField({
             type="button"
             onClick={openPicker}
             disabled={disabled}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] disabled:opacity-50"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-bubble-out-text)] transition-colors hover:bg-[var(--wa-sent-surface-hover)] disabled:opacity-50"
           >
             <MapPin className="w-4 h-4 text-[var(--wa-text)]" /> Pilih di Peta
           </button>
@@ -140,7 +123,7 @@ export default function LocationPickerField({
             type="button"
             onClick={() => void pickDeviceLocation()}
             disabled={disabled || locating}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] disabled:opacity-50"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-bubble-out-text)] transition-colors hover:bg-[var(--wa-sent-surface-hover)] disabled:opacity-50"
           >
             {locating ? <LoaderCircle className="w-4 h-4 animate-spin-custom" /> : <Crosshair className="w-4 h-4 text-[var(--wa-text)]" />}
             {locating ? 'Mencari lokasi…' : 'Lokasi Saya'}

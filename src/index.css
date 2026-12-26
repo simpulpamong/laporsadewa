@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+@import "./styles/wa-polish.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -12,7 +13,7 @@
 }
 
 @layer base {
-  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: -webkit-fill-available; scroll-behavior: auto; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; height: -webkit-fill-available; scroll-behavior: auto; background-color: var(--wa-app-bg); }
   body {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -23,15 +24,24 @@
     min-height: -webkit-fill-available;
     -webkit-tap-highlight-color: transparent;
     overflow-x: clip;
-    @apply bg-slate-950 text-slate-100;
+    background-color: var(--wa-app-bg);
+    color: var(--wa-text);
   }
   *, *::before, *::after { box-sizing: border-box; }
   #root { min-height: 100vh; min-height: -webkit-fill-available; width: 100%; overflow-x: clip; }
+  @keyframes wa-route-enter {
+    from { opacity: .72; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  #root.route-changing { animation: wa-route-enter .18s ease-out both; }
+  @media (prefers-reduced-motion: reduce) {
+    #root.route-changing { animation: none; }
+  }
   :focus-visible { outline: 2px solid var(--wa-accent); outline-offset: 2px; }
   button, input, textarea, select { font: inherit; }
 }
 
-html.light-mode body { @apply bg-slate-50 text-slate-900; }
+html.light-mode body { background-color: var(--wa-app-bg); color: var(--wa-text); }
 
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -266,7 +276,15 @@ html.light-mode ::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.
   --wa-btn-disabled: #54656f;
   --wa-bubble-bg: #202c33;
   --wa-bubble-border: rgba(255, 255, 255, 0.05);
-  --wa-bubble-out-bg: #005c4b;
+  --wa-bubble-out-bg: #26343b;
+  --wa-bubble-out-border: rgba(255, 255, 255, 0.08);
+  --wa-bubble-out-text: #e9edef;
+  --wa-bubble-out-muted: rgba(233, 237, 239, 0.72);
+  --wa-bubble-out-accent: #9ff5dd;
+  --wa-sent-surface: rgba(255, 255, 255, 0.07);
+  --wa-sent-surface-hover: rgba(255, 255, 255, 0.13);
+  --wa-sent-surface-strong: rgba(255, 255, 255, 0.11);
+  --wa-sent-surface-border: rgba(255, 255, 255, 0.16);
   --wa-date-bg: #182229;
   --wa-date-text: #8696a0;
   --wa-tab-bg: #202c33;
@@ -280,6 +298,11 @@ html.light-mode ::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.
   --wa-danger-text: #fb7185;
   --wa-danger-bg: rgba(244, 63, 94, 0.10);
   --wa-danger-border: rgba(244, 63, 94, 0.30);
+  --wa-preview-bg: #efeae2;
+  --wa-preview-pattern: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.025) 1px, transparent 0);
+  --wa-preview-date-bg: #182229;
+  --wa-preview-bubble: #26343b;
+  --wa-preview-text: #e9edef;
 }
 html.light-mode {
   --wa-app-bg: #f0f2f5;
@@ -310,6 +333,14 @@ html.light-mode {
   --wa-bubble-bg: #ffffff;
   --wa-bubble-border: rgba(11, 20, 26, 0.06);
   --wa-bubble-out-bg: #d9fdd3;
+  --wa-bubble-out-border: rgba(11, 20, 26, 0.07);
+  --wa-bubble-out-text: #111b21;
+  --wa-bubble-out-muted: #54656f;
+  --wa-bubble-out-accent: #007a63;
+  --wa-sent-surface: rgba(255, 255, 255, 0.55);
+  --wa-sent-surface-hover: rgba(255, 255, 255, 0.85);
+  --wa-sent-surface-strong: rgba(255, 255, 255, 0.78);
+  --wa-sent-surface-border: rgba(11, 20, 26, 0.10);
   --wa-date-bg: rgba(255, 255, 255, 0.92);
   --wa-date-text: #667781;
   --wa-tab-bg: #f0f2f5;
@@ -323,29 +354,34 @@ html.light-mode {
   --wa-danger-text: #be123c;
   --wa-danger-bg: #fff1f2;
   --wa-danger-border: #fecdd3;
+  --wa-preview-bg: #efeae2;
+  --wa-preview-pattern: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.025) 1px, transparent 0);
+  --wa-preview-date-bg: rgba(223,232,224,.9);
+  --wa-preview-bubble: #d9fdd3;
+  --wa-preview-text: #111b21;
 }
 
 /* Header */
 .wa-mobile-header {
   background: var(--wa-panel-header);
 }
-/* Mobile: green header in light mode like WhatsApp Android */
+/* Light mode uses the same clean WhatsApp Web header on every viewport. */
 @media (max-width: 767px) {
   html.light-mode .wa-mobile-header {
-    background: #008069;
-    color: #fff;
+    background: #f0f2f5;
+    color: #111b21;
   }
   html.light-mode .wa-mobile-header .wa-mobile-header-title {
-    color: #fff !important;
+    color: #111b21 !important;
   }
   html.light-mode .wa-mobile-header .wa-mobile-header-muted {
-    color: rgba(255,255,255,.85) !important;
+    color: #667781 !important;
   }
   html.light-mode .wa-mobile-header .wa-mobile-header-icon {
-    color: #fff !important;
+    color: #54656f !important;
   }
   html.light-mode .wa-mobile-header .wa-mobile-header-icon:hover {
-    background: rgba(255,255,255,.12);
+    background: rgba(134,150,160,.12);
   }
 }
 /* Desktop: light mode keeps clean white header like WhatsApp Web */
@@ -407,11 +443,11 @@ html.light-mode .wa-chat-pattern {
   content: '';
   position: absolute;
   top: -1px;
-  left: -8px;
+  left: -6px;
   width: 8px;
-  height: 13px;
+  height: 11px;
   background: var(--wa-bubble-bg);
-  clip-path: path('M1.533 3.568 L8 12.193 V1 H2.812 C1.042 1 .474 2.156 1.533 3.568 Z');
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
   pointer-events: none;
 }
 html.light-mode .wa-bubble {
@@ -429,11 +465,11 @@ html.light-mode .wa-bubble {
   content: '';
   position: absolute;
   top: -1px;
-  right: -8px;
+  right: -6px;
   width: 8px;
-  height: 13px;
+  height: 11px;
   background: var(--wa-bubble-out-bg);
-  clip-path: path('M5.188 1 H0 v11.193 l6.467 -8.625 C7.526 2.156 6.958 1 5.188 1 Z');
+  clip-path: polygon(0 0, 100% 0, 0 100%);
   pointer-events: none;
 }
 html.light-mode .wa-bubble-out {
@@ -443,8 +479,9 @@ html.light-mode .wa-bubble-out {
 /* Bubble pengirim dengan warna netral (bukan hijau), tail kanan atas */
 .wa-bubble-sent {
   position: relative;
-  background: var(--wa-bubble-bg);
-  border: 1px solid var(--wa-bubble-border);
+  background: var(--wa-bubble-out-bg);
+  border: 1px solid var(--wa-bubble-out-border);
+  color: var(--wa-bubble-out-text);
   border-radius: 12px 0 12px 12px;
   box-shadow: 0 1px 1px rgba(11, 20, 26, 0.18);
 }
@@ -452,11 +489,11 @@ html.light-mode .wa-bubble-out {
   content: '';
   position: absolute;
   top: -1px;
-  right: -8px;
+  right: -6px;
   width: 8px;
-  height: 13px;
-  background: var(--wa-bubble-bg);
-  clip-path: path('M5.188 1 H0 v11.193 l6.467 -8.625 C7.526 2.156 6.958 1 5.188 1 Z');
+  height: 11px;
+  background: var(--wa-bubble-out-bg);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
   pointer-events: none;
 }
 
@@ -1326,10 +1363,11 @@ input.loc-field-textarea { text-overflow: ellipsis; }
    ═══════════════════════════════════════════════════════════════ */
 html.light-mode {
   color-scheme: light;
+  background-color: #f0f2f5;
 }
 html.light-mode body {
-  background: #f3f6fb !important;
-  color: #0f172a !important;
+  background: #f0f2f5 !important;
+  color: #111b21 !important;
 }
 /* Surfaces */
 html.light-mode .bg-slate-950 { background-color: #f3f6fb !important; }

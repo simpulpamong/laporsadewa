@@ -76,6 +76,7 @@ export default function PickerShell({
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState<PopoverPosition | null>(null);
+  const { container, scoped } = usePortalScope();
 
   const updatePosition = useCallback(() => {
     if (sheetMode) return;
@@ -90,8 +91,14 @@ export default function PickerShell({
     );
     const spaceBelow = window.innerHeight - rect.bottom - gutter;
     const spaceAbove = rect.top - gutter;
-    const preferUp = spaceBelow < Math.min(380, window.innerHeight * 0.56) && spaceAbove > spaceBelow;
-    const available = preferUp ? spaceAbove : spaceBelow;
+    // Keep every picker below the fixed chat topbar. A picker may open upward only
+    // when there is enough room above the 68px header; otherwise it stays below
+    // the field and becomes scrollable inside its viewport-safe max height.
+    const headerInset = scoped ? 76 : 8;
+    const preferUp = spaceBelow < Math.min(380, window.innerHeight * 0.56)
+      && spaceAbove > spaceBelow
+      && rect.top - Math.min(380, window.innerHeight * 0.56) > headerInset;
+    const available = preferUp ? spaceAbove : Math.max(180, window.innerHeight - Math.max(rect.bottom + 8, headerInset) - gutter);
     const maxHeight = Math.max(240, Math.min(available, window.innerHeight - gutter * 2));
     setPosition(
       preferUp
@@ -106,6 +113,16 @@ export default function PickerShell({
     const timer = window.setTimeout(updatePosition, 40);
     return () => window.clearTimeout(timer);
   }, [open, updatePosition]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOtherPicker = (event: Event) => {
+      if ((event as CustomEvent<{ owner?: HTMLElement }>).detail?.owner !== panelRef.current) onClose();
+    };
+    document.addEventListener('sadewa:picker-open', onOtherPicker);
+    document.dispatchEvent(new CustomEvent('sadewa:picker-open', { detail: { owner: panelRef.current } }));
+    return () => document.removeEventListener('sadewa:picker-open', onOtherPicker);
+  }, [open, onClose]);
 
   useEffect(() => {
     if (!open) return;
@@ -152,7 +169,6 @@ export default function PickerShell({
     return () => window.clearTimeout(timer);
   }, [open]);
 
-  const { container, scoped } = usePortalScope();
   if (!open || typeof document === 'undefined') return null;
   const target = (scoped && container) ? container : document.body;
 

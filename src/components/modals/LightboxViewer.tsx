@@ -101,7 +101,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           <img
             src={photo.data}
             alt={`Foto ${index + 1}`}
-            className="max-w-full max-h-full rounded-xl object-contain shadow-2xl select-none"
+            className="block h-auto w-auto max-w-full max-h-[min(68dvh,720px)] rounded-2xl border border-white/10 object-contain shadow-[0_18px_60px_rgba(0,0,0,.45)] select-none"
             draggable={false}
           />
         ) : (

@@ -1,0 +1,85 @@
+/* Unified WhatsApp form controls and picker surfaces. */
+html:not(.light-mode) {
+  --wa-picker-surface: #202c33;
+  --wa-picker-control: #26343b;
+  --wa-picker-hover: #2f4048;
+  --wa-picker-border: rgba(134,150,160,.22);
+  --wa-picker-text: #e9edef;
+  --wa-picker-muted: #8696a0;
+  --wa-picker-hand: #7fc9b7;
+  --wa-notice-bg: #332b1d;
+  --wa-notice-text: #f2d99a;
+}
+html.light-mode {
+  --wa-picker-surface: #ffffff;
+  --wa-picker-control: #f0f2f5;
+  --wa-picker-hover: #e9edef;
+  --wa-picker-border: #d9e0e3;
+  --wa-picker-text: #111b21;
+  --wa-picker-muted: #667781;
+  --wa-picker-hand: #008069;
+  --wa-notice-bg: #fff3cd;
+  --wa-notice-text: #6b5520;
+}
+
+/* Picker and location legacy selectors use fixed dark colors; normalize them to app tokens. */
+.calendar-nav-btn,
+.calendar-month-cell,
+.calendar-year-cell,
+.analog-time-display,
+.loc-search-box,
+.loc-recent-chip,
+.loc-address-panel {
+  background: var(--wa-picker-control) !important;
+  border-color: var(--wa-picker-border) !important;
+  color: var(--wa-picker-text) !important;
+}
+.calendar-nav-btn:hover,
+.calendar-month-cell:hover,
+.calendar-year-cell:hover,
+.loc-recent-chip:hover { background: var(--wa-picker-hover) !important; color: var(--wa-picker-text) !important; }
+.calendar-period-btn, .calendar-day, .analog-time-part, .analog-num,
+.loc-search-box input, .loc-panel-title, .loc-modal-head h2 { color: var(--wa-picker-text); }
+.calendar-weekdays span, .calendar-day.is-outside, .analog-time-sep,
+.analog-time-wib, .analog-num.is-inner, .loc-search-box > svg,
+.loc-search-box input::placeholder { color: var(--wa-picker-muted); }
+.calendar-day:hover:not(:disabled):not(.is-selected) { background: var(--wa-picker-hover); color: var(--wa-picker-text); }
+
+.loc-modal, .loc-search-results { background: var(--wa-picker-surface) !important; border-color: var(--wa-picker-border) !important; }
+.loc-modal-head, .loc-modal-foot { border-color: var(--wa-picker-border) !important; background: var(--wa-picker-surface) !important; }
+.loc-modal-kicker, .loc-search-item-copy small, .loc-recents-label { color: var(--wa-picker-muted) !important; }
+.loc-search-item-copy strong { color: var(--wa-picker-text) !important; }
+.loc-search-item:hover { background: var(--wa-picker-hover) !important; }
+.loc-map-area, .map-canvas-wrap { border-color: var(--wa-picker-border) !important; }
+.loc-field-note.is-ok { color: var(--wa-success-text); background: var(--wa-success-bg); border-color: var(--wa-success-border); }
+.loc-field-note.is-error { color: var(--wa-danger-text); background: var(--wa-danger-bg); border-color: var(--wa-danger-border); }
+
+.wa-notice-bubble { background: var(--wa-notice-bg) !important; color: var(--wa-notice-text) !important; }
+
+.time-shell {
+  background: var(--wa-panel) !important;
+  color: var(--wa-text);
+}
+.time-shell .h-\[210px\] {
+  background: var(--wa-sent-surface);
+  border: 1px solid var(--wa-sent-surface-border);
+  box-shadow: inset 0 0 0 1px rgba(134,150,160,.05);
+}
+html.light-mode .wa-send-btn:not(:disabled) {
+  box-shadow: 0 3px 10px rgba(0,128,105,.28);
+}
+html.light-mode .wa-send-btn:disabled {
+  background: #9aa8ae;
+  color: #fff;
+  opacity: .9;
+}
+html.light-mode .wa-sent-surface-border {
+  border-color: #cbd5d9;
+}
+
+@media (max-width: 639px) {
+  .picker-shell-pop { max-width: calc(100vw - 20px); }
+  .loc-modal { max-width: 100%; }
+  .loc-modal-head, .loc-modal-body { padding-left: 1rem; padding-right: 1rem; }
+  .loc-map-area > .map-canvas-wrap { height: 240px; min-height: 220px; }
+}

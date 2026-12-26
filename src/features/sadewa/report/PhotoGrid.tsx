@@ -28,18 +28,18 @@ export default function PhotoGrid({ photos, settings, onOpen, onRemove, onMap, o
 
   if (photos.length === 0) {
     return (
-      <div className="col-span-full flex flex-col items-center justify-center gap-3 py-10 px-5 text-center rounded-2xl border border-dashed border-[var(--wa-border)] bg-[var(--wa-panel)]/40">
+      <div className="col-span-full flex flex-col items-center justify-center gap-3 py-9 px-5 text-center rounded-2xl border border-dashed border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)]">
         <div className="relative">
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.10)] border border-[rgba(var(--wa-accent-rgb),0.18)] text-[var(--wa-accent)]">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-[var(--wa-sent-surface-strong)] border border-[var(--wa-sent-surface-border)] text-[var(--wa-bubble-out-accent)]">
             <Camera className="w-7 h-7" />
           </div>
-          <span className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full bg-[var(--wa-panel)] border border-[var(--wa-border)] text-[var(--wa-text-muted)] shadow-sm">
+          <span className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full bg-[var(--wa-bubble-out-bg)] border border-[var(--wa-sent-surface-border)] text-[var(--wa-bubble-out-muted)] shadow-sm">
             <ImagePlus className="w-3.5 h-3.5" />
           </span>
         </div>
         <div>
-          <p className="text-[14px] font-semibold text-[var(--wa-text)]">Belum ada foto</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-[var(--wa-text-muted)] max-w-[260px]">
+          <p className="text-[14px] font-semibold text-[var(--wa-bubble-out-text)]">Belum ada foto</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-[var(--wa-bubble-out-muted)] max-w-[260px]">
             Tambahkan foto dokumentasi lewat tombol Kamera atau Galeri.
           </p>
         </div>

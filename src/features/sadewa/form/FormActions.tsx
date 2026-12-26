@@ -29,11 +29,11 @@ export default function FormActions({ controller, onPreview, onReview }: Props) 
 
   return (
     <div className="grid grid-cols-2 gap-2" aria-label="Aksi formulir">
-      <button type="button" onClick={onPreview} disabled={!previewText.trim()} className={ghostBtn}>
-        <WhatsAppIcon width={13} height={13} /> <span>Pratinjau</span>
+      <button type="button" onClick={onPreview} disabled={!previewText.trim()} className={ghostBtn} aria-label="Pratinjau WhatsApp" title="Pratinjau WhatsApp">
+        <WhatsAppIcon width={14} height={14} /> <span>Pratinjau<span className="hidden sm:inline"> WhatsApp</span></span>
       </button>
-      <button type="button" onClick={onReview} className={ghostBtn}>
-        <ClipboardCheck className="h-3.5 w-3.5" /> <span>Periksa</span>
+      <button type="button" onClick={onReview} className={ghostBtn} aria-label="Periksa isian" title="Periksa isian">
+        <ClipboardCheck className="h-4 w-4" /> <span>Periksa</span>
       </button>
     </div>
   );

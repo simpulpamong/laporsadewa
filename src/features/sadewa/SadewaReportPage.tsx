@@ -37,7 +37,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
   }, [busy, isProcessing]);
   const jumpToPhotos = useCallback(() => document.getElementById('dokumentasi-foto')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), []);
 
-  const draftButton = 'inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3.5 py-2.5 text-xs font-semibold text-[var(--wa-text-muted)] transition-colors hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] disabled:cursor-not-allowed disabled:opacity-50';
+  const draftButton = 'inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--wa-bubble-out-text)] transition-colors hover:bg-[var(--wa-sent-surface-hover)] disabled:cursor-not-allowed disabled:opacity-50';
 
   const chatIntro = (
     <div className="mb-3 flex flex-col items-center gap-2.5 pt-1">
@@ -59,9 +59,9 @@ export default function SadewaReportPage({ template = '', format = null, embedde
       <PortalScopeProvider container={paneEl} scoped={Boolean(paneEl)}>
         <div ref={paneRef} className="relative isolate h-full min-h-0 overflow-hidden bg-[var(--wa-app-bg)] flex flex-col">
           <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+          <BrandHeader embedded={embedded} />
           <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
-            <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
-              <BrandHeader embedded={embedded} />
+            <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-32 md:pb-6">
               <div className="h-4" />
               {chatIntro}
               <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
@@ -94,8 +94,9 @@ export default function SadewaReportPage({ template = '', format = null, embedde
   return (
     <div className="relative isolate min-h-dvh bg-[var(--wa-app-bg)]">
       <div className="wa-chat-pattern pointer-events-none absolute inset-0 -z-10 opacity-60" />
-      <main className="mx-auto flex min-h-dvh w-full max-w-[1240px] flex-col px-[max(14px,env(safe-area-inset-left))] pb-8">
-        <BrandHeader embedded={embedded} />
+      <div className="flex min-h-dvh w-full flex-col">
+        <BrandHeader embedded />
+        <main className="mx-auto flex min-h-0 w-full max-w-[1240px] flex-1 flex-col px-[max(14px,env(safe-area-inset-left))] pb-24 md:pb-8">
         <div className="h-4" />
         {chatIntro}
         <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
@@ -113,7 +114,8 @@ export default function SadewaReportPage({ template = '', format = null, embedde
           </PhotoManager>
         </div>
         <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" />
-      </main>
+        </main>
+      </div>
       <DraftSheet open={drafts.sheetOpen} loading={drafts.listing} error={drafts.listError} drafts={drafts.drafts} removing={drafts.removing} onClose={drafts.closeSheet} onLoad={drafts.loadDraft} onRemove={drafts.removeDraft} />
       <Modals />
       <SettingsSheet />

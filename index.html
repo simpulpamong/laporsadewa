@@ -8,7 +8,7 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/assets/sadewa.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/assets/sadewa.svg" />
-    <meta name="theme-color" content="#111b21" />
+    <meta name="theme-color" id="theme-color-meta" content="#202c33" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -37,6 +37,13 @@
           d.classList.toggle('light-mode',light);
           d.classList.toggle('dark',!light);
           d.style.colorScheme=light?'light':'dark';
+          var canvas=light?'#f0f2f5':'#0b141a';
+          d.style.backgroundColor=canvas;
+          if(document.body)document.body.style.backgroundColor=canvas;
+          var meta=document.getElementById('theme-color-meta')||document.querySelector('meta[name="theme-color"]');
+          if(meta){
+            meta.setAttribute('content', light?'#f0f2f5':'#202c33');
+          }
         }catch(e){}
       })();
     </script>

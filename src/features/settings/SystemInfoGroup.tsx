@@ -30,7 +30,7 @@ export default function SystemInfoGroup({ open, onToggle, categoryName }: Props)
       <a
         href={`https://wa.me/${APP_CONTACT_WA}`}
         target="_blank" rel="noreferrer"
-        className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-green-900/30 border border-green-700/30 text-green-400 text-sm font-semibold hover:bg-green-900/50 transition-colors mb-4"
+        className="group flex w-full items-center justify-center gap-2.5 rounded-xl border border-[rgba(var(--wa-accent-rgb),0.28)] bg-[rgba(var(--wa-accent-rgb),0.10)] px-4 py-3 text-sm font-semibold text-[var(--wa-accent)] shadow-sm transition-all hover:border-[rgba(var(--wa-accent-rgb),0.45)] hover:bg-[rgba(var(--wa-accent-rgb),0.16)] active:scale-[0.99] mb-4"
       >
         <WhatsAppIcon width={16} height={16} /> Hubungi WhatsApp
       </a>

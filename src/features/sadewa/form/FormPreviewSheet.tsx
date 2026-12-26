@@ -60,11 +60,11 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
       icon={<WhatsAppIcon width={14} height={14} />}
       size="md"
       footer={
-        <div className="flex items-center justify-between gap-2 w-full">
+        <div className="flex items-center gap-2 w-full">
           <button
             type="button"
             onClick={() => setView(view === 'wa' ? 'raw' : 'wa')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-white px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] dark:border-[var(--wa-border)] dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text)] dark:hover:bg-[var(--wa-panel-header)]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)]"
             aria-label={view === 'wa' ? 'Lihat teks mentah' : 'Lihat tampilan WhatsApp'}
             title={view === 'wa' ? 'Teks mentah' : 'Tampilan WA'}
           >
@@ -72,7 +72,7 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
             <span>{view === 'wa' ? 'Teks mentah' : 'Tampilan WA'}</span>
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => void copy()}
@@ -96,14 +96,14 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
               aria-disabled={!waUrl}
               onClick={(e) => { if (!waUrl) e.preventDefault(); }}
               className={cn(
-                'inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-bold transition-colors',
+                'inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-3 sm:px-4 py-2 text-[12px] sm:text-[13px] font-bold transition-colors',
                 waUrl
                   ? 'bg-[#25A352] hover:bg-[#1f9148] text-white shadow-sm'
                   : 'bg-slate-200 text-[var(--wa-text-muted)] cursor-not-allowed dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text-muted)]',
               )}
             >
               <WhatsAppIcon width={15} height={15} />
-              <span>Kirim ke WhatsApp</span>
+              <span className="hidden sm:inline">Kirim ke WhatsApp</span>
             </a>
           </div>
         </div>

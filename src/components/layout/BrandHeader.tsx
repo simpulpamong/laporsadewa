@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Moon, Sun, Settings, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { getCategoryLogoSrc } from '@/lib/categoryLogo';
+import { getKategoriIcon } from '@/components/KategoriIcons';
 import { useApp, useSettingsVisibility } from '@/features/core/AppContext';
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants';
 import { setLastCatId, setLastSubSlug } from '@/lib/navMemory';
@@ -11,11 +12,19 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
   const { setShowSettings } = useSettingsVisibility();
   const parent = (category as any).parentCategory ?? { id: category.slug, name: category.name, slug: category.slug, image: (category as any).image };
   const logo = getCategoryLogoSrc(parent);
+  const SubIcon = getKategoriIcon((category as any).image);
   const title = category.slug === 'odnk' ? 'ODNK' : category.name;
   const subtitle = category.description || APP_TAGLINE;
 
   return (
-    <header className="wa-mobile-header sticky top-0 z-40 -mx-[max(14px,env(safe-area-inset-left))] px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2 mb-0 border-b border-[var(--wa-border)]">
+    <header
+      className={cn(
+        'wa-mobile-header z-40 mb-0 border-b border-[var(--wa-border)] px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2',
+        embedded
+          ? 'relative shrink-0 w-full'
+          : 'sticky top-0 -mx-[max(14px,env(safe-area-inset-left))]',
+      )}
+    >
       <div className="flex items-center justify-between gap-2 min-h-[52px]">
         <div className="flex items-center gap-1.5 min-w-0">
           <Link
@@ -34,7 +43,7 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
             className="w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[var(--wa-avatar-bg)] border border-[var(--wa-border)] grid place-items-center"
             aria-label={APP_NAME}
           >
-            <img src={logo} className="w-full h-full object-cover" alt="" />
+            {SubIcon ? <SubIcon size={40} aria-hidden="true" /> : <img src={logo} className="w-full h-full object-cover" alt="" />}
           </Link>
 
           <div className="min-w-0 pl-1">
@@ -64,7 +73,7 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
           </button>
           <button
             type="button"
-            onClick={() => setShowSettings(true)}
+            onClick={() => { document.dispatchEvent(new Event('sadewa:close-guide')); setShowSettings(true); }}
             className="wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors"
             aria-label="Pengaturan"
             title="Pengaturan"

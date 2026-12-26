@@ -35,7 +35,7 @@ export default function SubmitBar({
 
   return (
     <div
-      className="sticky bottom-0 z-30 mt-auto px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3 pointer-events-none"
+      className="fixed inset-x-0 bottom-0 z-30 mt-auto w-full px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3 pointer-events-none md:sticky md:inset-x-auto"
       role="region"
       aria-label="Kirim laporan"
     >
@@ -49,7 +49,7 @@ export default function SubmitBar({
           title="Reset laporan"
           aria-label="Reset laporan"
           className={cn(
-            'grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[var(--wa-shadow)] transition-colors',
+            'grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[0_2px_8px_rgba(11,20,26,.14)] transition-colors',
             'hover:bg-[var(--wa-list-hover)] hover:text-rose-400',
             'disabled:pointer-events-none disabled:opacity-45',
           )}
@@ -57,7 +57,7 @@ export default function SubmitBar({
           <Trash2 className="h-[20px] w-[20px]" />
         </button>
 
-        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[var(--wa-shadow)]">
+        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[0_2px_8px_rgba(11,20,26,.14)]">
           <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
             {busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim'}
           </span>
@@ -76,7 +76,7 @@ export default function SubmitBar({
           )}
         >
           {busy ? <LoaderCircle className="h-[20px] w-[20px] animate-spin-custom" /> : <Send className="h-[20px] w-[20px] translate-x-[1px]" />}
-          <span className="hidden sm:inline text-[13px] font-bold tracking-wide">{busy ? 'Mengirim...' : 'Kirim'}</span>
+          <span className="hidden md:inline text-[13px] font-bold tracking-wide">{busy ? 'Mengirim...' : 'Kirim'}</span>
         </button>
       </div>
 

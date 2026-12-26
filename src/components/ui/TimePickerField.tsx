@@ -181,7 +181,7 @@ export default function TimePickerField({
   const handLength = mode === 'hour'
     ? (selectedHour === 0 || selectedHour > 12 ? 62 : 92)
     : 92;
-  const handColor = 'var(--wa-accent)';
+  const handColor = 'var(--wa-picker-hand, var(--wa-accent))';
 
   return (
     <div className="picker-anchor">
@@ -196,7 +196,7 @@ export default function TimePickerField({
         aria-label={ariaLabel}
         className={[
           'w-full min-h-[50px] h-[50px] rounded-[10px] border px-[14px] pr-2.5 py-2.5 flex items-center justify-between gap-3 text-left text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150',
-          'bg-[var(--wa-panel)]/45 border-[var(--wa-border)]/70 hover:border-[rgba(134,150,160,0.35)]',
+          'bg-[var(--wa-sent-surface)] border-[var(--wa-sent-surface-border)] hover:bg-[var(--wa-sent-surface-hover)] hover:border-[var(--wa-sent-surface-border)]',
           open ? 'border-[var(--wa-accent)] ring-4 ring-[var(--wa-accent)]/10 dark:bg-[var(--wa-panel)]' : '',
           disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
         ].join(' ')}
@@ -271,7 +271,7 @@ export default function TimePickerField({
             aria-label={mode === 'hour' ? 'Pilih jam' : 'Pilih menit'}
           >
             <svg viewBox="0 0 240 240" width="240" height="240" className="block h-full w-full">
-              <circle cx="120" cy="120" r="116" className="fill-[var(--wa-panel-header)] stroke-[var(--wa-border)]" strokeWidth="1" />
+              <circle cx="120" cy="120" r="116" className="fill-[var(--wa-picker-control)] stroke-[var(--wa-border)]" strokeWidth="1" />
               <circle cx="120" cy="120" r="2.5" fill={handColor} />
               <line
                 x1="120" y1="120"

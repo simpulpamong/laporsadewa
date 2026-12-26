@@ -55,27 +55,23 @@ export default function WhatsAppMessagePreview({
 
   return (
     <div
-      className={`rounded-2xl border border-[#d7d1c8] dark:border-[var(--wa-border)] overflow-hidden ${minHeightClassName} ${className}`}
+      className={`wa-chat-pattern rounded-2xl border border-[var(--wa-border)] overflow-hidden ${minHeightClassName} ${className}`}
       aria-label="Pratinjau pesan WhatsApp"
-      style={{
-        backgroundColor: '#efeae2',
-        backgroundImage: "radial-gradient(circle at 1px 1px, rgba(0,0,0,0.025) 1px, transparent 0)",
-        backgroundSize: '18px 18px',
-      }}
+      style={{ backgroundSize: '300px 300px' }}
     >
       <div className="px-4 py-4 sm:px-5 sm:py-5">
         <div className="flex justify-center mb-3">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#dfe8e0]/90 text-[11px] text-[var(--wa-text-muted)] font-medium shadow-[0_1px_1px_rgba(0,0,0,.08)]">
+          <span className="inline-block px-3 py-1 rounded-full bg-[var(--wa-date-bg)] text-[11px] text-[var(--wa-text-muted)] font-medium shadow-[0_1px_1px_rgba(0,0,0,.08)]">
             Hari ini
           </span>
         </div>
 
         <div className="flex justify-end">
           <div className="relative max-w-[92%] sm:max-w-[88%]">
-            <div className="relative rounded-[10px] rounded-tr-none bg-[#dcf8c6] px-3 pt-2 pb-2 shadow-[0_1px_0.5px_rgba(11,20,26,.13)] text-[#111b21]">
+            <div className="relative rounded-[10px] rounded-tr-none bg-[var(--wa-preview-bubble)] px-3 pt-2 pb-2 shadow-[0_1px_0.5px_rgba(11,20,26,.13)] text-[var(--wa-preview-text)]">
               <span
                 aria-hidden="true"
-                className="absolute -right-[8px] top-0 h-0 w-0 border-t-[10px] border-t-[#dcf8c6] border-r-[10px] border-r-transparent"
+                className="absolute -right-[8px] top-0 h-0 w-0 border-t-[10px] border-t-[var(--wa-preview-bubble)] border-r-[10px] border-r-transparent"
               />
               <div
                 className="wa-text whitespace-pre-wrap break-words text-[14px] leading-[1.45]"

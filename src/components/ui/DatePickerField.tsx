@@ -206,7 +206,7 @@ export default function DatePickerField({
         aria-label={ariaLabel}
         className={[
           'w-full min-h-[50px] h-[50px] rounded-xl border px-[14px] pr-2.5 py-2.5 flex items-center justify-between gap-3 text-left text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150',
-          'bg-[var(--wa-panel)] border-[var(--wa-border)] hover:border-[rgba(134,150,160,0.35)] text-[var(--wa-text)]',
+          'bg-[var(--wa-sent-surface)] border-[var(--wa-sent-surface-border)] hover:bg-[var(--wa-sent-surface-hover)] hover:border-[var(--wa-sent-surface-border)] text-[var(--wa-bubble-out-text)]',
           open ? 'border-[var(--wa-accent)] ring-4 ring-[var(--wa-accent)]/10' : '',
           disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
         ].join(' ')}

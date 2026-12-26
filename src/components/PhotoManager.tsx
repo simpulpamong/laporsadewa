@@ -1,7 +1,6 @@
 import { useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { Camera, Images, ImagePlus, LoaderCircle } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { sectionCardClass, SectionCardHeader, SectionCardBody } from '@/components/ui/SectionCard';
 import { useApp } from '@/features/core/AppContext';
 import { usePhotoProcessor, type BuildContext } from '@/features/core/usePhotoProcessor';
 import { MAX_PHOTOS } from '@/lib/constants';
@@ -52,9 +51,7 @@ export default function PhotoManager({ buildContext, children, className }: Phot
     <section
       id="dokumentasi-foto"
       className={cn(
-        sectionCardClass,
-        'overflow-hidden relative',
-        drop && 'border-[var(--wa-accent)] ring-2 ring-[var(--wa-accent)]/20',
+        'relative flex min-w-0 flex-col gap-2.5',
         className,
       )}
       onDragEnter={onDragEnter}
@@ -62,61 +59,64 @@ export default function PhotoManager({ buildContext, children, className }: Phot
       onDragLeave={onDragLeave}
       onDrop={onDrop}
     >
-      <SectionCardHeader
-        icon={<Camera className="w-4 h-4" />}
-        title="Dokumentasi Foto"
-        subtitle={photos.length === 0 ? 'Belum ada foto' : <>{photos.length} foto dipilih{full && <span className="text-[var(--wa-text-muted)] ml-1">— penuh</span>}</>}
-        action={
-          <div className="flex items-center gap-2 shrink-0">
+      {/* Bubble chat diterima: ringkasan Dokumentasi Foto + info */}
+      <div className="wa-bubble wa-bubble-in flex w-full max-w-[460px] min-w-0 flex-col gap-2.5 self-start px-3.5 py-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]" aria-hidden="true">
+            <Camera className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="m-0 text-[14px] font-semibold leading-tight text-[var(--wa-text)]">Dokumentasi Foto</h2>
+            <p className="m-0 mt-0.5 text-[11.5px] leading-snug text-[var(--wa-text-muted)]">
+              {photos.length === 0 ? 'Belum ada foto' : <>{photos.length} foto dipilih{full && <span className="ml-1 text-[var(--wa-text-muted)]">— penuh</span>}</>}
+            </p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
             {procCount > 0 && (
-              <span className="flex items-center gap-1 text-xs text-[var(--wa-accent)] font-semibold">
-                <LoaderCircle className="w-3.5 h-3.5 animate-spin-custom" />
+              <span className="flex items-center gap-1 text-xs font-semibold text-[var(--wa-accent)]">
+                <LoaderCircle className="h-3.5 w-3.5 animate-spin-custom" />
                 {procCount}
               </span>
             )}
             <span className={cn(
-              'px-2.5 py-1 rounded-full text-xs font-bold border',
+              'rounded-full border px-2.5 py-1 text-[11px] font-bold',
               full
-                ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] border-[rgba(var(--wa-accent-rgb),0.25)] text-[var(--wa-accent)]'
-                : 'bg-[var(--wa-chip-bg)] border-[var(--wa-border)] text-[var(--wa-text-muted)]',
+                ? 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]'
+                : 'border-[var(--wa-border)] bg-[var(--wa-chip-bg)] text-[var(--wa-text-muted)]',
             )}>
               {photos.length}/{MAX_PHOTOS}
             </span>
           </div>
-        }
-      />
-
-      <SectionCardBody className="space-y-4">
-        <div className="flex justify-start">
-          <div className="wa-bubble px-3 py-2 max-w-[92%]">
-            <p className="text-[12.5px] leading-relaxed text-[var(--wa-text-muted)]">
-              <span className="inline-flex items-center gap-1.5 align-middle text-[var(--wa-accent)] font-medium">
-                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Dokumentasi
-              </span>{' '}
-              — tambahkan foto lokasi/kejadian. Foto akan diproses otomatis.
-            </p>
-          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+      </div>
+
+      {/* Bubble chat terkirim: aksi unggah + galeri foto */}
+      <div
+        className={cn(
+          'wa-bubble-sent wa-bubble-in flex w-full min-w-0 flex-col gap-3 px-3.5 py-3 transition-shadow',
+          drop && 'ring-2 ring-[var(--wa-accent)]/30',
+        )}
+      >
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => cameraRef.current?.click()}
             disabled={full}
             className={cn(
-              'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
+              'flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
               full
-                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)] opacity-50 cursor-not-allowed'
-                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.08)] text-[var(--wa-accent)] hover:bg-[rgba(var(--wa-accent-rgb),0.14)]',
+                ? 'cursor-not-allowed border-[var(--wa-sent-surface-border)] bg-transparent text-[var(--wa-bubble-out-muted)] opacity-50'
+                : 'border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] text-[var(--wa-bubble-out-accent)] hover:bg-[var(--wa-sent-surface-hover)]',
             )}
           >
             <span className={cn(
-              'grid h-10 w-10 place-items-center rounded-full border',
+              'grid h-9 w-9 place-items-center rounded-full border',
               full
-                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)]'
-                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.14)] text-[var(--wa-accent)]'
+                ? 'border-[var(--wa-sent-surface-border)] bg-transparent text-[var(--wa-bubble-out-muted)]'
+                : 'border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface-strong)] text-[var(--wa-bubble-out-accent)]'
             )}>
-              <Camera className="w-5 h-5" />
+              <Camera className="h-[18px] w-[18px]" />
             </span>
             <span>Kamera</span>
           </button>
@@ -125,19 +125,19 @@ export default function PhotoManager({ buildContext, children, className }: Phot
             onClick={() => galleryRef.current?.click()}
             disabled={full}
             className={cn(
-              'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
+              'flex min-h-[78px] flex-col items-center justify-center gap-1.5 rounded-xl border px-3 py-3 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
               full
-                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)] opacity-50 cursor-not-allowed'
-                : 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]',
+                ? 'cursor-not-allowed border-[var(--wa-sent-surface-border)] bg-transparent text-[var(--wa-bubble-out-muted)] opacity-50'
+                : 'border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] text-[var(--wa-bubble-out-text)] hover:bg-[var(--wa-sent-surface-hover)]',
             )}
           >
             <span className={cn(
-              'grid h-10 w-10 place-items-center rounded-full border',
+              'grid h-9 w-9 place-items-center rounded-full border',
               full
-                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)]'
-                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.10)] text-[var(--wa-accent)]'
+                ? 'border-[var(--wa-sent-surface-border)] bg-transparent text-[var(--wa-bubble-out-muted)]'
+                : 'border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface-strong)] text-[var(--wa-bubble-out-accent)]'
             )}>
-              <Images className="w-5 h-5" />
+              <Images className="h-[18px] w-[18px]" />
             </span>
             <span>Galeri</span>
           </button>
@@ -149,7 +149,7 @@ export default function PhotoManager({ buildContext, children, className }: Phot
           onChange={e => { if (e.target.files) void handleFiles(e.target.files, 'gallery', buildContext); e.target.value = ''; }} />
 
         {photos.length > 0 && (
-          <div className="h-1.5 rounded-full bg-[var(--wa-border)] overflow-hidden">
+          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--wa-border)]">
             <div
               className="h-full rounded-full bg-[var(--wa-accent)] transition-all duration-500"
               style={{ width: `${pct}%` }}
@@ -164,21 +164,25 @@ export default function PhotoManager({ buildContext, children, className }: Phot
           onMap={openMapModal}
           onReorder={reorderPhotos}
         />
+      </div>
 
-        {drop && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[rgba(11,20,26,0.82)] backdrop-blur-sm pointer-events-none rounded-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--wa-accent-rgb),0.15)] border-2 border-dashed border-[var(--wa-accent)] flex items-center justify-center">
-              <ImagePlus className="w-7 h-7 text-[var(--wa-accent)]" />
-            </div>
-            <div className="text-center">
-              <p className="text-sm font-bold text-[var(--wa-accent-strong)]">Lepaskan foto di sini</p>
-              <p className="text-xs text-[var(--wa-text-muted)] mt-1">Sisa {MAX_PHOTOS - photos.length} slot</p>
-            </div>
+      {children ? (
+        <div className="wa-bubble-sent wa-bubble-in w-full min-w-0 px-3.5 py-3">
+          {children}
+        </div>
+      ) : null}
+
+      {drop && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 rounded-2xl bg-[rgba(11,20,26,0.82)] backdrop-blur-sm">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-dashed border-[var(--wa-accent)] bg-[rgba(var(--wa-accent-rgb),0.15)]">
+            <ImagePlus className="h-7 w-7 text-[var(--wa-accent)]" />
           </div>
-        )}
-
-        {children}
-      </SectionCardBody>
+          <div className="text-center">
+            <p className="text-sm font-bold text-[var(--wa-accent-strong)]">Lepaskan foto di sini</p>
+            <p className="mt-1 text-xs text-[var(--wa-text-muted)]">Sisa {MAX_PHOTOS - photos.length} slot</p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

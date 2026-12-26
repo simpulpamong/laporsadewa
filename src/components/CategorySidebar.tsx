@@ -65,6 +65,12 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
   const [dir, setDir] = useState<'forward' | 'back'>('forward');
 
   useEffect(() => {
+    const closeGuide = () => setGuideOpen(false);
+    document.addEventListener('sadewa:close-guide', closeGuide);
+    return () => document.removeEventListener('sadewa:close-guide', closeGuide);
+  }, []);
+
+  useEffect(() => {
     let off = false;
     const apply = (cfg: DynamicConfig) => {
       if (off) return;
@@ -95,11 +101,9 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
       });
     };
     refresh(retry > 0);
-    const onVis = () => { if (document.visibilityState === 'visible') refresh(true); };
-    const onFocus = () => refresh(true);
-    document.addEventListener('visibilitychange', onVis);
-    window.addEventListener('focus', onFocus);
-    return () => { off = true; document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onFocus); };
+    // Do not refetch on every focus/visibility change: on desktop this causes
+    // the sidebar list to briefly remount and look duplicated while opening a form.
+    return () => { off = true; };
   }, [retry, activeSlug]);
 
   const filteredSubs = useMemo(() => {
@@ -166,7 +170,7 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
 
       <div className="h-px bg-[var(--wa-border)] mx-0" />
 
-      <div className={cn('flex-1 min-h-0 overflow-y-auto wa-scroll', dir === 'forward' ? 'wa-slide-right' : 'wa-slide-left')} key={selCat ? `sub-${selCat.id}` : 'cats'}>
+      <div className="flex-1 min-h-0 overflow-y-auto wa-scroll transition-opacity duration-200" key={selCat ? `sub-${selCat.id}` : 'cats'}>
         {loading ? (
           <ListSkeleton />
         ) : error ? (

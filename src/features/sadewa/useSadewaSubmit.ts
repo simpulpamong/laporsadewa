@@ -182,11 +182,8 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
     let displayedProgress = 0;
     const advanceProgress = async (target: number, step: number, sub: string) => {
       const next = Math.max(displayedProgress, Math.min(100, target));
-      while (displayedProgress < next) {
-        displayedProgress = Math.min(next, displayedProgress + 1);
-        setProgress(step, displayedProgress, sub);
-        await new Promise(resolve => setTimeout(resolve, 8));
-      }
+      displayedProgress = next;
+      setProgress(step, displayedProgress, sub);
     };
 
     await advanceProgress(5, 0, 'Memeriksa koneksi layanan…');
@@ -299,7 +296,6 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
       const whatsappUrl = buildWhatsAppShareUrl(whatsappText);
 
       await advanceProgress(100, 3, 'Laporan tersimpan — siap diteruskan ke WhatsApp');
-      await new Promise(done => setTimeout(done, 450));
       stopLoading();
 
       setReportText('');
@@ -307,15 +303,10 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
       if (controller) controller.resetForm();
       await resetReport({ silent: true });
 
-      const successMessage = [
-        `<b>${uploaded.length}</b> foto tersimpan di Drive dan Spreadsheet.`,
-        response.draftRemoved ? '<br><small style="color:#94a3b8">Draft di server ikut dihapus.</small>' : '',
-      ].join('');
-
       showAlert(
         'success',
         'Laporan Terkirim',
-        successMessage,
+        '',
         { waText: whatsappText, waUrl: whatsappUrl },
       );
     } catch (error) {
