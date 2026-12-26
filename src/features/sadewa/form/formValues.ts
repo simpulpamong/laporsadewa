@@ -23,24 +23,13 @@ function fieldOptions(field: DynamicFormatField): string[] {
 }
 
 function pad2(value: number): string {
-  return String(value).padStart(2, '0');
+  return String(Math.max(0, Math.floor(value))).padStart(2, '0');
 }
 
-function todayIso(date = new Date()): string {
-  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
-}
-
-function nowHm(date = new Date()): string {
-  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}`;
-}
-
-/** Nilai awal kolom: tanggal/jam langsung terisi agar pengguna tak perlu mengetik ulang. */
+/** Nilai awal kolom: kosong saat form dibuka; isi berasal dari input/draft/server. */
 function emptyValue(field: DynamicFormatField): FieldValue {
   const type = effectiveFieldType(field);
   if (type === 'checklist') return [];
-  if (type === 'date') return todayIso();
-  if (type === 'time') return nowHm();
-  if (type === 'datetime') return `${todayIso()}T${nowHm()}`;
   return '';
 }
 
@@ -88,7 +77,6 @@ export function normalizeFieldValue(field: DynamicFormatField, raw: unknown): Fi
       const hour = Math.min(23, Math.max(0, Number(match[2])));
       return `${match[1]}T${pad2(hour)}:${match[3]}`;
     }
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T${nowHm()}`;
     return '';
   }
   return String(raw ?? '');
