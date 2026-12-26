@@ -1,7 +1,7 @@
 import { Check, CircleHelp, Download, LoaderCircle, MapPin, Smartphone, Wifi } from 'lucide-react';
 import Sheet from '@/components/ui/Sheet';
 import SadewaHeadIcon from '@/components/ui/SadewaHeadIcon';
-import { APP_NAME, APP_TAGLINE, APP_VERSION, DEVELOPER_PHOTO, DEVELOPER_ROLE, MAX_PHOTOS } from '@/lib/constants';
+import { APP_NAME, APP_TAGLINE, APP_VERSION, DEVELOPER_NAME, DEVELOPER_PHOTO, DEVELOPER_ROLE, MAX_PHOTOS } from '@/lib/constants';
 import { useInstallPrompt } from '@/components/pwa/useInstallPrompt';
 
 interface LandingGuideSheetProps {
@@ -174,14 +174,14 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
           <div className="flex items-center gap-3 rounded-xl border border-[var(--wa-border)]/60 bg-[var(--wa-panel)]/60 p-3">
             <img
               src={DEVELOPER_PHOTO}
-              alt="Ahmad Basith"
+              alt={DEVELOPER_NAME}
               className="h-12 w-12 shrink-0 rounded-full object-cover ring-1 ring-[var(--wa-border)]"
               loading="lazy"
             />
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--wa-text-muted)]">{APP_NAME} · {APP_VERSION}</p>
               <p className="mt-0.5 text-[13px] font-semibold text-[var(--wa-text)] leading-snug">{APP_TAGLINE}</p>
-              <p className="mt-1 text-[12px] text-[var(--wa-text-muted)]"><span className="font-medium text-[var(--wa-text)]">Ahmad Basith</span> <span className="opacity-70">·</span> {DEVELOPER_ROLE}</p>
+              <p className="mt-1 text-[12px] text-[var(--wa-text-muted)]"><span className="font-medium text-[var(--wa-text)]">{DEVELOPER_NAME}</span> <span className="opacity-70">·</span> {DEVELOPER_ROLE}</p>
             </div>
           </div>
         </div>
