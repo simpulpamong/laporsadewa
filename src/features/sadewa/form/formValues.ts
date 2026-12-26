@@ -56,7 +56,9 @@ function looksLikeTemplateGarbage(field: DynamicFormatField, value: string): boo
   if (/^(?:tanggal|lokasi|hari|waktu|jam|personil|keterangan|yang melaporkan)\s*[:ï¼š-]*$/i.test(v)) return true;
   const label = String(field.label || '').trim().toLowerCase();
   if (label && v.toLowerCase() === label) return true;
-  if (/demikian laporan|nama\/jabatan|isi .*secara lengkap|tulis .*lengkap/i.test(v) && v.length > 40) return true;
+  if (/^\(?nama\s*\/\s*jabatan(?:\s+petugas)?\)?$/i.test(v)) return true;
+  if (/\(nama\s*\/\s*jabatan[^)]*\)/i.test(v)) return true;
+  if (/demikian laporan kami sampaikan|isi .*secara lengkap|tulis .*lengkap/i.test(v)) return true;
   // value that is only punctuation/labels remnants
   if (/^[\s:;,.()/-]+$/.test(v)) return true;
   return false;
