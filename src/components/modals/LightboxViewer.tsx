@@ -26,6 +26,8 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const zoomRef = useRef(1);
+  const panRef = useRef({ x: 0, y: 0 });
+  const panStartRef = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const pinchRef = useRef<{ distance: number; startZoom: number } | null>(null);
   const rafRef = useRef<number | null>(null);
   const [zoomByIndex, setZoomByIndex] = useState<Record<number, number>>({});
@@ -36,10 +38,10 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     zoomRef.current = zoom;
   }, [zoom]);
 
-  const applyZoomToImage = useCallback((value: number) => {
+  const applyTransform = useCallback((value: number, pan = panRef.current) => {
     const img = imgRef.current;
     if (!img) return;
-    img.style.transform = `scale(${value})`;
+    img.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${value})`;
   }, []);
 
   const commitZoom = useCallback((next: number | ((z: number) => number)) => {
@@ -55,14 +57,22 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const setZoomLive = useCallback((value: number) => {
     const v = clampZoom(value);
     zoomRef.current = v;
+    if (v <= 1) { panRef.current = { x: 0, y: 0 }; panStartRef.current = null; }
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => applyZoomToImage(v));
-  }, [applyZoomToImage]);
+    rafRef.current = requestAnimationFrame(() => applyTransform(v, panRef.current));
+  }, [applyTransform]);
 
-  // keep DOM in sync when index/zoom state changes (navigation/buttons)
+  // reset pan on photo change
   useEffect(() => {
-    applyZoomToImage(zoom);
-  }, [zoom, index, applyZoomToImage]);
+    panRef.current = { x: 0, y: 0 };
+    panStartRef.current = null;
+  }, [index]);
+
+  // sync transform when zoom changes from buttons/keyboard/state
+  useEffect(() => {
+    if (zoom <= 1) { panRef.current = { x: 0, y: 0 }; panStartRef.current = null; }
+    applyTransform(zoom, panRef.current);
+  }, [zoom, applyTransform]);
 
   useEffect(() => {
     if (!photo) return;
@@ -95,7 +105,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       // commit after gesture (debounced by rAF replacement)
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(() => {
-        applyZoomToImage(zoomRef.current);
+        applyTransform(zoomRef.current, panRef.current);
         commitZoom(zoomRef.current);
       });
     };
@@ -110,6 +120,12 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     const onTouchStart = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         pinchRef.current = { distance: getDistance(e.touches), startZoom: zoomRef.current };
+        panStartRef.current = null;
+        return;
+      }
+      if (e.touches.length === 1 && zoomRef.current > 1) {
+        const t = e.touches[0];
+        panStartRef.current = { x: t.clientX, y: t.clientY, panX: panRef.current.x, panY: panRef.current.y };
       }
     };
 
@@ -119,6 +135,17 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         const distance = getDistance(e.touches);
         const ratio = distance / Math.max(1, pinchRef.current.distance);
         setZoomLive(pinchRef.current.startZoom * ratio);
+        return;
+      }
+      if (e.touches.length === 1 && zoomRef.current > 1 && panStartRef.current) {
+        e.preventDefault();
+        const t = e.touches[0];
+        panRef.current = {
+          x: panStartRef.current.panX + (t.clientX - panStartRef.current.x),
+          y: panStartRef.current.panY + (t.clientY - panStartRef.current.y),
+        };
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = requestAnimationFrame(() => applyTransform(zoomRef.current, panRef.current));
       }
     };
 
@@ -126,6 +153,9 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       if (pinchRef.current && e.touches.length < 2) {
         pinchRef.current = null;
         commitZoom(zoomRef.current);
+      }
+      if (e.touches.length === 0) {
+        panStartRef.current = null;
       }
     };
 
@@ -141,7 +171,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [applyZoomToImage, commitZoom, setZoomLive, index]);
+  }, [applyTransform, commitZoom, setZoomLive, index]);
 
   useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
 
@@ -185,9 +215,13 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const zoomIn = () => commitZoom((z) => z + 0.25);
-  const zoomOut = () => commitZoom((z) => z - 0.25);
-  const zoomReset = () => commitZoom(1);
+  const zoomIn = () => commitZoom((z) => clampZoom(z + 0.25));
+  const zoomOut = () => commitZoom((z) => {
+    const next = clampZoom(z - 0.25);
+    if (next <= 1) panRef.current = { x: 0, y: 0 };
+    return next;
+  });
+  const zoomReset = () => { panRef.current = { x: 0, y: 0 }; commitZoom(1); };
 
   const node = (
     <div
@@ -242,7 +276,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
               src={photo.data}
               alt={`Foto ${index + 1}`}
               className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-100 will-change-transform"
-              style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+              style={{ transform: `translate(0px, 0px) scale(${zoom})`, transformOrigin: 'center center' }}
               draggable={false}
               onDoubleClick={() => commitZoom((z) => (z > 1 ? 1 : 2))}
             />

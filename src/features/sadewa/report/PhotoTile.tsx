@@ -81,13 +81,13 @@ export default function PhotoTile({
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10 pointer-events-none" />
 
           <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.95)] px-1.5 text-[10px] font-bold text-white shadow-sm ring-1 ring-white/20">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.95)] px-1.5 text-[10px] font-bold text-white shadow-sm ring-1 ring-black/5 dark:ring-white/20">
               {index + 1}
             </span>
             <button
               type="button"
               onClick={stop(onRemove)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/25 backdrop-blur-sm transition-all hover:bg-rose-500 hover:scale-105"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/92 text-slate-700 ring-1 ring-black/10 shadow-sm backdrop-blur-sm transition-all hover:bg-rose-500 hover:text-white hover:scale-105 dark:bg-slate-950/60 dark:text-white dark:ring-white/20"
               aria-label={`Hapus foto ${index + 1}`}
               title="Hapus foto"
             >
@@ -128,7 +128,7 @@ export default function PhotoTile({
                 <button
                   type="button"
                   onClick={stop(onMap)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-[var(--wa-accent)]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/92 text-slate-700 ring-1 ring-black/10 shadow-sm backdrop-blur-sm transition-colors hover:bg-[var(--wa-accent)] hover:text-white dark:bg-slate-950/60 dark:text-white dark:ring-white/20"
                   aria-label={`Lokasi foto ${index + 1}`}
                   title="Lihat peta"
                 >
@@ -138,25 +138,25 @@ export default function PhotoTile({
             </div>
 
             {total > 1 && (
-              <div className="flex items-center gap-1 rounded-full bg-slate-950/55 p-0.5 ring-1 ring-white/20 backdrop-blur-sm">
+              <div className="flex items-center gap-1 rounded-full bg-white/92 p-0.5 ring-1 ring-black/10 shadow-sm backdrop-blur-sm dark:bg-slate-950/60 dark:ring-white/20">
                 <button
                   type="button"
                   onClick={stop(() => onMove(index, index - 1))}
                   disabled={index === 0}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 disabled:opacity-35 disabled:hover:bg-transparent dark:text-white/95 dark:hover:bg-white/15"
                   aria-label={`Geser foto ${index + 1} ke kiri`}
                   title="Geser kiri"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-0.5 text-white/70" aria-hidden="true">
+                <span className="px-0.5 text-slate-500 dark:text-white/70" aria-hidden="true">
                   <GripVertical className="w-3 h-3" />
                 </span>
                 <button
                   type="button"
                   onClick={stop(() => onMove(index, index + 1))}
                   disabled={index === total - 1}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-black/5 disabled:opacity-35 disabled:hover:bg-transparent dark:text-white/95 dark:hover:bg-white/15"
                   aria-label={`Geser foto ${index + 1} ke kanan`}
                   title="Geser kanan"
                 >
