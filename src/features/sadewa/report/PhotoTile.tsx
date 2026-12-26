@@ -81,13 +81,13 @@ export default function PhotoTile({
           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10 pointer-events-none" />
 
           <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.9)] px-1.5 text-[10px] font-bold text-white shadow-sm">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.95)] px-1.5 text-[10px] font-bold text-white shadow-sm ring-1 ring-white/20">
               {index + 1}
             </span>
             <button
               type="button"
               onClick={stop(onRemove)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-all hover:bg-rose-500 hover:scale-105"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/25 backdrop-blur-sm transition-all hover:bg-rose-500 hover:scale-105"
               aria-label={`Hapus foto ${index + 1}`}
               title="Hapus foto"
             >
@@ -128,7 +128,7 @@ export default function PhotoTile({
                 <button
                   type="button"
                   onClick={stop(onMap)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-[var(--wa-accent)]"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-950/55 text-white ring-1 ring-white/25 backdrop-blur-sm transition-colors hover:bg-[var(--wa-accent)]"
                   aria-label={`Lokasi foto ${index + 1}`}
                   title="Lihat peta"
                 >
@@ -138,7 +138,7 @@ export default function PhotoTile({
             </div>
 
             {total > 1 && (
-              <div className="flex items-center gap-1 rounded-full bg-black/35 p-0.5 backdrop-blur-sm">
+              <div className="flex items-center gap-1 rounded-full bg-slate-950/55 p-0.5 ring-1 ring-white/20 backdrop-blur-sm">
                 <button
                   type="button"
                   onClick={stop(() => onMove(index, index - 1))}

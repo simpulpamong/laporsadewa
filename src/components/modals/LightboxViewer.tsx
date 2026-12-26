@@ -15,22 +15,54 @@ interface Props {
   onNavigate: (dir: -1 | 1) => void;
 }
 
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 4;
+function clampZoom(v: number) { return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, +v.toFixed(2))); }
+
 export default function LightboxViewer({ photos, index, onClose, onNavigate }: Props) {
   const { openMapModal, openViewer, settings } = useApp();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
-  const pinchDistance = useRef<number | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const zoomRef = useRef(1);
+  const pinchRef = useRef<{ distance: number; startZoom: number } | null>(null);
+  const rafRef = useRef<number | null>(null);
   const [zoomByIndex, setZoomByIndex] = useState<Record<number, number>>({});
   const photo = index !== null ? photos[index] : null;
   const zoom = index !== null ? (zoomByIndex[index] ?? 1) : 1;
-  const setZoom = useCallback((next: number | ((z: number) => number)) => {
+
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  const applyZoomToImage = useCallback((value: number) => {
+    const img = imgRef.current;
+    if (!img) return;
+    img.style.transform = `scale(${value})`;
+  }, []);
+
+  const commitZoom = useCallback((next: number | ((z: number) => number)) => {
     if (index === null) return;
     setZoomByIndex((prev) => {
       const base = prev[index] ?? 1;
-      const value = typeof next === 'function' ? (next as (z: number) => number)(base) : next;
-      return { ...prev, [index]: Math.min(4, Math.max(1, +value.toFixed(2))) };
+      const raw = typeof next === 'function' ? (next as (z: number) => number)(base) : next;
+      const value = clampZoom(raw);
+      return { ...prev, [index]: value };
     });
   }, [index]);
+
+  const setZoomLive = useCallback((value: number) => {
+    const v = clampZoom(value);
+    zoomRef.current = v;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => applyZoomToImage(v));
+  }, [applyZoomToImage]);
+
+  // keep DOM in sync when index/zoom state changes (navigation/buttons)
+  useEffect(() => {
+    applyZoomToImage(zoom);
+  }, [zoom, index, applyZoomToImage]);
 
   useEffect(() => {
     if (!photo) return;
@@ -40,16 +72,78 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       if (e.key === 'Escape') onClose();
       if (e.key === 'ArrowLeft') { onNavigate(-1); }
       if (e.key === 'ArrowRight') { onNavigate(1); }
-      if (e.key === '+' || e.key === '=') setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)));
-      if (e.key === '-') setZoom((z) => Math.max(1, +(z - 0.25).toFixed(2)));
-      if (e.key === '0') setZoom(1);
+      if (e.key === '+' || e.key === '=') commitZoom((z) => z + 0.25);
+      if (e.key === '-') commitZoom((z) => z - 0.25);
+      if (e.key === '0') commitZoom(1);
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [photo, onClose, onNavigate, setZoom]);
+  }, [photo, onClose, onNavigate, commitZoom]);
+
+  // Native wheel + pinch listeners (non-passive) to prevent browser page zoom / freeze.
+  useEffect(() => {
+    const el = viewportRef.current;
+    if (!el) return;
+
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.15 : -0.15;
+      setZoomLive(zoomRef.current + delta);
+      // commit after gesture (debounced by rAF replacement)
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        applyZoomToImage(zoomRef.current);
+        commitZoom(zoomRef.current);
+      });
+    };
+
+    const getDistance = (touches: TouchList) => {
+      if (touches.length < 2) return 0;
+      const a = touches[0];
+      const b = touches[1];
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        pinchRef.current = { distance: getDistance(e.touches), startZoom: zoomRef.current };
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchRef.current) {
+        e.preventDefault();
+        const distance = getDistance(e.touches);
+        const ratio = distance / Math.max(1, pinchRef.current.distance);
+        setZoomLive(pinchRef.current.startZoom * ratio);
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (pinchRef.current && e.touches.length < 2) {
+        pinchRef.current = null;
+        commitZoom(zoomRef.current);
+      }
+    };
+
+    el.addEventListener('wheel', onWheel, { passive: false });
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('wheel', onWheel);
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [applyZoomToImage, commitZoom, setZoomLive, index]);
+
+  useEffect(() => () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); }, []);
 
   if (!photo || index === null) return null;
 
@@ -58,11 +152,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   if (photo.watermarked) info.push('Watermark');
   if (photo.fromDraft) info.push('Dari draft');
   if (photo.source) info.push(photo.source === 'camera' ? 'Kamera' : 'Galeri');
-  const mobileMeta = [
-    formatSizeKB(photo.sizeKB),
-    photo.exif?.gps ? 'GPS' : null,
-    photo.ts || null,
-  ].filter(Boolean).join(' · ');
+  const mobileMeta = [formatSizeKB(photo.sizeKB), photo.exif?.gps ? 'GPS' : null, photo.ts || null].filter(Boolean).join(' · ');
 
   const canPrev = index > 0;
   const canNext = index < photos.length - 1;
@@ -95,23 +185,25 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const zoomIn = () => setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)));
-  const zoomOut = () => setZoom((z) => Math.max(1, +(z - 0.25).toFixed(2)));
-  const zoomReset = () => setZoom(1);
+  const zoomIn = () => commitZoom((z) => z + 0.25);
+  const zoomOut = () => commitZoom((z) => z - 0.25);
+  const zoomReset = () => commitZoom(1);
 
   const node = (
     <div
-      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-slate-50/98 text-slate-900 backdrop-blur-md dark:bg-slate-950/98 dark:text-slate-100"
+      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-slate-100/98 text-slate-900 backdrop-blur-md dark:bg-slate-950/98 dark:text-slate-100"
       role="dialog"
       aria-modal="true"
       aria-label={`Pratinjau foto ${index + 1} dari ${photos.length}`}
       onClick={onClose}
       onTouchStart={(event) => {
+        if (event.touches.length !== 1) return;
         touchStartX.current = event.touches[0]?.clientX ?? 0;
         touchStartY.current = event.touches[0]?.clientY ?? 0;
       }}
       onTouchEnd={(event) => {
-        if (zoom > 1) return;
+        if (zoomRef.current > 1 || pinchRef.current) return;
+        if (event.changedTouches.length !== 1) return;
         const deltaX = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
         const deltaY = (event.changedTouches[0]?.clientY ?? 0) - touchStartY.current;
         if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY)) {
@@ -119,7 +211,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         }
       }}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--wa-border)] bg-[var(--wa-panel)]/96 px-4 py-3 shadow-sm sm:px-5" onClick={(e) => e.stopPropagation()}>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-[var(--wa-text)]">Foto {index + 1} / {photos.length}</p>
           <p className="truncate text-[11px] text-[var(--wa-text-muted)]"><span className="sm:hidden">{mobileMeta}</span><span className="hidden sm:inline">{photo.source === 'camera' ? 'Kamera' : 'Galeri'}{photo.ts ? ` · ${photo.ts}` : ''}</span></p>
@@ -138,37 +230,21 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-3 sm:px-16 sm:py-4" onClick={(e) => e.stopPropagation()}>
         {canPrev ? (
-          <button type="button" onClick={() => onNavigate(-1)} className="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/90 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:left-4" aria-label="Foto sebelumnya">
+          <button type="button" onClick={() => onNavigate(-1)} className="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:left-4" aria-label="Foto sebelumnya">
             <ChevronLeft className="h-6 w-6" />
           </button>
         ) : null}
 
-        <div className={cn('flex h-full w-full items-center justify-center overflow-auto', zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default')} onWheel={(e) => { e.preventDefault(); setZoom((z) => Math.min(4, Math.max(1, +(z + (e.deltaY < 0 ? 0.15 : -0.15)).toFixed(2)))); }}>
+        <div ref={viewportRef} className={cn('flex h-full w-full items-center justify-center overflow-hidden touch-none', zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default')}>
           {photo.data ? (
             <img
+              ref={imgRef}
               src={photo.data}
               alt={`Foto ${index + 1}`}
-              className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl touch-none border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-150"
+              className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-100 will-change-transform"
               style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
               draggable={false}
-              onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
-              onTouchStart={(event) => {
-                if (event.touches.length === 2) {
-                  const [a, b] = Array.from(event.touches);
-                  pinchDistance.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-                }
-              }}
-              onTouchMove={(event) => {
-                if (event.touches.length !== 2 || pinchDistance.current === null) return;
-                event.preventDefault();
-                const [a, b] = Array.from(event.touches);
-                const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-                if (Math.abs(distance - pinchDistance.current) > 4) {
-                  setZoom((z) => z + (distance - pinchDistance.current!) / 180);
-                  pinchDistance.current = distance;
-                }
-              }}
-              onTouchEnd={() => { pinchDistance.current = null; }}
+              onDoubleClick={() => commitZoom((z) => (z > 1 ? 1 : 2))}
             />
           ) : (
             <div className="grid h-64 w-64 place-items-center rounded-xl bg-[var(--wa-panel-header)] border border-[var(--wa-border)]">
@@ -178,15 +254,13 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         </div>
 
         {canNext ? (
-          <button type="button" onClick={() => onNavigate(1)} className="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/90 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:right-4" aria-label="Foto berikutnya">
+          <button type="button" onClick={() => onNavigate(1)} className="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:right-4" aria-label="Foto berikutnya">
             <ChevronRight className="h-6 w-6" />
           </button>
         ) : null}
-
-        <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-[10px] font-medium text-[var(--wa-text-muted)] sm:hidden" aria-hidden="true">Cubit untuk memperbesar</div>
       </div>
 
-      <div className="border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+      <div className="border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/96 px-4 py-3 sm:px-5 space-y-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-wrap items-center gap-1.5">
           {info.map((item) => (
             <span key={item} className="hidden items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)] sm:inline-flex">
