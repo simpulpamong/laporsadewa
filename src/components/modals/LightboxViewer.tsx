@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, ChevronLeft, ChevronRight, Download, MapPin, Crosshair, Clock, ImageIcon } from 'lucide-react';
-import { WhatsAppIcon } from '@/components/ui/Icon';
+import { X, ChevronLeft, ChevronRight, Download, MapPin, Crosshair, Clock, ImageIcon, ZoomIn, ZoomOut } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { formatSizeKB } from '@/lib/format';
 import { stripTags } from '@/lib/html';
 import type { PhotoData } from '@/features/core/types';
 import { useApp } from '@/features/core/AppContext';
+import { WhatsAppIcon } from '@/components/ui/Icon';
 
 interface Props {
   photos: PhotoData[];
@@ -19,7 +19,17 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const { openMapModal, openViewer, settings } = useApp();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+  const [zoomByIndex, setZoomByIndex] = useState<Record<number, number>>({});
   const photo = index !== null ? photos[index] : null;
+  const zoom = index !== null ? (zoomByIndex[index] ?? 1) : 1;
+  const setZoom = useCallback((next: number | ((z: number) => number)) => {
+    if (index === null) return;
+    setZoomByIndex((prev) => {
+      const base = prev[index] ?? 1;
+      const value = typeof next === 'function' ? (next as (z: number) => number)(base) : next;
+      return { ...prev, [index]: Math.min(4, Math.max(1, +value.toFixed(2))) };
+    });
+  }, [index]);
 
   useEffect(() => {
     if (!photo) return;
@@ -27,20 +37,23 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
-      if (e.key === 'ArrowLeft') onNavigate(-1);
-      if (e.key === 'ArrowRight') onNavigate(1);
+      if (e.key === 'ArrowLeft') { onNavigate(-1); }
+      if (e.key === 'ArrowRight') { onNavigate(1); }
+      if (e.key === '+' || e.key === '=') setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)));
+      if (e.key === '-') setZoom((z) => Math.max(1, +(z - 0.25).toFixed(2)));
+      if (e.key === '0') setZoom(1);
     };
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [photo, onClose, onNavigate]);
+  }, [photo, onClose, onNavigate, setZoom]);
 
   if (!photo || index === null) return null;
 
   const info: string[] = [formatSizeKB(photo.sizeKB)];
-  if (photo.exif?.gps) info.push('GPS + QR');
+  if (photo.exif?.gps) info.push('GPS');
   if (photo.watermarked) info.push('Watermark');
   if (photo.fromDraft) info.push('Dari draft');
   if (photo.source) info.push(photo.source === 'camera' ? 'Kamera' : 'Galeri');
@@ -64,9 +77,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       }
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return;
-      // Fallback below for unsupported share or other errors.
     }
-
     try {
       const a = document.createElement('a');
       a.href = photo.data;
@@ -78,9 +89,13 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
     window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
   };
 
+  const zoomIn = () => setZoom((z) => Math.min(4, +(z + 0.25).toFixed(2)));
+  const zoomOut = () => setZoom((z) => Math.max(1, +(z - 0.25).toFixed(2)));
+  const zoomReset = () => setZoom(1);
+
   const node = (
     <div
-      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-black/92"
+      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-[var(--wa-panel)]/96 dark:bg-black/92 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={`Pratinjau foto ${index + 1} dari ${photos.length}`}
@@ -90,6 +105,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         touchStartY.current = event.touches[0]?.clientY ?? 0;
       }}
       onTouchEnd={(event) => {
+        if (zoom > 1) return;
         const deltaX = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
         const deltaY = (event.changedTouches[0]?.clientY ?? 0) - touchStartY.current;
         if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY)) {
@@ -97,70 +113,69 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         }
       }}
     >
-      {/* Top bar */}
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5 border-b border-white/10 bg-black/30 backdrop-blur-sm" onClick={(e) => e.stopPropagation()}>
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5" onClick={(e) => e.stopPropagation()}>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-white truncate">Foto {index + 1} / {photos.length}</p>
-          <p className="text-[11px] text-white/60 truncate">{photo.source === 'camera' ? 'Kamera' : 'Galeri'}{photo.ts ? ` · ${photo.ts}` : ''}</p>
+          <p className="truncate text-sm font-semibold text-[var(--wa-text)]">Foto {index + 1} / {photos.length}</p>
+          <p className="truncate text-[11px] text-[var(--wa-text-muted)]">{photo.source === 'camera' ? 'Kamera' : 'Galeri'}{photo.ts ? ` · ${photo.ts}` : ''}</p>
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="grid h-10 w-10 place-items-center rounded-xl text-white/75 hover:text-[var(--wa-text)] hover:bg-white/10 transition-colors"
-          aria-label="Tutup"
-        >
-          <X className="w-5 h-5" />
-        </button>
+        <div className="flex items-center gap-1">
+          <div className="mr-1 hidden items-center gap-1 sm:flex">
+            <button type="button" onClick={zoomOut} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)] transition-colors" aria-label="Perkecil"><ZoomOut className="h-4.5 w-4.5" /></button>
+            <button type="button" onClick={zoomReset} className="min-w-[52px] rounded-xl px-2 py-2 text-[11px] font-semibold text-[var(--wa-text-muted)] hover:bg-[var(--wa-list-hover)] transition-colors" aria-label="Reset zoom">{Math.round(zoom * 100)}%</button>
+            <button type="button" onClick={zoomIn} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)] transition-colors" aria-label="Perbesar"><ZoomIn className="h-4.5 w-4.5" /></button>
+          </div>
+          <button type="button" onClick={onClose} className="grid h-10 w-10 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors" aria-label="Tutup">
+            <X className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
-      {/* Stage */}
-      <div className="relative flex-1 min-h-0 flex items-center justify-center px-4 sm:px-16 py-4" onClick={(e) => e.stopPropagation()}>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden px-3 py-3 sm:px-16 sm:py-4" onClick={(e) => e.stopPropagation()}>
         {canPrev ? (
-          <button
-            type="button"
-            onClick={() => onNavigate(-1)}
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-[var(--wa-text)] hover:bg-black/60 border border-white/10 transition-colors"
-            aria-label="Foto sebelumnya"
-          >
-            <ChevronLeft className="w-6 h-6" />
+          <button type="button" onClick={() => onNavigate(-1)} className="absolute left-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/90 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:left-4" aria-label="Foto sebelumnya">
+            <ChevronLeft className="h-6 w-6" />
           </button>
         ) : null}
 
-        {photo.data ? (
-          <img
-            src={photo.data}
-            alt={`Foto ${index + 1}`}
-            className="block h-auto w-auto max-w-full max-h-[min(68dvh,720px)] rounded-2xl border border-white/10 object-contain shadow-[0_18px_60px_rgba(0,0,0,.45)] select-none"
-            draggable={false}
-          />
-        ) : (
-          <div className="w-64 h-64 rounded-xl bg-[var(--wa-panel-header)] flex items-center justify-center">
-            <ImageIcon className="w-10 h-10 text-[var(--wa-text-muted)]" />
-          </div>
-        )}
+        <div className={cn('flex h-full w-full items-center justify-center overflow-auto', zoom > 1 ? 'cursor-grab active:cursor-grabbing' : 'cursor-default')} onWheel={(e) => { e.preventDefault(); setZoom((z) => Math.min(4, Math.max(1, +(z + (e.deltaY < 0 ? 0.15 : -0.15)).toFixed(2)))); }}>
+          {photo.data ? (
+            <img
+              src={photo.data}
+              alt={`Foto ${index + 1}`}
+              className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-150"
+              style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
+              draggable={false}
+              onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+            />
+          ) : (
+            <div className="grid h-64 w-64 place-items-center rounded-xl bg-[var(--wa-panel-header)] border border-[var(--wa-border)]">
+              <ImageIcon className="h-10 w-10 text-[var(--wa-text-muted)]" />
+            </div>
+          )}
+        </div>
 
         {canNext ? (
-          <button
-            type="button"
-            onClick={() => onNavigate(1)}
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-[var(--wa-text)] hover:bg-black/60 border border-white/10 transition-colors"
-            aria-label="Foto berikutnya"
-          >
-            <ChevronRight className="w-6 h-6" />
+          <button type="button" onClick={() => onNavigate(1)} className="absolute right-2 top-1/2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/90 text-[var(--wa-icon)] shadow-lg hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors sm:right-4" aria-label="Foto berikutnya">
+            <ChevronRight className="h-6 w-6" />
           </button>
         ) : null}
+
+        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-1.5 py-1 shadow-lg sm:hidden">
+          <button type="button" onClick={zoomOut} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)]" aria-label="Perkecil"><ZoomOut className="h-4 w-4" /></button>
+          <button type="button" onClick={zoomReset} className="min-w-[52px] rounded-xl px-2 py-2 text-[11px] font-semibold text-[var(--wa-text-muted)]" aria-label="Reset zoom">{Math.round(zoom * 100)}%</button>
+          <button type="button" onClick={zoomIn} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)]" aria-label="Perbesar"><ZoomIn className="h-4 w-4" /></button>
+        </div>
       </div>
 
-      {/* Bottom info */}
-      <div className="border-t border-white/10 bg-black/45 backdrop-blur-sm px-4 py-3 sm:px-5 space-y-3" onClick={(e) => e.stopPropagation()}>
+      <div className="border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5 space-y-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-wrap items-center gap-1.5">
           {info.map((item) => (
-            <span key={item} className="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-white/80">
+            <span key={item} className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)]">
               {item}
             </span>
           ))}
           {photo.ts ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-semibold text-white/80">
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)]">
               <Clock className="w-3 h-3" /> {photo.ts}
             </span>
           ) : null}
@@ -169,88 +184,63 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         {(photo.exifAddr?.full || photo.exif?.gps) ? (
           <div className="space-y-1">
             {photo.exifAddr?.full ? (
-              <p className="flex items-start gap-2 text-[12px] text-white/75 leading-relaxed">
-                <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--wa-accent)]" />
+              <p className="flex items-start gap-2 text-[12px] leading-relaxed text-[var(--wa-text)]">
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--wa-accent)]" />
                 <span className="break-words">{stripTags(photo.exifAddr.full)}</span>
               </p>
             ) : null}
             {photo.exif?.gps ? (
-              <p className="flex items-center gap-2 text-[11px] text-white/60">
-                <Crosshair className="w-3.5 h-3.5 shrink-0 text-emerald-300" />
+              <p className="flex items-center gap-2 text-[11px] text-[var(--wa-text-muted)]">
+                <Crosshair className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>{photo.exif.gps.lat.toFixed(6)}, {photo.exif.gps.lng.toFixed(6)}</span>
               </p>
             ) : null}
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {hasMap ? (
-              <button
-                type="button"
-                onClick={() => index !== null && openMapModal(index)}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
-              >
-                <MapPin className="w-4 h-4" /> Peta
+              <button type="button" onClick={() => index !== null && openMapModal(index)} className="inline-flex items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-3 py-2 text-xs font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] transition-colors">
+                <MapPin className="h-4 w-4" /> Peta
               </button>
             ) : null}
             {photo.data ? (
-              <a
-                href={photo.data}
-                download={downloadName}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
-              >
-                <Download className="w-4 h-4" /> Unduh
+              <a href={photo.data} download={downloadName} className="inline-flex items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-3 py-2 text-xs font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] transition-colors">
+                <Download className="h-4 w-4" /> Unduh
               </a>
             ) : null}
             {photo.data ? (
-              <button
-                type="button"
-                onClick={() => void sharePhoto()}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
-              >
-                <WhatsAppIcon className="w-4 h-4" /> Bagikan
+              <button type="button" onClick={() => void sharePhoto()} className="inline-flex items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-3 py-2 text-xs font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] transition-colors">
+                <WhatsAppIcon className="h-4 w-4" /> Bagikan
               </button>
             ) : null}
           </div>
-          <span className="text-[11px] text-white/50 font-medium">{index + 1} / {photos.length}</span>
+          <span className="text-[11px] font-medium text-[var(--wa-text-muted)]">{index + 1} / {photos.length}</span>
         </div>
 
         {photos.length > 1 ? (
-          <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Pilih foto">
-            {photos.map((item, i) => {
-              const usable = Boolean(item.data) && !item.processing;
-              const active = i === index;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`Foto ${i + 1}`}
-                  disabled={!usable}
-                  onClick={() => { if (usable) openViewer(i); }}
-                  className={cn(
-                    'relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border transition-all',
-                    active ? 'border-blue-400 ring-2 ring-blue-400/30' : 'border-white/10 opacity-70 hover:opacity-100',
-                    !usable && 'opacity-40 cursor-not-allowed'
-                  )}
-                >
-                  {usable ? (
-                    <img src={item.data ?? ''} alt="" loading="lazy" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="h-full w-full grid place-items-center bg-[var(--wa-panel-header)] text-[var(--wa-text-muted)]">
-                      <ImageIcon className="w-4 h-4" />
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex gap-2 overflow-x-auto pb-0.5">
+            {photos.map((item, photoIndex) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { openViewer(photoIndex); }}
+                className={cn(
+                  'h-14 w-14 shrink-0 overflow-hidden rounded-xl border-2 transition-all',
+                  photoIndex === index ? 'border-[var(--wa-accent)] shadow-[0_0_0_1px_rgba(var(--wa-accent-rgb),0.25)]' : 'border-[var(--wa-border)] opacity-75 hover:opacity-100',
+                )}
+                aria-label={`Buka foto ${photoIndex + 1}`}
+              >
+                {item.data ? <img src={item.data} alt="" className="h-full w-full object-cover" loading="lazy" /> : <div className="h-full w-full bg-[var(--wa-panel-header)]" />}
+              </button>
+            ))}
           </div>
         ) : null}
       </div>
     </div>
   );
 
-  return typeof document === 'undefined' ? node : createPortal(node, document.body);
+  const target = typeof document !== 'undefined' ? document.body : null;
+  return target ? createPortal(node, target) : node;
 }
