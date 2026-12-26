@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronLeft, ChevronRight, Download, MapPin, Crosshair, Clock, ImageIcon } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/ui/Icon';
 import { cn } from '@/lib/cn';
 import { formatSizeKB } from '@/lib/format';
 import { stripTags } from '@/lib/html';
@@ -48,6 +49,34 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const canNext = index < photos.length - 1;
   const hasMap = Boolean(photo.exif?.gps) && settings.minimap;
   const downloadName = `SADEWA_Foto${index + 1}.jpg`;
+
+  const sharePhoto = async () => {
+    if (!photo?.data) return;
+    const caption = `Laporan SADEWA - Foto ${index + 1}`;
+    try {
+      const res = await fetch(photo.data);
+      const blob = await res.blob();
+      const file = new File([blob], downloadName, { type: blob.type || 'image/jpeg' });
+      const nav = navigator as Navigator & { canShare?: (data?: ShareData) => boolean };
+      if (nav.share && (!nav.canShare || nav.canShare({ files: [file] }))) {
+        await nav.share({ files: [file], text: caption, title: 'Foto Laporan SADEWA' });
+        return;
+      }
+    } catch (err) {
+      if ((err as Error)?.name === 'AbortError') return;
+      // Fallback below for unsupported share or other errors.
+    }
+
+    try {
+      const a = document.createElement('a');
+      a.href = photo.data;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch { /* ignore */ }
+    window.open(`https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,noreferrer');
+  };
 
   const node = (
     <div
@@ -173,6 +202,15 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
               >
                 <Download className="w-4 h-4" /> Unduh
               </a>
+            ) : null}
+            {photo.data ? (
+              <button
+                type="button"
+                onClick={() => void sharePhoto()}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold text-white/85 hover:bg-white/10 transition-colors"
+              >
+                <WhatsAppIcon className="w-4 h-4" /> Bagikan
+              </button>
             ) : null}
           </div>
           <span className="text-[11px] text-white/50 font-medium">{index + 1} / {photos.length}</span>
