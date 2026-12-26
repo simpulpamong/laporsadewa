@@ -36,6 +36,19 @@ export default function SadewaReportPage({ template = '', format = null, embedde
     return () => window.removeEventListener('beforeunload', fn);
   }, [busy, isProcessing]);
   const jumpToPhotos = useCallback(() => document.getElementById('dokumentasi-foto')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), []);
+  const jumpToIncomplete = useCallback(() => {
+    const issues = controller.revealIssues();
+    const firstMissing = controller.formFields
+      .map((field) => issues.find((issue) => issue.key === field.key))
+      .find(Boolean);
+    const fallback = issues[0] || controller.missingRequired[0];
+    const target = firstMissing || fallback;
+    if (target?.key) {
+      controller.focusField(target.key);
+      return;
+    }
+    if (photoCount === 0) jumpToPhotos();
+  }, [controller, photoCount, jumpToPhotos]);
 
   const draftButton = 'inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] px-3.5 py-2.5 text-xs font-semibold text-[var(--wa-bubble-out-text)] transition-colors hover:bg-[var(--wa-sent-surface-hover)] disabled:cursor-not-allowed disabled:opacity-50';
 
@@ -81,7 +94,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
             </main>
           </div>
           <div className="relative z-[2] shrink-0">
-            <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" />
+            <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} />
           </div>
           <DraftSheet open={drafts.sheetOpen} loading={drafts.listing} error={drafts.listError} drafts={drafts.drafts} removing={drafts.removing} onClose={drafts.closeSheet} onLoad={drafts.loadDraft} onRemove={drafts.removeDraft} />
           <Modals />
@@ -113,7 +126,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
             </div>
           </PhotoManager>
         </div>
-        <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" />
+        <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} />
         </main>
       </div>
       <DraftSheet open={drafts.sheetOpen} loading={drafts.listing} error={drafts.listError} drafts={drafts.drafts} removing={drafts.removing} onClose={drafts.closeSheet} onLoad={drafts.loadDraft} onRemove={drafts.removeDraft} />

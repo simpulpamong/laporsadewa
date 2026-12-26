@@ -11,12 +11,14 @@ interface SubmitBarProps {
   hint?: string;
   formReady?: boolean;
   photoBusy?: boolean;
+  onFixForm?: () => void;
 }
 
 export default function SubmitBar({
   onSubmit, disabled = false, busy = false,
   label = 'KIRIM LAPORAN', children, hint,
   formReady = true, photoBusy = false,
+  onFixForm,
 }: SubmitBarProps) {
   const { showConfirm, resetReport, flow, photoCount, isProcessing, online } = useApp();
 
@@ -32,6 +34,7 @@ export default function SubmitBar({
   const noPhotos    = photoCount === 0;
   const canSubmit   = !disabled && !busy && !noPhotos && !processing && online && formReady;
   const busyState   = processing || busy;
+  const canFixForm  = !busyState && !noPhotos && !formReady && typeof onFixForm === 'function';
 
   return (
     <div
@@ -57,11 +60,25 @@ export default function SubmitBar({
           <Trash2 className="h-[20px] w-[20px]" />
         </button>
 
-        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[0_2px_8px_rgba(11,20,26,.14)]">
-          <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
-            {busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim'}
-          </span>
-        </div>
+        {canFixForm ? (
+          <button
+            type="button"
+            onClick={onFixForm}
+            className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-amber-400/35 bg-[var(--wa-panel)] px-4 py-2 text-left shadow-[0_2px_8px_rgba(11,20,26,.14)] transition-colors hover:bg-[var(--wa-list-hover)] active:scale-[0.995]"
+            aria-label="Lengkapi form yang belum terisi"
+            title="Ketuk untuk ke kolom yang belum terisi"
+          >
+            <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-amber-700 dark:text-amber-300">
+              Lengkapi form dulu... <span className="text-[11px] opacity-80">(ketuk untuk isi)</span>
+            </span>
+          </button>
+        ) : (
+          <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[0_2px_8px_rgba(11,20,26,.14)]">
+            <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
+              {busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim'}
+            </span>
+          </div>
+        )}
 
         <button
           type="button"

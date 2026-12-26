@@ -369,9 +369,13 @@ export function useSadewaForm({
     const cardId = fieldCardDomId(key);
     const controlId = fieldDomId(key);
     const card = document.getElementById(cardId);
-    const control = document.getElementById(controlId);
+    const control = document.getElementById(controlId) as HTMLElement | null;
+    // Focus first to keep mobile keyboard/user-activation where possible, then scroll.
+    try { control?.focus?.({ preventScroll: true }); } catch { /* ignore */ }
     (card || control)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    window.setTimeout(() => control?.focus?.({ preventScroll: true }), 260);
+    window.setTimeout(() => {
+      try { control?.focus?.({ preventScroll: true }); } catch { /* ignore */ }
+    }, 180);
     setTouched(previous => (previous[key] ? previous : { ...previous, [key]: true }));
   }, []);
 
