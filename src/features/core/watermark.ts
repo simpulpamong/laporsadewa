@@ -402,22 +402,6 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.fillStyle = 'rgba(184,206,230,0.9)';
   ctx.fillText(coords, textX, y, textWidth);
 
-  // SADEWA wordmark (always inside watermark strip)
-  const brandSize = Math.max(7, Math.round(width * 0.014));
-  ctx.font = `800 ${brandSize}px "Helvetica Neue", Arial, sans-serif`;
-  ctx.fillStyle = 'rgba(255,205,0,0.42)';
-  if (qr) {
-    // Inside strip, centered below QR block (keeps clear of title/coords).
-    const belowQrY = qy + qrSize + qrFrame + Math.round(pad * 0.18);
-    const maxY = height - Math.round(pad * 0.18);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('SADEWA', qx + qrSize / 2, Math.min(maxY, Math.max(belowQrY + brandSize, stripY + stripHeight - Math.round(pad * 0.16))), qrSize + qrFrame * 2);
-  } else {
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    ctx.fillText('SADEWA', width - Math.round(pad * 0.4), height - Math.round(pad * 0.28), Math.round(width * 0.22));
-  }
   ctx.restore();
 }
 
