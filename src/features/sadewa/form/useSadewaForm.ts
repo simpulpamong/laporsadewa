@@ -198,7 +198,8 @@ export function useSadewaForm({
     setTouched({});
     setAttempted(false);
 
-    const text = buildText(next);
+    const hasMeaningful = fields.some((field) => isFilledValue(next[field.key]));
+    const text = hasMeaningful ? buildText(next) : '';
     lastBuiltTextRef.current = text;
     if (ready && text !== reportTextRef.current) {
       setReportText(text);
@@ -233,11 +234,17 @@ export function useSadewaForm({
     // Draft / teks eksternal: parse ke kolom. Nilai default tanggal/jam tetap
     // dipertahankan hanya jika teks tidak memuat nilai untuk kolom itu.
     const parsed = mergeParsedText(fields, effectiveFormat, incoming, defaults);
+    const hasMeaningful = fields.length > 0 && fields.some((field) => isFilledValue(parsed[field.key]));
     hydratingRef.current = true;
     setValuesState(parsed);
     setTouched({});
     setAttempted(false);
-    lastBuiltTextRef.current = incoming;
+    lastBuiltTextRef.current = hasMeaningful ? incoming : '';
+    if (!hasMeaningful && fields.length > 0) {
+      // Teks lama/sampah template: bersihkan agar tidak terus memunculkan nilai hantu.
+      removeFormSession(scope);
+      if (incoming.trim()) setReportText('');
+    }
     queueMicrotask(() => { hydratingRef.current = false; });
     /* eslint-enable react-hooks/set-state-in-effect */
     // eslint-disable-next-line react-hooks/exhaustive-deps

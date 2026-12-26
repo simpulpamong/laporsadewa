@@ -53,14 +53,15 @@ function looksLikeTemplateGarbage(field: DynamicFormatField, value: string): boo
   const v = String(value || '').trim();
   if (!v) return false;
   if (/\{\{?\s*[\w.-]+\s*\}?\}/.test(v)) return true; // unresolved template token
-  if (/^(?:tanggal|lokasi|hari|waktu|jam|personil|keterangan|yang melaporkan)\s*[:ï¼š-]*$/i.test(v)) return true;
+  if (/^(?:tanggal|lokasi|hari|waktu|jam|personil|keterangan|yang melaporkan|rincian kegiatan|objek\/?reklame|tembusan)\s*[:：-]*$/i.test(v)) return true;
   const label = String(field.label || '').trim().toLowerCase();
   if (label && v.toLowerCase() === label) return true;
-  if (/^\(?nama\s*\/\s*jabatan(?:\s+petugas)?\)?$/i.test(v)) return true;
-  if (/\(nama\s*\/\s*jabatan[^)]*\)/i.test(v)) return true;
-  if (/demikian laporan kami sampaikan|isi .*secara lengkap|tulis .*lengkap/i.test(v)) return true;
+  if (label && v.toLowerCase() === `${label} :`) return true;
+  if (/demikian laporan|nama\/jabatan|isi .*secara lengkap|tulis .*lengkap|kegiatan berlangsung lancar|untuk menjadikan periksa|tembusan\s*:|dir pol pp|kasatpol pp prov/i.test(v)) return true;
   // value that is only punctuation/labels remnants
   if (/^[\s:;,.()/-]+$/.test(v)) return true;
+  // value that still contains another field-like label prefix (template fragment)
+  if (/^(?:lokasi|rincian kegiatan|hari|tanggal|jam|waktu|personil|yang melaporkan|tembusan)\s*[:：]/i.test(v) && v.length < 140) return true;
   return false;
 }
 
