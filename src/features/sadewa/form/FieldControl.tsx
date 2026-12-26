@@ -11,10 +11,9 @@ import { fieldDomId, type SadewaFormController } from './useSadewaForm';
 
 /* WA-themed input */
 const INPUT_BASE = [
-  'w-full rounded-xl border bg-[var(--wa-app-bg)]/40 text-[var(--wa-text)] text-[15px]',
+  'w-full rounded-xl border border-[var(--wa-sent-surface-border)] bg-[var(--wa-sent-surface)] text-[var(--wa-bubble-out-text)] text-[15px]',
   'px-[14px] py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 leading-[1.5]',
   'placeholder:text-[var(--wa-text-muted)]',
-  'border-[var(--wa-border)]',
   'hover:border-[rgba(134,150,160,0.35)]',
   'focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[var(--wa-accent)]/10',
   'disabled:opacity-45 disabled:cursor-not-allowed',
