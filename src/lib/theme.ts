@@ -89,16 +89,13 @@ export function getStoredTheme(): ThemeMode {
 /** Warna status bar / title bar PWA: mengikuti topbar terang/gelap. */
 function themeColorMeta(isLight: boolean): string {
   if (!isLight) return '#202c33';
-  const mobile = typeof window !== 'undefined'
-    && typeof window.matchMedia === 'function'
-    && window.matchMedia('(max-width: 767px)').matches;
   return '#f0f2f5';
 }
 
 let metaThemeBound = false;
 
 /** Sinkronkan meta theme-color + warna kanvas dengan tema & ukuran layar aktif. */
-export function syncThemeChrome(isLight?: boolean): void {
+function syncThemeChrome(isLight?: boolean): void {
   if (typeof document === 'undefined') return;
   const light = isLight ?? document.documentElement.classList.contains('light-mode');
   const metaTheme = document.getElementById('theme-color-meta') || document.querySelector('meta[name="theme-color"]');

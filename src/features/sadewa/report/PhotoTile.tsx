@@ -1,5 +1,5 @@
 import type { DragEvent, KeyboardEvent, MouseEvent } from 'react';
-import { X, Download, Map, ChevronLeft, ChevronRight, Maximize2, LoaderCircle, GripVertical } from 'lucide-react';
+import { X, Download, Map, ChevronLeft, ChevronRight, Maximize2, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { stampCompact } from '@/lib/format';
 import type { AppSettings, PhotoData } from '@/features/core/types';

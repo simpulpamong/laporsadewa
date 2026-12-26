@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, CircleHelp, FileText, LoaderCircle, Moon, Search, Sun, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, CircleHelp, FileText, Moon, Search, Sun, X } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { getKategoriIcon } from './KategoriIcons';
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants';
@@ -8,7 +8,7 @@ import { resolveKategoriImage, resolveKategoriImageOrNull } from '@/lib/kategori
 import { getCategoryLogoSrc } from '@/lib/categoryLogo';
 import { useTheme } from '@/lib/theme';
 import { fetchConfigSWR, type DynamicCategory, type DynamicConfig, type DynamicSubcategory } from '@/lib/configCache';
-import { getLastCatId, getLastSubSlug, setLastCatId, setLastSubSlug } from '@/lib/navMemory';
+import { getLastCatId, setLastCatId, setLastSubSlug } from '@/lib/navMemory';
 import LandingGuideSheet from '@/features/landing/LandingGuideSheet';
 
 function sortItems<T extends { order?: number; name: string; id: string }>(arr: T[]) {
@@ -50,10 +50,8 @@ function ListSkeleton() {
 }
 
 export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeSlug?: string; onNavigateSub?: (slug: string) => void }) {
-  const navigate = useNavigate();
   const { theme, toggleTheme, mounted: themeMounted } = useTheme();
 
-  const [restoring, setRestoring] = useState(false);
   const [cats, setCats] = useState<DynamicCategory[]>([]);
   const [subs, setSubs] = useState<DynamicSubcategory[]>([]);
   const [selCat, setSelCat] = useState<DynamicCategory | null>(null);
@@ -62,7 +60,6 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
   const [retry, setRetry] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const [dir, setDir] = useState<'forward' | 'back'>('forward');
 
   useEffect(() => {
     const closeGuide = () => setGuideOpen(false);
@@ -90,7 +87,7 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
       getLastCatId().then(id => {
         if (!id || off) return;
         const found = nextCats.find(c => c.id === id);
-        if (found) { setSelCat(found); setDir('forward'); }
+        if (found) { setSelCat(found); }
       }).catch(() => {});
     };
     const refresh = (force = false) => {
@@ -119,8 +116,8 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
     return cats.filter(c => `${c.name} ${c.description || ''}`.toLowerCase().includes(q));
   }, [cats, query]);
 
-  const openCat = (cat: DynamicCategory) => { setDir('forward'); setSelCat(cat); setQuery(''); void setLastCatId(cat.id); };
-  const backToCats = () => { setDir('back'); setSelCat(null); setQuery(''); void setLastCatId(''); };
+  const openCat = (cat: DynamicCategory) => { setSelCat(cat); setQuery(''); void setLastCatId(cat.id); };
+  const backToCats = () => { setSelCat(null); setQuery(''); void setLastCatId(''); };
 
   return (
     <section className="flex flex-col h-full min-h-0 bg-[var(--wa-panel)] border-r border-[var(--wa-border)]">

@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Moon, Sun, Settings, WifiOff } from 'lucide-react';
 import { cn } from '@/lib/cn';
@@ -12,7 +13,7 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
   const { setShowSettings } = useSettingsVisibility();
   const parent = (category as any).parentCategory ?? { id: category.slug, name: category.name, slug: category.slug, image: (category as any).image };
   const logo = getCategoryLogoSrc(parent);
-  const SubIcon = getKategoriIcon((category as any).image);
+  const subIcon = getKategoriIcon((category as any).image);
   const title = category.slug === 'odnk' ? 'ODNK' : category.name;
   const subtitle = category.description || APP_TAGLINE;
 
@@ -43,7 +44,7 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
             className="w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[var(--wa-avatar-bg)] border border-[var(--wa-border)] grid place-items-center"
             aria-label={APP_NAME}
           >
-            {SubIcon ? <SubIcon size={40} aria-hidden="true" /> : <img src={logo} className="w-full h-full object-cover" alt="" />}
+            {subIcon ? createElement(subIcon, { size: 40, 'aria-hidden': 'true' }) : <img src={logo} className="w-full h-full object-cover" alt="" />}
           </Link>
 
           <div className="min-w-0 pl-1">

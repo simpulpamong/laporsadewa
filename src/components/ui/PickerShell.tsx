@@ -105,7 +105,7 @@ export default function PickerShell({
         ? { left, top: null, bottom: window.innerHeight - rect.top + 8, width: desiredWidth, maxHeight }
         : { left, top: rect.bottom + 8, bottom: null, width: desiredWidth, maxHeight },
     );
-  }, [anchorRef, sheetMode, width]);
+  }, [anchorRef, scoped, sheetMode, width]);
 
   useLayoutEffect(() => {
     if (!open) return;

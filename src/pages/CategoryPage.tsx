@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Moon, Send, Settings, Sun, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { sectionCardClass } from '@/components/ui/SectionCard';
 import { AppProvider } from '@/features/core/AppContext';
 import SadewaReportPage from '@/features/sadewa/SadewaReportPage';
 import CategorySidebar from '@/components/CategorySidebar';

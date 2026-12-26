@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Camera, ImagePlus } from 'lucide-react';
-import { cn } from '@/lib/cn';
 import type { AppSettings, PhotoData } from '@/features/core/types';
 import PhotoTile from './PhotoTile';
 
