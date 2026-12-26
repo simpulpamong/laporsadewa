@@ -243,7 +243,14 @@ function drawWatermark(args: DrawWatermarkArgs) {
   const bar = Math.max(3, Math.round(width * 0.005));
   const pad = Math.round(width * 0.018);
   const padV = Math.round(pad * 0.6);
-  const logoSize = Math.round(Math.min(width, height) * 0.09);
+  // Scale every watermark element from the available width as well as the
+  // short side. This prevents portrait/small photos from producing an
+  // oversized QR block or a cramped, overlapping strip.
+  const compact = width < 720 || width / Math.max(1, height) < 0.72;
+  const logoSize = Math.max(28, Math.min(
+    Math.round(Math.min(width, height) * (compact ? 0.075 : 0.09)),
+    Math.round(width * (compact ? 0.13 : 0.16)),
+  ));
 
   const fontBody = Math.max(9, Math.round(logoSize * 0.3));
   const fontSmall = Math.max(7, Math.round(fontBody * 0.72));
@@ -269,12 +276,18 @@ function drawWatermark(args: DrawWatermarkArgs) {
   const qrLabelFont = qr ? Math.max(7, Math.round(fontSmall * 0.82)) : 0;
   const qrLabelGap = qr ? Math.max(2, Math.round(pad * 0.14)) : 0;
   const qrFrame = qr ? Math.max(2, Math.round(width * 0.0035)) : 0;
-  const qrSize = qr ? Math.max(62, Math.min(150, Math.round(Math.min(width, height) * 0.115))) : 0;
+  const qrSize = qr
+    ? Math.max(42, Math.min(
+      112,
+      Math.round(Math.min(width, height) * (compact ? 0.075 : 0.105)),
+      Math.round(width * (compact ? 0.13 : 0.16)),
+    ))
+    : 0;
   const qrBlockW = qr ? qrSize + qrFrame * 2 : 0;
   const qrBlockH = qr ? qrLabelFont + qrLabelGap + qrSize + qrFrame * 2 : 0;
   const qrZoneW = qr ? qrBlockW + pad * 1.2 : 0;
 
-  const textWidth = Math.max(90, width - textX - pad - qrZoneW);
+  const textWidth = Math.max(72, width - textX - pad - qrZoneW);
   const baseTitle = Math.max(10, Math.round(logoSize * 0.34));
   const fontTitle = Math.max(9, Math.min(baseTitle, Math.floor((textWidth / Math.max(1, title.length)) * 1.7)));
 
@@ -283,10 +296,13 @@ function drawWatermark(args: DrawWatermarkArgs) {
   const addressLines = wrapText(ctx, address, textWidth, 2);
   const contentLines = 1 /*title*/ + 1 /*time*/ + addressLines.length + 1 /*coords*/ + (person ? 1 : 0);
   const contentHeight = Math.round(fontTitle * 1.35) + (contentLines - 1) * lineHeight;
-  const stripHeight = Math.max(
-    Math.round(height * 0.082),
-    padV * 2 + contentHeight,
-    padV * 2 + Math.max(logoSize, qrBlockH),
+  const stripHeight = Math.min(
+    Math.round(height * (compact ? 0.30 : 0.22)),
+    Math.max(
+      Math.round(height * (compact ? 0.14 : 0.082)),
+      padV * 2 + contentHeight,
+      padV * 2 + Math.max(logoSize, qrBlockH),
+    ),
   );
   const stripY = height - stripHeight;
 
@@ -313,17 +329,20 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.fillStyle = accent;
   ctx.fillRect(0, stripY, bar, stripHeight);
 
-  // Logo centered vertically
+  // Logo centered vertically (preserve aspect ratio so it never looks stretched)
   if (logo && logo.complete && logo.naturalWidth > 0) {
     try {
+      const naturalW = logo.naturalWidth || logo.width;
+      const naturalH = logo.naturalHeight || logo.height;
+      const ratio = naturalW > 0 && naturalH > 0 ? naturalW / naturalH : 1;
+      let drawW = logoSize;
+      let drawH = logoSize;
+      if (ratio > 1) drawH = Math.max(1, Math.round(logoSize / ratio));
+      else if (ratio < 1) drawW = Math.max(1, Math.round(logoSize * ratio));
+      const drawX = bar + Math.round(pad * 0.35) + Math.round((logoSize - drawW) / 2);
+      const drawY = stripY + Math.round((stripHeight - drawH) / 2);
       ctx.globalAlpha = 0.97;
-      ctx.drawImage(
-        logo,
-        bar + Math.round(pad * 0.35),
-        stripY + Math.round((stripHeight - logoSize) / 2),
-        logoSize,
-        logoSize,
-      );
+      ctx.drawImage(logo, drawX, drawY, drawW, drawH);
       ctx.globalAlpha = 1;
     } catch {
       /* optional */
@@ -331,9 +350,9 @@ function drawWatermark(args: DrawWatermarkArgs) {
   }
 
   // QR centered vertically in strip, in a balanced right zone (tidy, no wasted space)
+  const qx = qr ? width - pad - qrFrame - qrSize : width - pad;
+  const qy = qr ? stripY + Math.round((stripHeight - qrBlockH) / 2) + qrLabelFont + qrLabelGap + qrFrame : 0;
   if (qr && qrSize) {
-    const qx = width - pad - qrFrame - qrSize;
-    const qy = stripY + Math.round((stripHeight - qrBlockH) / 2) + qrLabelFont + qrLabelGap + qrFrame;
     const r = Math.max(4, Math.round(qrSize * 0.06));
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
@@ -383,17 +402,21 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.fillStyle = 'rgba(184,206,230,0.9)';
   ctx.fillText(coords, textX, y, textWidth);
 
-  // SADEWA wordmark
-  const brandSize = Math.max(7, Math.round(width * 0.016));
-  ctx.textAlign = qr ? 'left' : 'right';
-  ctx.textBaseline = 'bottom';
+  // SADEWA wordmark (always inside watermark strip)
+  const brandSize = Math.max(7, Math.round(width * 0.014));
   ctx.font = `800 ${brandSize}px "Helvetica Neue", Arial, sans-serif`;
-  ctx.fillStyle = 'rgba(255,205,0,0.48)';
+  ctx.fillStyle = 'rgba(255,205,0,0.42)';
   if (qr) {
-    // place small wordmark above strip edge area? keep tidy at left-bottom of text zone not overlapping
-    ctx.fillText('SADEWA', textX, stripY - Math.max(2, Math.round(pad * 0.12)), Math.round(width * 0.2));
+    // Inside strip, centered below QR block (keeps clear of title/coords).
+    const belowQrY = qy + qrSize + qrFrame + Math.round(pad * 0.18);
+    const maxY = height - Math.round(pad * 0.18);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('SADEWA', qx + qrSize / 2, Math.min(maxY, Math.max(belowQrY + brandSize, stripY + stripHeight - Math.round(pad * 0.16))), qrSize + qrFrame * 2);
   } else {
-    ctx.fillText('SADEWA', width - Math.round(pad * 0.4), height - Math.round(pad * 0.22), Math.round(width * 0.22));
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('SADEWA', width - Math.round(pad * 0.4), height - Math.round(pad * 0.28), Math.round(width * 0.22));
   }
   ctx.restore();
 }

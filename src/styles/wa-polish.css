@@ -6,7 +6,7 @@ html:not(.light-mode) {
   --wa-picker-border: rgba(134,150,160,.22);
   --wa-picker-text: #e9edef;
   --wa-picker-muted: #8696a0;
-  --wa-picker-hand: #7fc9b7;
+  --wa-picker-hand: #93c5fd;
   --wa-notice-bg: #332b1d;
   --wa-notice-text: #f2d99a;
 }
@@ -17,7 +17,7 @@ html.light-mode {
   --wa-picker-border: #d9e0e3;
   --wa-picker-text: #111b21;
   --wa-picker-muted: #667781;
-  --wa-picker-hand: #008069;
+  --wa-picker-hand: #3b82f6;
   --wa-notice-bg: #fff3cd;
   --wa-notice-text: #6b5520;
 }
@@ -66,7 +66,7 @@ html.light-mode {
   box-shadow: inset 0 0 0 1px rgba(134,150,160,.05);
 }
 html.light-mode .wa-send-btn:not(:disabled) {
-  box-shadow: 0 3px 10px rgba(0,128,105,.28);
+  box-shadow: 0 3px 10px rgba(59,130,246,.28);
 }
 html.light-mode .wa-send-btn:disabled {
   background: #9aa8ae;

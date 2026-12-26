@@ -24,11 +24,12 @@ interface ModalProps {
   hideClose?: boolean;
   hideFooter?: boolean;
   className?: string;
+  overlayClassName?: string;
 }
 
 export default function Modal({
   open, onClose, title, icon, size = 'md',
-  children, footer, hideClose, hideFooter, className,
+  children, footer, hideClose, hideFooter, className, overlayClassName,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -50,7 +51,7 @@ export default function Modal({
 
   const node = (
     <div
-      className={cn('animate-overlay-in z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm', scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0')}
+      className={cn('animate-overlay-in z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm', scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0', overlayClassName)}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div

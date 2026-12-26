@@ -70,7 +70,7 @@ export default function BrandHeader({ embedded = false }: { embedded?: boolean }
             aria-label="Ganti tema"
             title="Ganti tema"
           >
-            {settings.theme === 'dark' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+            {settings.theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
           </button>
           <button
             type="button"

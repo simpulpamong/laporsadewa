@@ -5,6 +5,7 @@ import { cn } from '@/lib/cn';
 import { AppProvider } from '@/features/core/AppContext';
 import SadewaReportPage from '@/features/sadewa/SadewaReportPage';
 import CategorySidebar from '@/components/CategorySidebar';
+import AdminWorkspace from '@/components/AdminWorkspace';
 import type { CategoryDef } from '@/lib/constants';
 import { fetchConfigSWR, findSubcategory, type DynamicFormat } from '@/lib/configCache';
 import { getCategoryIdentity } from '@/lib/categoryLogo';
@@ -56,7 +57,7 @@ function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle:
             aria-label="Ganti tema"
             title="Ganti tema"
           >
-            {theme === 'light' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
           </button>
           <span
             className="wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)]"
@@ -110,8 +111,8 @@ function LoadingChatIntro({ title }: { title: string }) {
   return (
     <div className="mb-3 flex flex-col items-center gap-2.5 pt-1">
       <span className="wa-date-chip">HARI INI</span>
-      <div className="wa-notice-bubble max-w-[min(92%,560px)] rounded-[12px] px-3.5 py-2 text-center shadow-sm">
-        <p className="m-0 text-[12px] leading-relaxed">
+      <div className="wa-notice-bubble max-w-[min(92%,520px)] rounded-[10px] px-3 py-1.5 text-center shadow-sm">
+        <p className="m-0 text-[11px] leading-snug">
           <span className="font-medium">{title}</span> — isi data dengan lengkap, lalu lampirkan foto dan kirim.
         </p>
       </div>
@@ -187,6 +188,7 @@ function FormContentSkeleton() {
 
 export default function CategoryPage() {
   const { category: slug } = useParams<{ category: string }>();
+  const [adminOpen, setAdminOpen] = useState(false);
   const [paneEl, setPaneEl] = useState<HTMLElement | null>(null);
   const paneRef = useCallback((node: HTMLDivElement | null) => { setPaneEl(node); }, []);
   const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
@@ -250,7 +252,7 @@ export default function CategoryPage() {
         /* Desktop: sidebar + chat pane; topbar & composer sudah terbentuk */
         <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
           <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
-            <CategorySidebar activeSlug={slug} />
+            <CategorySidebar activeSlug={slug} onOpenAdmin={() => setAdminOpen(true)} onOpenLaporan={() => setAdminOpen(false)} adminActive={adminOpen} />
           </div>
           <div className="relative flex flex-1 min-w-0 h-full min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)]">
             <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
@@ -292,10 +294,10 @@ export default function CategoryPage() {
         <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
           <PortalScopeProvider container={paneEl} scoped={Boolean(paneEl)}>
             <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
-              <CategorySidebar activeSlug={slug} />
+              <CategorySidebar activeSlug={slug} onOpenAdmin={() => setAdminOpen(true)} onOpenLaporan={() => setAdminOpen(false)} adminActive={adminOpen} />
             </div>
             <div ref={paneRef} className="relative flex-1 min-w-0 h-full min-h-0">
-              <SadewaReportPage template={state.template ?? ''} format={state.format} embedded />
+              {adminOpen ? <AdminWorkspace embedded /> : <SadewaReportPage template={state.template ?? ''} format={state.format} embedded />}
             </div>
           </PortalScopeProvider>
         </div>

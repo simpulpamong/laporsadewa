@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { setFrameThemeOverride, type ThemeMode } from '@/lib/theme';
+import { applyThemeToDOM, setFrameThemeOverride, setManualTheme, type ThemeMode } from '@/lib/theme';
 
 /**
  * Jembatan tema & sinyal "sudah hidup" untuk halaman yang ditampilkan di
@@ -44,7 +44,17 @@ export default function ThemeFrameSync(): null {
       if (!data || typeof data !== 'object') return;
       if ((data as { type?: string }).type !== 'SADEWA_THEME_CHANGE') return;
       const theme = (data as { theme?: unknown }).theme;
-      if (theme === 'dark' || theme === 'light') apply(theme);
+      if (theme === 'dark' || theme === 'light') {
+        if (framed) {
+          apply(theme);
+        } else {
+          // Message from child iframe (e.g. admin workspace): follow it without
+          // locking frame override so local theme controls still work.
+          setManualTheme(theme);
+          applyThemeToDOM(theme);
+          window.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+        }
+      }
     };
     window.addEventListener('message', onMessage);
 

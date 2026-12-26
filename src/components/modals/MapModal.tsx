@@ -28,6 +28,7 @@ export default function MapModal() {
       title="Lokasi Foto"
       icon={<Map className="w-4 h-4 text-[var(--wa-accent)]" />}
       size="lg"
+      overlayClassName="z-[12050]"
       footer={
         <div className="flex items-center gap-2 w-full">
           <button

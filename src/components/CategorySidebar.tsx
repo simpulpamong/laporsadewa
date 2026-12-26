@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CircleHelp, FileText, Moon, Search, Sun, X } from 'lucide-react';
+import SadewaHeadIcon from './ui/SadewaHeadIcon';
 import { cn } from '@/lib/cn';
 import { getKategoriIcon } from './KategoriIcons';
 import { APP_NAME, APP_TAGLINE } from '@/lib/constants';
@@ -23,11 +24,11 @@ function Avatar({ src, alt }: { src?: string | null; alt: string }) {
   const [broken, setBroken] = useState(false);
   const showImg = src && !broken;
   return (
-    <div className="w-[49px] h-[49px] rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[var(--wa-avatar-bg)] text-[var(--wa-text-muted)]">
+    <div className="grid h-[49px] w-[49px] shrink-0 place-items-center rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header)] p-1.5 shadow-sm">
       {showImg ? (
-        <img src={src} alt={alt} className="w-full h-full object-cover" onError={() => setBroken(true)} />
+        <img src={src} alt={alt} className="h-full w-full object-contain" onError={() => setBroken(true)} />
       ) : (
-        <span className="text-[18px] font-bold uppercase">{(alt || '?').slice(0, 1)}</span>
+        <span className="text-[18px] font-bold uppercase text-[var(--wa-text-muted)]">{(alt || '?').slice(0, 1)}</span>
       )}
     </div>
   );
@@ -38,7 +39,7 @@ function ListSkeleton() {
     <div className="px-2.5 pt-1.5 space-y-1">
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <div key={i} className="flex items-center gap-3 px-3 py-2.5 rounded-2xl">
-          <div className="w-[49px] h-[49px] rounded-full bg-[var(--wa-panel-header)] animate-shimmer shrink-0" />
+          <div className="h-[49px] w-[49px] shrink-0 rounded-2xl bg-[var(--wa-panel-header)] animate-shimmer" />
           <div className="flex-1 min-w-0 py-1 space-y-2.5">
             <div className="h-3.5 w-2/3 rounded bg-[var(--wa-panel-header)] animate-shimmer" />
             <div className="h-2.5 w-5/6 rounded bg-[var(--wa-panel-header)] animate-shimmer opacity-70" />
@@ -49,7 +50,7 @@ function ListSkeleton() {
   );
 }
 
-export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeSlug?: string; onNavigateSub?: (slug: string) => void }) {
+export default function CategorySidebar({ activeSlug, onNavigateSub, onOpenAdmin, onOpenLaporan, adminActive = false }: { activeSlug?: string; onNavigateSub?: (slug: string) => void; onOpenAdmin?: () => void; onOpenLaporan?: () => void; adminActive?: boolean }) {
   const { theme, toggleTheme, mounted: themeMounted } = useTheme();
 
   const [cats, setCats] = useState<DynamicCategory[]>([]);
@@ -123,20 +124,19 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
     <section className="flex flex-col h-full min-h-0 bg-[var(--wa-panel)] border-r border-[var(--wa-border)]">
       <header className="wa-mobile-header shrink-0 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 md:pt-3 md:pb-3 bg-[var(--wa-panel-header)]">
         <div className="flex items-center justify-between gap-3 min-h-[44px]">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
             {selCat ? (
               <button type="button" onClick={backToCats} className="-ml-1 w-10 h-10 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)]" aria-label="Kembali">
                 <ArrowLeft className="w-6 h-6 wa-mobile-header-icon" />
               </button>
-            ) : null}
+            ) : (
+              <img src="/assets/sadewa.svg" alt="" className="h-10 w-10 shrink-0 rounded-xl md:hidden" />
+            )}
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                {!selCat && <img src="/assets/sadewa.svg" alt="" className="w-7 h-7 rounded-md md:hidden shrink-0" />}
-                <h1 className="wa-mobile-header-title text-[20px] md:text-[21px] font-bold text-[var(--wa-text)] truncate tracking-tight">
-                  {selCat ? selCat.name : APP_NAME}
-                </h1>
-              </div>
-              <p className="text-[12px] text-[var(--wa-text-muted)] wa-mobile-header-muted truncate mt-0.5 md:hidden">
+              <h1 className={cn('wa-mobile-header-title truncate text-[var(--wa-text)] tracking-tight', selCat ? 'text-[20px] md:text-[21px] font-bold' : 'text-[17px] font-bold leading-tight')}>
+                {selCat ? selCat.name : APP_NAME}
+              </h1>
+              <p className="wa-mobile-header-muted mt-0.5 truncate text-[11px] leading-tight text-[var(--wa-text-muted)] md:hidden">
                 {selCat ? 'Pilih subkategori laporan' : APP_TAGLINE}
               </p>
             </div>
@@ -146,7 +146,7 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
               <CircleHelp className="w-[22px] h-[22px]" />
             </button>
             <button type="button" onClick={toggleTheme} className="w-10 h-10 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors wa-mobile-header-icon" aria-label="Ganti tema" title="Ganti tema">
-              {themeMounted && theme === 'light' ? <Sun className="w-[22px] h-[22px]" /> : <Moon className="w-[22px] h-[22px]" />}
+              {themeMounted && theme === 'light' ? <Moon className="w-[22px] h-[22px]" /> : <Sun className="w-[22px] h-[22px]" />}
             </button>
           </div>
         </div>
@@ -254,10 +254,28 @@ export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeS
         )}
       </div>
 
-      <div className="md:hidden shrink-0 px-4 py-2.5 border-t border-[var(--wa-border)] bg-[var(--wa-panel)] flex items-center justify-center gap-2 text-[11px] text-[var(--wa-text-muted)]">
-        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--wa-accent)]" />
-        <span>Satpol PP Kabupaten Ponorogo</span>
-      </div>
+      {onOpenAdmin ? (
+        <div className="shrink-0 border-t border-[var(--wa-border)] bg-[var(--wa-panel)] p-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            {[
+              { label: 'Laporan', icon: FileText, active: !adminActive, onClick: onOpenLaporan },
+              { label: 'Admin', icon: SadewaHeadIcon, active: adminActive, onClick: onOpenAdmin },
+            ].map(({ label, icon: Icon, active, onClick }) => (
+              <button key={label} type="button" onClick={onClick} aria-current={active ? 'page' : undefined}
+                className={cn('inline-flex h-10 items-center justify-center gap-2 rounded-xl px-3 text-[13px] font-semibold transition-all',
+                  active ? 'bg-[rgba(var(--wa-accent-rgb),0.14)] text-[var(--wa-accent)] shadow-[inset_0_0_0_1px_rgba(var(--wa-accent-rgb),0.18)]' : 'text-[var(--wa-text-muted)] hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)]')}>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="md:hidden shrink-0 px-4 py-2.5 border-t border-[var(--wa-border)] bg-[var(--wa-panel)] flex items-center justify-center gap-2 text-[11px] text-[var(--wa-text-muted)]">
+          <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--wa-accent)]" />
+          <span>Satpol PP Kabupaten Ponorogo</span>
+        </div>
+      )}
 
       <LandingGuideSheet open={guideOpen} onClose={() => setGuideOpen(false)} />
     </section>

@@ -42,10 +42,10 @@ export default function SadewaReportPage({ template = '', format = null, embedde
   const chatIntro = (
     <div className="mb-3 flex flex-col items-center gap-2.5 pt-1">
       <span className="wa-date-chip wa-bubble-in">HARI INI</span>
-      <div className="wa-notice-bubble wa-bubble-in max-w-[min(92%,560px)] rounded-[12px] px-3.5 py-2 text-center shadow-sm">
-        <p className="m-0 text-[12px] leading-relaxed">
+      <div className="wa-notice-bubble wa-bubble-in max-w-[min(92%,520px)] rounded-[10px] px-3 py-1.5 text-center shadow-sm">
+        <p className="m-0 text-[11px] leading-snug">
           <span className="inline-flex items-start justify-center gap-1.5">
-            <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--wa-text-muted)]" aria-hidden="true" />
+            <Lock className="mt-[2px] h-3 w-3 shrink-0 text-[var(--wa-text-muted)]" aria-hidden="true" />
             <span><span className="font-medium">{category.name}</span> — isi data dengan lengkap, lalu lampirkan foto dan kirim.</span>
           </span>
         </p>

@@ -21,7 +21,6 @@ export default function PhotoManager({ buildContext, children, className }: Phot
 
   const full      = photos.length >= MAX_PHOTOS;
   const procCount = photos.filter(p => p.processing).length;
-  const pct       = Math.round((photos.length / MAX_PHOTOS) * 100);
 
   const onDragEnter = (e: DragEvent) => {
     if (!e.dataTransfer.types.includes('Files')) return;
@@ -148,14 +147,6 @@ export default function PhotoManager({ buildContext, children, className }: Phot
         <input ref={galleryRef} type="file" accept="image/*" multiple className="sr-only"
           onChange={e => { if (e.target.files) void handleFiles(e.target.files, 'gallery', buildContext); e.target.value = ''; }} />
 
-        {photos.length > 0 && (
-          <div className="h-1.5 overflow-hidden rounded-full bg-[var(--wa-border)]">
-            <div
-              className="h-full rounded-full bg-[var(--wa-accent)] transition-all duration-500"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-        )}
 
         <PhotoGrid
           photos={photos} settings={settings}
