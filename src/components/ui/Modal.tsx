@@ -1,10 +1,11 @@
 /**
- * Modal universal — portal ke body, Esc/overlay tutup, scroll-lock.
+ * Modal universal — portal ke body (atau scope container), Esc/overlay tutup, scroll-lock.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { usePortalScope } from './PortalScope';
 
 let lockCount = 0;
 function lockScroll() { if (lockCount++ === 0) document.body.style.overflow = 'hidden'; }
@@ -31,24 +32,25 @@ export default function Modal({
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
+  const { container, scoped } = usePortalScope();
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
-    lockScroll();
+    if (!scoped) lockScroll();
     panelRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') { e.stopPropagation(); closeRef.current(); }
     };
     document.addEventListener('keydown', onKey, true);
-    return () => { document.removeEventListener('keydown', onKey, true); unlockScroll(); };
-  }, [open]);
+    return () => { document.removeEventListener('keydown', onKey, true); if (!scoped) unlockScroll(); };
+  }, [open, scoped]);
 
   if (!open) return null;
 
   const node = (
     <div
-      className="animate-overlay-in fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className={cn('animate-overlay-in z-[10000] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm', scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0')}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
@@ -60,14 +62,14 @@ export default function Modal({
         className={cn(
           'animate-modal-in w-full flex flex-col outline-none',
           'max-h-[calc(100dvh-2rem)] rounded-2xl overflow-hidden',
-          'bg-slate-900 border border-slate-700/60 shadow-2xl',
+          'bg-[var(--wa-panel)] border border-[var(--wa-border)] shadow-2xl',
           SIZES[size],
           className,
         )}
       >
         {title && (
-          <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-3.5 border-b border-slate-700/50">
-            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-slate-100 min-w-0">
+          <div className="shrink-0 flex items-center justify-between gap-3 px-5 py-3.5 border-b border-[var(--wa-border)]">
+            <h2 className="flex items-center gap-2 text-[15px] font-semibold text-[var(--wa-text)] min-w-0">
               {icon}
               <span className="truncate">{title}</span>
             </h2>
@@ -75,7 +77,7 @@ export default function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                className="shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-700/60 transition-colors"
+                className="shrink-0 p-1.5 rounded-lg text-[var(--wa-text-muted)] hover:text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]/60 transition-colors"
                 aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
@@ -89,12 +91,12 @@ export default function Modal({
         </div>
 
         {!hideFooter && (
-          <div className="shrink-0 flex items-center justify-end gap-2.5 px-5 py-3 border-t border-slate-700/50 bg-slate-900/80">
+          <div className="shrink-0 flex items-center justify-end gap-2.5 px-5 py-3 border-t border-[var(--wa-border)] bg-[var(--wa-panel)]">
             {footer ?? (
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-slate-600 text-sm font-semibold text-slate-200 hover:bg-slate-700/60 transition-colors"
+                className="px-4 py-2 rounded-xl border border-[var(--wa-border)] text-sm font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]/60 transition-colors"
               >
                 Tutup
               </button>
@@ -105,5 +107,6 @@ export default function Modal({
     </div>
   );
 
-  return typeof document === 'undefined' ? node : createPortal(node, document.body);
+  const target = (scoped && container) ? container : (typeof document !== 'undefined' ? document.body : null);
+  return target ? createPortal(node, target) : node;
 }

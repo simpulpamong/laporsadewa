@@ -205,16 +205,16 @@ export default function DatePickerField({
         aria-expanded={open}
         aria-label={ariaLabel}
         className={[
-          'w-full min-h-[50px] h-[50px] rounded-[10px] border px-[14px] pr-2.5 py-2.5 flex items-center justify-between gap-3 text-left text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150',
-          'bg-white dark:bg-slate-900/45 border-slate-300 dark:border-slate-700/70 hover:border-slate-400 dark:hover:border-slate-500/80',
-          open ? 'border-blue-500 ring-4 ring-blue-500/10 dark:bg-slate-900/70' : '',
+          'w-full min-h-[50px] h-[50px] rounded-xl border px-[14px] pr-2.5 py-2.5 flex items-center justify-between gap-3 text-left text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150',
+          'bg-[var(--wa-panel)] border-[var(--wa-border)] hover:border-[rgba(134,150,160,0.35)] text-[var(--wa-text)]',
+          open ? 'border-[var(--wa-accent)] ring-4 ring-[var(--wa-accent)]/10' : '',
           disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
         ].join(' ')}
       >
-        <span className={valueLabel ? 'flex-1 min-w-0 truncate text-slate-900 dark:text-slate-100' : 'flex-1 min-w-0 truncate text-slate-400 dark:text-slate-500'}>
+        <span className={valueLabel ? 'flex-1 min-w-0 truncate text-[var(--wa-text)]' : 'flex-1 min-w-0 truncate text-[var(--wa-text-muted)]'}>
           {valueLabel || placeholder}
         </span>
-        <span className={['grid h-8 w-8 shrink-0 place-items-center rounded-[10px] transition-colors', open ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'].join(' ')} aria-hidden="true">
+        <span className={['grid h-8 w-8 shrink-0 place-items-center rounded-full transition-colors', open ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'bg-[var(--wa-chip-bg)] text-[var(--wa-icon)]'].join(' ')} aria-hidden="true">
           <Icon name="calendarDays" />
         </span>
       </button>
@@ -233,7 +233,7 @@ export default function DatePickerField({
           <div className="flex items-center justify-between gap-2 flex-wrap mt-1">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 px-1 py-2 text-[12px] font-semibold text-rose-600 hover:text-rose-500 disabled:opacity-40 disabled:cursor-not-allowed dark:text-rose-400"
+              className="inline-flex items-center gap-1.5 px-1 py-2 text-[12px] font-semibold text-rose-400 hover:text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed"
               disabled={!canClear}
               onClick={() => {
                 onChange('');
@@ -245,7 +245,7 @@ export default function DatePickerField({
             <div className="inline-flex items-center gap-2 ml-auto">
               <button
                 type="button"
-                className="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] disabled:opacity-40"
                 disabled={Boolean((min && todayIso < min) || (max && todayIso > max))}
                 onClick={() => pick(todayIso)}
               >
@@ -253,7 +253,7 @@ export default function DatePickerField({
               </button>
               <button
                 type="button"
-                className="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-40 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] disabled:opacity-40"
                 disabled={Boolean(max && toIso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)) > max) || Boolean(min && toIso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)) < min)}
                 onClick={() => pick(toIso(new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1)))}
               >
@@ -267,7 +267,7 @@ export default function DatePickerField({
           <div className="flex items-center justify-between gap-1.5 mb-2">
             <button
               type="button"
-              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)] transition-colors"
               aria-label="Bulan sebelumnya"
               onClick={() => {
                 if (periodMode === 'years') setYearPage(page => page - 1);
@@ -281,7 +281,7 @@ export default function DatePickerField({
             <div className="inline-flex items-center gap-1">
               <button
                 type="button"
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[13px] font-bold transition-colors ${periodMode === 'months' ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300' : 'border-transparent text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'}`}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[13px] font-bold transition-colors ${periodMode === 'months' ? 'border-[rgba(var(--wa-accent-rgb),0.35)] bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'border-transparent text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]'}`}
                 aria-expanded={periodMode === 'months'}
                 onClick={() => setPeriodMode(previous => (previous === 'months' ? 'days' : 'months'))}
               >
@@ -290,7 +290,7 @@ export default function DatePickerField({
               </button>
               <button
                 type="button"
-                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[13px] font-bold transition-colors ${periodMode === 'years' ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300' : 'border-transparent text-slate-800 hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-slate-800'}`}
+                className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-[13px] font-bold transition-colors ${periodMode === 'years' ? 'border-[rgba(var(--wa-accent-rgb),0.35)] bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'border-transparent text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]'}`}
                 aria-expanded={periodMode === 'years'}
                 onClick={() => {
                   setYearPage(Math.floor(view.year / 12));
@@ -304,7 +304,7 @@ export default function DatePickerField({
 
             <button
               type="button"
-              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+              className="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)] transition-colors"
               aria-label="Bulan berikutnya"
               onClick={() => {
                 if (periodMode === 'years') setYearPage(page => page + 1);
@@ -326,7 +326,7 @@ export default function DatePickerField({
                     type="button"
                     role="option"
                     aria-selected={selectedMonth}
-                    className={`min-h-[38px] rounded-xl border text-[13px] font-semibold transition-colors ${selectedMonth ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}
+                    className={`min-h-[38px] rounded-xl border text-[13px] font-semibold transition-colors ${selectedMonth ? 'border-[rgba(var(--wa-accent-rgb),0.35)] bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]'}`}
                     onClick={() => {
                       setView(previous => ({ ...previous, month: index }));
                       setPeriodMode('days');
@@ -346,7 +346,7 @@ export default function DatePickerField({
                     type="button"
                     role="option"
                     aria-selected={year === view.year}
-                    className={`min-h-[38px] rounded-xl border text-[13px] font-semibold transition-colors ${year === view.year ? 'border-blue-300 bg-blue-50 text-blue-700 dark:border-blue-500/40 dark:bg-blue-500/10 dark:text-blue-300' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'}`}
+                    className={`min-h-[38px] rounded-xl border text-[13px] font-semibold transition-colors ${year === view.year ? 'border-[rgba(var(--wa-accent-rgb),0.35)] bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]'}`}
                     onClick={() => {
                       setView(previous => ({ ...previous, year }));
                       setPeriodMode('days');
@@ -360,7 +360,7 @@ export default function DatePickerField({
           ) : (
             <>
               <div className="grid grid-cols-7 gap-0.5 mb-1" aria-hidden="true">
-                {WEEKDAYS_ID.map(day => <span key={day} className="text-center text-[10px] font-bold text-slate-500 py-1">{day}</span>)}
+                {WEEKDAYS_ID.map(day => <span key={day} className="text-center text-[10px] font-bold text-[var(--wa-text-muted)] py-1">{day}</span>)}
               </div>
               <div className="grid grid-cols-7 gap-0.5" ref={gridRef} role="grid" aria-label="Tanggal" onKeyDown={onGridKeyDown}>
                 {cells.map((cell, index) => {
@@ -379,10 +379,10 @@ export default function DatePickerField({
                       aria-label={formatIsoDateId(cell.iso)}
                       className={[
                         'aspect-square min-h-[32px] inline-flex items-center justify-center rounded-[9px] border border-transparent text-[13px] font-medium transition-colors p-0 leading-none',
-                        cell.outside ? 'text-slate-400 dark:text-slate-600' : 'text-slate-800 dark:text-slate-100',
-                        !selectedCell && !cell.outside ? 'hover:bg-slate-100 dark:hover:bg-slate-800' : '',
-                        isToday && !selectedCell ? 'text-blue-600 dark:text-blue-400 font-bold ring-1 ring-inset ring-blue-300 dark:ring-blue-500/50' : '',
-                        selectedCell ? 'bg-blue-600 text-white font-bold shadow-none hover:bg-blue-600' : '',
+                        cell.outside ? 'text-[var(--wa-text-muted)] opacity-60' : 'text-[var(--wa-text)]',
+                        !selectedCell && !cell.outside ? 'hover:bg-[var(--wa-list-hover)]' : '',
+                        isToday && !selectedCell ? 'text-[var(--wa-accent)] dark:text-[var(--wa-accent)] font-bold ring-1 ring-inset ring-[var(--wa-accent)]/50' : '',
+                        selectedCell ? 'bg-[var(--wa-accent)] text-white font-bold shadow-none hover:bg-[var(--wa-accent)]' : '',
                         cell.disabled ? 'opacity-35 cursor-not-allowed' : 'cursor-pointer',
                       ].filter(Boolean).join(' ')}
                       onClick={() => chooseDate(cell)}

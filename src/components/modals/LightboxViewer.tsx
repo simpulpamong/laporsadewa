@@ -77,7 +77,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
         <button
           type="button"
           onClick={onClose}
-          className="grid h-10 w-10 place-items-center rounded-xl text-white/75 hover:text-white hover:bg-white/10 transition-colors"
+          className="grid h-10 w-10 place-items-center rounded-xl text-white/75 hover:text-[var(--wa-text)] hover:bg-white/10 transition-colors"
           aria-label="Tutup"
         >
           <X className="w-5 h-5" />
@@ -90,7 +90,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           <button
             type="button"
             onClick={() => onNavigate(-1)}
-            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-white hover:bg-black/60 border border-white/10 transition-colors"
+            className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-[var(--wa-text)] hover:bg-black/60 border border-white/10 transition-colors"
             aria-label="Foto sebelumnya"
           >
             <ChevronLeft className="w-6 h-6" />
@@ -105,8 +105,8 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
             draggable={false}
           />
         ) : (
-          <div className="w-64 h-64 rounded-xl bg-slate-800 flex items-center justify-center">
-            <ImageIcon className="w-10 h-10 text-slate-600" />
+          <div className="w-64 h-64 rounded-xl bg-[var(--wa-panel-header)] flex items-center justify-center">
+            <ImageIcon className="w-10 h-10 text-[var(--wa-text-muted)]" />
           </div>
         )}
 
@@ -114,7 +114,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           <button
             type="button"
             onClick={() => onNavigate(1)}
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-white hover:bg-black/60 border border-white/10 transition-colors"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/40 text-white/80 hover:text-[var(--wa-text)] hover:bg-black/60 border border-white/10 transition-colors"
             aria-label="Foto berikutnya"
           >
             <ChevronRight className="w-6 h-6" />
@@ -141,7 +141,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           <div className="space-y-1">
             {photo.exifAddr?.full ? (
               <p className="flex items-start gap-2 text-[12px] text-white/75 leading-relaxed">
-                <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-blue-300" />
+                <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--wa-accent)]" />
                 <span className="break-words">{stripTags(photo.exifAddr.full)}</span>
               </p>
             ) : null}
@@ -201,7 +201,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
                   {usable ? (
                     <img src={item.data ?? ''} alt="" loading="lazy" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="h-full w-full grid place-items-center bg-slate-800 text-slate-500">
+                    <div className="h-full w-full grid place-items-center bg-[var(--wa-panel-header)] text-[var(--wa-text-muted)]">
                       <ImageIcon className="w-4 h-4" />
                     </div>
                   )}

@@ -26,24 +26,24 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
   return (
     <li className={cn(
       'rounded-xl border p-4 flex flex-col gap-3 transition-opacity',
-      isActive ? 'border-blue-500/40 bg-blue-500/5' : 'border-slate-700/50 bg-slate-800/40',
+      isActive ? 'border-blue-500/40 bg-[var(--wa-accent)]/5' : 'border-[var(--wa-border)] bg-[var(--wa-panel-header)]/40',
       removing && 'opacity-50',
     )}>
       {/* Head */}
       <div className="flex items-start gap-3">
-        <span className="shrink-0 w-7 h-7 rounded-lg bg-slate-700/60 flex items-center justify-center text-xs font-bold text-slate-400">
+        <span className="shrink-0 w-7 h-7 rounded-lg bg-[var(--wa-list-active)]/60 flex items-center justify-center text-xs font-bold text-[var(--wa-text-muted)]">
           {String(index + 1).padStart(2, '0')}
         </span>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <strong className="text-sm font-semibold text-slate-200">Draft {index + 1}</strong>
+            <strong className="text-sm font-semibold text-[var(--wa-text)]">Draft {index + 1}</strong>
             {isActive && (
-              <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-blue-500/15 text-blue-400 text-[10px] font-bold">
+              <span className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[var(--wa-accent)]/15 text-[var(--wa-accent)] text-[10px] font-bold">
                 <Bookmark className="w-2.5 h-2.5" /> Aktif
               </span>
             )}
           </div>
-          <span className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+          <span className="flex items-center gap-1 text-xs text-[var(--wa-text-muted)] mt-0.5">
             <Clock className="w-3 h-3" /> {draft.timestamp || 'Waktu tidak tercatat'}
           </span>
         </div>
@@ -53,11 +53,11 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
       <div className="flex flex-wrap gap-1.5">
         <span className={cn(
           'flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold',
-          photoCount > 0 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-slate-700/50 text-slate-400',
+          photoCount > 0 ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : 'bg-[var(--wa-list-active)]/50 text-[var(--wa-text-muted)]',
         )}>
           <Camera className="w-3 h-3" /> {photoCount} foto
         </span>
-        <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-700/50 text-slate-400 text-[11px] font-semibold">
+        <span className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--wa-list-active)]/50 text-[var(--wa-text-muted)] text-[11px] font-semibold">
           <FileText className="w-3 h-3" /> {text.trim() ? `${text.trim().length} karakter` : 'Tanpa teks'}
         </span>
         {tooMany && (
@@ -69,13 +69,13 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
 
       {/* Text preview */}
       {text.trim() ? (
-        <div className="text-xs text-slate-400 leading-relaxed">
+        <div className="text-xs text-[var(--wa-text-muted)] leading-relaxed">
           <p className={cn(!expanded && isLong && 'line-clamp-3')}>{text}</p>
           {isLong && (
             <button
               type="button"
               onClick={() => setExpanded(v => !v)}
-              className="flex items-center gap-1 mt-1 text-blue-400 hover:text-blue-300 font-semibold transition-colors"
+              className="flex items-center gap-1 mt-1 text-[var(--wa-accent)] hover:text-[var(--wa-accent)] font-semibold transition-colors"
             >
               {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
               {expanded ? 'Ringkas' : 'Tampilkan semua'}
@@ -83,7 +83,7 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
           )}
         </div>
       ) : (
-        <p className="text-xs text-slate-500 italic">Tidak ada teks laporan.</p>
+        <p className="text-xs text-[var(--wa-text-muted)] italic">Tidak ada teks laporan.</p>
       )}
 
       {/* Warning */}
@@ -103,8 +103,8 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
           className={cn(
             'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-colors',
             canLoad && !disabled
-              ? 'bg-blue-600 hover:bg-blue-500 text-white'
-              : 'bg-slate-700/50 text-slate-500 cursor-not-allowed',
+              ? 'bg-[var(--wa-accent)] hover:bg-[var(--wa-accent)] text-white'
+              : 'bg-[var(--wa-list-active)]/50 text-[var(--wa-text-muted)] cursor-not-allowed',
           )}
         >
           <CloudDownload className="w-3.5 h-3.5" /> Muat
@@ -117,7 +117,7 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
             'flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-semibold transition-colors',
             !disabled
               ? 'bg-rose-900/40 hover:bg-rose-800/60 text-rose-400 border border-rose-700/30'
-              : 'bg-slate-700/50 text-slate-500 cursor-not-allowed',
+              : 'bg-[var(--wa-list-active)]/50 text-[var(--wa-text-muted)] cursor-not-allowed',
           )}
         >
           {removing

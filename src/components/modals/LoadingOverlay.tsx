@@ -3,82 +3,172 @@ import { Check, Info, LoaderCircle } from 'lucide-react';
 import Icon from '@/components/ui/Icon';
 import type { IconName } from '@/components/ui/Icon';
 import type { LoadingOverlayState } from '@/features/core/types';
+import { usePortalScope } from '@/components/ui/PortalScope';
+import { cn } from '@/lib/cn';
 
 interface Props {
   state: LoadingOverlayState;
 }
 
 export default function LoadingOverlay({ state }: Props) {
+  const { container, scoped } = usePortalScope();
   if (!state.show) return null;
 
   const progress = Math.max(0, Math.min(100, Math.round(state.progress)));
   const stepCount = state.steps.length;
   const activeStep = state.step >= 0 ? state.step : 0;
+  const currentStep = Math.min(stepCount, activeStep + 1);
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - progress / 100);
 
   const node = (
     <div
-      className="animate-overlay-in fixed inset-0 z-[11000] flex items-center justify-center bg-slate-950/80 px-4 backdrop-blur-md"
+      className={cn(
+        'animate-overlay-in z-[11000] flex items-center justify-center px-4 bg-[rgba(11,20,26,0.72)] backdrop-blur-md',
+        scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0'
+      )}
       aria-modal="true"
       role="status"
       aria-live="polite"
       aria-busy="true"
       aria-label={state.title}
     >
-      <div className="animate-modal-in w-full max-w-[390px] overflow-hidden rounded-[24px] border border-slate-700/70 bg-slate-900 shadow-[0_24px_80px_rgba(0,0,0,.45)]">
-        <div className="relative overflow-hidden border-b border-slate-800 bg-gradient-to-br from-blue-600/20 via-slate-900 to-slate-900 px-6 pb-5 pt-6">
-          <div className="absolute -right-10 -top-12 h-32 w-32 rounded-full bg-blue-500/10 blur-2xl" />
-          <div className="relative flex items-center gap-4">
-            <div className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-blue-400/25 bg-blue-500/15 text-blue-300">
-              <LoaderCircle className="h-7 w-7 animate-spin-custom" />
-              <span className="absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/5" />
+      <div className="wa-progress-card animate-modal-in w-full max-w-[420px] overflow-hidden rounded-[26px] border border-[var(--wa-border)] bg-[var(--wa-panel)] shadow-[0_30px_90px_rgba(0,0,0,.55)]">
+        <div className="relative overflow-hidden px-6 pb-5 pt-7">
+          <div className="pointer-events-none absolute -right-12 -top-16 h-44 w-44 rounded-full bg-[rgba(var(--wa-accent-rgb),0.16)] blur-3xl" />
+          <div className="pointer-events-none absolute -left-14 bottom-0 h-36 w-36 rounded-full bg-[rgba(var(--wa-accent-rgb),0.08)] blur-3xl" />
+
+          <div className="relative flex flex-col items-center text-center">
+            {/* Mobile: animated SADEWA logo */}
+            <div className="mb-4 flex w-[150px] max-w-[60vw] justify-center md:hidden">
+              <img
+                src="/assets/sadewa-full.svg"
+                alt="SADEWA"
+                className="h-auto w-full wa-sending-logo"
+                draggable={false}
+              />
             </div>
-            <div className="min-w-0">
-              <p className="mb-1 text-[10px] font-bold uppercase tracking-[.16em] text-blue-300/80">Sedang diproses</p>
-              <h3 className="truncate text-lg font-bold text-slate-50">{state.title}</h3>
-              {state.sub ? <p className="mt-1 text-xs leading-relaxed text-slate-400">{state.sub}</p> : null}
+
+            {/* Desktop: circular progress ring with percentage */}
+            <div className="relative mb-4 hidden h-[96px] w-[96px] shrink-0 items-center justify-center md:flex">
+              <div className="absolute inset-0 rounded-full bg-[rgba(var(--wa-accent-rgb),0.10)] blur-xl" />
+              <svg viewBox="0 0 96 96" className="relative h-[96px] w-[96px] -rotate-90" aria-hidden="true">
+                <circle
+                  cx="48"
+                  cy="48"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--wa-chip-bg)"
+                  strokeWidth="7"
+                />
+                <circle
+                  cx="48"
+                  cy="48"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--wa-accent)"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={dashOffset}
+                  style={{ transition: 'stroke-dashoffset .5s ease' }}
+                />
+              </svg>
+              <span className="absolute inset-0 flex items-center justify-center text-[19px] font-semibold tabular-nums text-[var(--wa-accent-strong)]">
+                {progress}%
+              </span>
             </div>
+
+            <h3 className="text-[20px] font-semibold leading-snug text-[var(--wa-text)]">{state.title}</h3>
+            {state.sub ? (
+              <p className="mt-1.5 max-w-[310px] text-[13px] leading-relaxed text-[var(--wa-text-muted)]">{state.sub}</p>
+            ) : null}
           </div>
-          <div className="relative mt-6 flex items-end justify-between">
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-800">
-              <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-500" style={{ width: `${progress}%` }} />
+
+          <div className="relative mt-6">
+            <div className="h-[6px] overflow-hidden rounded-full bg-[rgba(148,163,184,0.18)]">
+              <div
+                className="wa-progress-fill h-full rounded-full transition-all duration-500 ease-out"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-            <span className="ml-3 min-w-[38px] text-right text-sm font-bold tabular-nums text-blue-300">{progress}%</span>
+            <div className="mt-2 flex items-center justify-between text-[11.5px] text-[var(--wa-text-muted)]">
+              <span>
+                {stepCount > 0 ? `Langkah ${currentStep} dari ${stepCount}` : 'Progres pengiriman'}
+              </span>
+              <span className="font-semibold tabular-nums text-[var(--wa-text)]">{progress}%</span>
+            </div>
           </div>
         </div>
 
-        <div className="px-6 py-5">
-          {stepCount > 0 ? (
-            <div className="mb-5">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-300">Tahapan pengiriman</span>
-                <span className="text-[11px] tabular-nums text-slate-500">{Math.min(stepCount, activeStep + 1)} dari {stepCount}</span>
-              </div>
-              <ol className="space-y-1">
-                {state.steps.map((step, i) => {
-                  const done = i < state.step;
-                  const active = i === state.step;
-                  return (
-                    <li key={`${step.label}-${i}`} className="flex items-center gap-3 rounded-xl px-2 py-2">
-                      <span className={`relative grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs ${done ? 'bg-emerald-500/15 text-emerald-400' : active ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/25' : 'bg-slate-800 text-slate-500'}`}>
-                        {done ? <Check className="h-3.5 w-3.5" /> : active ? <LoaderCircle className="h-3.5 w-3.5 animate-spin-custom" /> : <Icon name={step.icon as IconName} size={14} />}
+        {stepCount > 0 ? (
+          <div className="px-5 pb-4">
+            <ol className="space-y-1.5">
+              {state.steps.map((step, i) => {
+                const done = i < state.step;
+                const active = i === state.step;
+                return (
+                  <li
+                    key={`${step.label}-${i}`}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors',
+                      active
+                        ? 'border-[rgba(var(--wa-accent-rgb),0.42)] bg-[rgba(var(--wa-accent-rgb),0.10)]'
+                        : 'border-transparent',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'grid h-5 w-5 shrink-0 place-items-center',
+                        done ? 'text-[var(--wa-accent)]' : active ? 'text-[var(--wa-accent-strong)]' : 'text-[var(--wa-text-muted)] opacity-70',
+                      )}
+                    >
+                      {done ? (
+                        <Check className="h-4 w-4" strokeWidth={2.5} />
+                      ) : active ? (
+                        <LoaderCircle className="h-4 w-4 animate-spin-custom" />
+                      ) : (
+                        <Icon name={step.icon as IconName} size={15} />
+                      )}
+                    </span>
+                    <span
+                      className={cn(
+                        'min-w-0 flex-1 truncate text-[13px] leading-snug',
+                        active
+                          ? 'font-semibold text-[var(--wa-text)]'
+                          : done
+                            ? 'text-[var(--wa-text-muted)]'
+                            : 'text-[var(--wa-text-muted)] opacity-75',
+                      )}
+                    >
+                      {step.label}
+                    </span>
+                    {active && (
+                      <span className="shrink-0 rounded-md border border-[rgba(var(--wa-accent-rgb),0.32)] bg-[rgba(var(--wa-accent-rgb),0.10)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[var(--wa-accent-strong)]">
+                        Proses
                       </span>
-                      <span className={`min-w-0 flex-1 text-sm ${done ? 'text-slate-300' : active ? 'font-semibold text-slate-100' : 'text-slate-500'}`}>{step.label}</span>
-                      {done && <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-400">Selesai</span>}
-                      {active && <span className="text-[10px] font-bold uppercase tracking-wide text-blue-400">Berjalan</span>}
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          ) : null}
-          <div className="flex items-start gap-2.5 rounded-xl border border-slate-800 bg-slate-950/40 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-500" />
-            <span>Mohon tunggu sebentar. Jangan menutup halaman selama proses berlangsung.</span>
+                    )}
+                    {done && (
+                      <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-[var(--wa-accent)]">
+                        Selesai
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
           </div>
+        ) : null}
+
+        <div className="flex items-center justify-center gap-2 border-t border-[var(--wa-border)] px-5 py-3.5 text-[11.5px] leading-relaxed text-[var(--wa-text-muted)]">
+          <Info className="h-3.5 w-3.5 shrink-0" />
+          <span>Jangan menutup halaman sampai proses selesai.</span>
         </div>
       </div>
     </div>
   );
 
-  return typeof document === 'undefined' ? node : createPortal(node, document.body);
+  const target = (scoped && container) ? container : (typeof document !== 'undefined' ? document.body : null);
+  return target ? createPortal(node, target) : node;
 }

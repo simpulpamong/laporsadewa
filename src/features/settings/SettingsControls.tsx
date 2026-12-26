@@ -23,14 +23,14 @@ export function Toggle({ icon, label, description, checked, onChange }: TogglePr
       tabIndex={0}
       onClick={() => onChange(!checked)}
       onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onChange(!checked); } }}
-      className="flex items-start gap-3 p-3 rounded-xl cursor-pointer select-none hover:bg-slate-800/70 transition-colors"
+      className="flex items-start gap-3 p-3 rounded-xl cursor-pointer select-none hover:bg-[var(--wa-panel-header-2)]/70 transition-colors"
     >
-      <span className="shrink-0 w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/60 flex items-center justify-center text-slate-400">
+      <span className="shrink-0 w-8 h-8 rounded-lg bg-[var(--wa-panel-header-2)] border border-[var(--wa-border)] flex items-center justify-center text-[var(--wa-text-muted)]">
         {icon}
       </span>
       <div className="flex-1 min-w-0">
-        <strong className="block text-sm font-semibold text-slate-100 leading-snug">{label}</strong>
-        <small className="block text-xs text-slate-400 mt-1 leading-relaxed">{description}</small>
+        <strong className="block text-sm font-semibold text-[var(--wa-text)] leading-snug">{label}</strong>
+        <small className="block text-xs text-[var(--wa-text-muted)] mt-1 leading-relaxed">{description}</small>
       </div>
       {/* Switch */}
       <button
@@ -39,7 +39,7 @@ export function Toggle({ icon, label, description, checked, onChange }: TogglePr
         aria-checked={checked}
         className={cn(
           'shrink-0 relative mt-0.5 inline-flex h-5 w-9 items-center rounded-full border-2 border-transparent transition-colors duration-200',
-          checked ? 'bg-blue-500' : 'bg-slate-600',
+          checked ? 'bg-[var(--wa-accent)]' : 'bg-slate-600',
         )}
       >
         <span className={cn(
@@ -65,27 +65,27 @@ interface GroupProps {
 export function Group({ title, id, open, onToggle, icon, badge, children }: GroupProps) {
   const isOpen = open === id;
   return (
-    <div className="border-b border-slate-800 last:border-0">
+    <div className="border-b border-[var(--wa-border)] last:border-0">
       <button
         type="button"
         onClick={() => onToggle(id)}
         aria-expanded={isOpen}
         className={cn(
           'w-full flex items-center gap-3 px-4 py-3.5 text-left transition-colors',
-          isOpen ? 'bg-slate-800/40' : 'hover:bg-slate-800/50',
+          isOpen ? 'bg-[var(--wa-panel-header-2)]/40' : 'hover:bg-[var(--wa-panel-header-2)]',
         )}
       >
         <span className={cn(
           'shrink-0 w-8 h-8 rounded-lg border flex items-center justify-center text-sm transition-colors',
-          isOpen ? 'bg-blue-500/12 border-blue-500/20 text-blue-300' : 'bg-slate-800 border-slate-700/60 text-slate-400',
+          isOpen ? 'bg-[var(--wa-accent)]/12 border-[rgba(var(--wa-accent-rgb),0.2)] text-[var(--wa-accent)]' : 'bg-[var(--wa-panel-header-2)] border-[var(--wa-border)] text-[var(--wa-text-muted)]',
         )}>
           {icon}
         </span>
-        <span className="flex-1 text-sm font-semibold text-slate-100">{title}</span>
+        <span className="flex-1 text-sm font-semibold text-[var(--wa-text)]">{title}</span>
         {badge && (
-          <span className="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700/60 text-slate-400 text-[11px] font-semibold">{badge}</span>
+          <span className="px-2 py-0.5 rounded-full bg-[var(--wa-panel-header-2)] border border-[var(--wa-border)] text-[var(--wa-text-muted)] text-[11px] font-semibold">{badge}</span>
         )}
-        <ChevronDown className={cn('w-4 h-4 text-slate-500 transition-transform duration-200', isOpen && 'rotate-180')} />
+        <ChevronDown className={cn('w-4 h-4 text-[var(--wa-text-muted)] transition-transform duration-200', isOpen && 'rotate-180')} />
       </button>
       {isOpen && (
         <div className="px-4 pb-4 pt-1 space-y-2.5">
@@ -109,7 +109,7 @@ interface MiniFieldProps {
 export function MiniField({ label, value, placeholder, inputMode, disabled, onChange }: MiniFieldProps) {
   return (
     <label className="flex flex-col gap-1.5 min-w-0">
-      <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{label}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-widest text-[var(--wa-text-muted)]">{label}</span>
       <input
         type="text"
         value={value}
@@ -118,11 +118,11 @@ export function MiniField({ label, value, placeholder, inputMode, disabled, onCh
         disabled={disabled}
         onChange={e => onChange(e.target.value)}
         className={cn(
-          'w-full min-h-[44px] rounded-xl border border-slate-700/70 bg-slate-800/70 text-sm text-slate-100',
+          'w-full min-h-[44px] rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 text-sm text-[var(--wa-text)]',
           'px-3.5 py-2.5 outline-none transition-all',
-          'placeholder:text-slate-600',
-          'hover:border-slate-600 hover:bg-slate-800',
-          'focus:border-blue-500/70 focus:ring-2 focus:ring-blue-500/15',
+          'placeholder:text-[var(--wa-text-muted)]',
+          'hover:border-[var(--wa-border)] hover:bg-[var(--wa-panel-header-2)]',
+          'focus:border-[var(--wa-accent)]/70 focus:ring-2 focus:ring-blue-500/15',
           disabled && 'opacity-50 cursor-not-allowed',
         )}
       />
@@ -136,8 +136,8 @@ export function SettingsNotice({ tone = 'info', children }: { tone?: 'info' | 'w
     <div className={cn(
       'flex items-start gap-2.5 px-3.5 py-3 rounded-xl border text-xs leading-relaxed',
       tone === 'warn'
-        ? 'border-amber-700/40 bg-amber-900/20 text-amber-200'
-        : 'border-blue-700/35 bg-blue-900/20 text-blue-200',
+        ? 'border-[var(--wa-warn-border)] bg-[var(--wa-warn-bg)] text-[var(--wa-warn-text)]'
+        : 'border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] text-[var(--wa-text)]',
     )}>
       {tone === 'warn' ? <TriangleAlert className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
       <div>{children}</div>

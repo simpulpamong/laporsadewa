@@ -26,20 +26,20 @@ export default function MapModal() {
       open
       onClose={closeMapModal}
       title="Lokasi Foto"
-      icon={<Map className="w-4 h-4 text-blue-400" />}
+      icon={<Map className="w-4 h-4 text-[var(--wa-accent)]" />}
       size="lg"
       footer={
         <div className="flex items-center gap-2 w-full">
           <button
             type="button"
             onClick={closeMapModal}
-            className="px-4 py-2 rounded-xl border border-slate-600 text-sm font-semibold text-slate-200 hover:bg-slate-700/60 transition-colors"
+            className="px-4 py-2 rounded-xl border border-[var(--wa-border)] text-sm font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-active)]/60 transition-colors"
           >
             <X className="w-4 h-4 inline mr-1.5" />Tutup
           </button>
           <a
             href={directions} target="_blank" rel="noreferrer"
-            className="ml-auto flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition-colors"
+            className="ml-auto flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--wa-accent)] hover:bg-[var(--wa-accent)] text-white text-sm font-semibold transition-colors"
           >
             <ExternalLink className="w-4 h-4" /> Buka Maps
           </a>
@@ -48,18 +48,18 @@ export default function MapModal() {
     >
       {/* Info foto */}
       <p
-        className="text-sm text-slate-300 mb-3 leading-relaxed"
+        className="text-sm text-[var(--wa-text-muted)] mb-3 leading-relaxed"
         dangerouslySetInnerHTML={{ __html: mapModal.info }}
       />
 
       {/* Koordinat */}
-      <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700/50">
-        <Crosshair className="w-4 h-4 text-slate-400 shrink-0" />
-        <span className="text-sm font-mono text-slate-300 flex-1 min-w-0 truncate">{coordText}</span>
+      <div className="flex items-center gap-2 mb-3 px-3 py-2 rounded-xl bg-[var(--wa-panel-header)] border border-[var(--wa-border)]">
+        <Crosshair className="w-4 h-4 text-[var(--wa-text-muted)] shrink-0" />
+        <span className="text-sm font-mono text-[var(--wa-text-muted)] flex-1 min-w-0 truncate">{coordText}</span>
         <button
           type="button"
           onClick={() => void copy()}
-          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+          className="shrink-0 flex items-center gap-1.5 text-xs font-semibold text-[var(--wa-accent)] hover:text-[var(--wa-accent)] transition-colors"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
           {copied ? 'Tersalin' : 'Salin'}
@@ -67,7 +67,7 @@ export default function MapModal() {
       </div>
 
       {/* Map embed */}
-      <div className="rounded-xl overflow-hidden border border-slate-700/50 h-72">
+      <div className="rounded-xl overflow-hidden border border-[var(--wa-border)] h-72">
         <iframe
           src={embed}
           title="Peta lokasi foto"

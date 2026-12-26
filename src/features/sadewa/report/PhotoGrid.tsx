@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ImageIcon } from 'lucide-react';
+import { Camera, ImagePlus } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import type { AppSettings, PhotoData } from '@/features/core/types';
 import PhotoTile from './PhotoTile';
@@ -28,16 +28,20 @@ export default function PhotoGrid({ photos, settings, onOpen, onRemove, onMap, o
 
   if (photos.length === 0) {
     return (
-      <div className={cn(
-        'col-span-full flex flex-col items-center justify-center gap-2 py-8 px-4 text-center',
-        'rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/30 text-slate-500',
-      )}>
-        <div className="grid h-11 w-11 place-items-center rounded-xl bg-white border border-slate-200 text-slate-400 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-500">
-          <ImageIcon className="w-5 h-5" />
+      <div className="col-span-full flex flex-col items-center justify-center gap-3 py-10 px-5 text-center rounded-2xl border border-dashed border-[var(--wa-border)] bg-[var(--wa-panel)]/40">
+        <div className="relative">
+          <div className="grid h-16 w-16 place-items-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.10)] border border-[rgba(var(--wa-accent-rgb),0.18)] text-[var(--wa-accent)]">
+            <Camera className="w-7 h-7" />
+          </div>
+          <span className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full bg-[var(--wa-panel)] border border-[var(--wa-border)] text-[var(--wa-text-muted)] shadow-sm">
+            <ImagePlus className="w-3.5 h-3.5" />
+          </span>
         </div>
         <div>
-          <p className="text-sm font-medium text-slate-600 dark:text-slate-300">Belum ada foto</p>
-          <p className="mt-0.5 text-xs text-slate-500">Foto yang dipilih akan tampil di sini</p>
+          <p className="text-[14px] font-semibold text-[var(--wa-text)]">Belum ada foto</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-[var(--wa-text-muted)] max-w-[260px]">
+            Tambahkan foto dokumentasi lewat tombol Kamera atau Galeri.
+          </p>
         </div>
       </div>
     );

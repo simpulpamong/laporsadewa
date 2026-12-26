@@ -13,9 +13,6 @@ interface SubmitBarProps {
   photoBusy?: boolean;
 }
 
-/**
- * Bilah aksi bawah (mirip sadewa-backup): tombol hapus + kirim, tidak full-width.
- */
 export default function SubmitBar({
   onSubmit, disabled = false, busy = false,
   label = 'KIRIM LAPORAN', children, hint,
@@ -38,11 +35,11 @@ export default function SubmitBar({
 
   return (
     <div
-      className="sticky bottom-0 z-30 mt-auto flex flex-col items-center px-3 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 pointer-events-none"
+      className="sticky bottom-0 z-30 mt-auto px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3 pointer-events-none"
       role="region"
       aria-label="Kirim laporan"
     >
-      <div className="pointer-events-auto inline-flex max-w-full flex-wrap items-center justify-center gap-[9px] rounded-[20px] border border-slate-700/70 bg-slate-900/95 p-[7px] shadow-[0_12px_30px_rgba(0,0,0,.32)] backdrop-blur-xl">
+      <div className="pointer-events-auto mx-auto flex w-full max-w-[980px] items-end gap-2 min-w-0">
         {children}
 
         <button
@@ -52,35 +49,38 @@ export default function SubmitBar({
           title="Reset laporan"
           aria-label="Reset laporan"
           className={cn(
-            'grid h-[52px] w-[52px] shrink-0 place-items-center rounded-2xl border border-slate-300 bg-white text-slate-700 transition-colors duration-150',
-            'hover:bg-slate-50 hover:border-slate-400',
-            'dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800',
+            'grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[var(--wa-shadow)] transition-colors',
+            'hover:bg-[var(--wa-list-hover)] hover:text-rose-400',
             'disabled:pointer-events-none disabled:opacity-45',
           )}
         >
-          <Trash2 className="h-[18px] w-[18px]" />
+          <Trash2 className="h-[20px] w-[20px]" />
         </button>
+
+        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[var(--wa-shadow)]">
+          <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
+            {busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim'}
+          </span>
+        </div>
 
         <button
           type="button"
           onClick={onSubmit}
           disabled={!canSubmit}
+          title={label}
+          aria-label={label}
           className={cn(
-            'inline-flex min-h-[52px] min-w-[220px] sm:min-w-[248px] items-center justify-center gap-2.5 rounded-2xl px-6 py-3',
-            'text-[0.82rem] font-extrabold tracking-[0.05em] text-white transition-colors duration-150',
-            'bg-blue-600 hover:bg-blue-700 border border-blue-700/20',
-            'disabled:cursor-not-allowed disabled:opacity-55 disabled:bg-slate-400 disabled:border-slate-400 dark:disabled:bg-slate-700 dark:disabled:border-slate-700',
+            'wa-send-btn inline-flex h-[48px] shrink-0 items-center justify-center gap-2 rounded-full text-white shadow-[var(--wa-shadow)] transition-all duration-150 px-4 sm:px-5',
+            'hover:brightness-105 active:scale-[0.97]',
+            'disabled:cursor-not-allowed disabled:opacity-60',
           )}
         >
-          {busy ? (
-            <><LoaderCircle className="h-[18px] w-[18px] animate-spin-custom" /> MENGIRIM…</>
-          ) : (
-            <><Send className="h-[18px] w-[18px]" /> {label}</>
-          )}
+          {busy ? <LoaderCircle className="h-[20px] w-[20px] animate-spin-custom" /> : <Send className="h-[20px] w-[20px] translate-x-[1px]" />}
+          <span className="hidden sm:inline text-[13px] font-bold tracking-wide">{busy ? 'Mengirim...' : 'Kirim'}</span>
         </button>
       </div>
 
-      {hint ? <p className="pointer-events-auto mt-2 text-xs text-slate-500 text-center">{hint}</p> : null}
+      {hint ? <p className="pointer-events-auto mt-2 text-xs text-[var(--wa-text-muted)] text-center">{hint}</p> : null}
     </div>
   );
 }

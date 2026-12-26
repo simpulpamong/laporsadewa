@@ -42,14 +42,15 @@ export default function PhotoTile({
   return (
     <figure
       className={cn(
-        'group relative aspect-square select-none overflow-hidden rounded-[14px] border bg-slate-100 dark:bg-slate-800',
-        'border-slate-200 dark:border-slate-700/60 shadow-[0_1px_2px_rgba(15,23,42,.06)]',
-        'transition-all duration-150',
-        !photo.processing && 'cursor-pointer',
+        'group relative aspect-square select-none overflow-hidden rounded-[14px] border bg-[var(--wa-panel-header)]',
+        'border-[var(--wa-border)] shadow-[0_1px_2px_rgba(15,23,42,.10)]',
+        'transition-all duration-200 wa-bubble-in',
+        !photo.processing && 'cursor-pointer hover:shadow-[0_6px_18px_rgba(0,0,0,.18)]',
         dragging && 'opacity-40 scale-[0.97]',
-        dragOver && 'ring-2 ring-blue-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-950 scale-[1.01]',
+        dragOver && 'ring-2 ring-[var(--wa-accent)] ring-offset-2 ring-offset-[var(--wa-panel)] scale-[1.01]',
         photo.processing && 'cursor-wait',
       )}
+      style={{ animationDelay: `${Math.min(index, 10) * 25}ms` }}
       draggable={!photo.processing}
       role="button"
       tabIndex={photo.processing ? -1 : 0}
@@ -62,31 +63,31 @@ export default function PhotoTile({
       onClick={() => { if (!photo.processing) onOpen(); }}
     >
       {photo.processing ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 px-3">
-          <LoaderCircle className="w-6 h-6 text-blue-500 dark:text-blue-400 animate-spin-custom" />
-          <span className="text-[11px] text-slate-600 dark:text-slate-400 font-medium text-center leading-snug">{photo.procLabel || 'Memproses…'}</span>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--wa-panel)] px-3">
+          <div className="relative">
+            <div className="h-10 w-10 rounded-full border-2 border-[rgba(var(--wa-accent-rgb),0.2)] border-t-[var(--wa-accent)] animate-spin-custom" />
+          </div>
+          <span className="text-[11px] text-[var(--wa-text-muted)] font-medium text-center leading-snug">{photo.procLabel || 'Memproses…'}</span>
         </div>
       ) : (
         <>
           <img
             src={photo.data ?? ''}
             alt={`Foto ${index + 1}`}
-            className="h-full w-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
             loading="lazy" decoding="async"
           />
 
-          {/* subtle overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10 pointer-events-none" />
 
-          {/* top row: index + delete */}
           <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-black/55 px-1.5 text-[10px] font-bold text-white backdrop-blur-sm">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-[rgba(var(--wa-accent-rgb),0.9)] px-1.5 text-[10px] font-bold text-white shadow-sm">
               {index + 1}
             </span>
             <button
               type="button"
               onClick={stop(onRemove)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-rose-500"
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-all hover:bg-rose-500 hover:scale-105"
               aria-label={`Hapus foto ${index + 1}`}
               title="Hapus foto"
             >
@@ -94,21 +95,18 @@ export default function PhotoTile({
             </button>
           </div>
 
-          {/* center hint */}
           <span className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-sm">
               <Maximize2 className="w-5 h-5" />
             </span>
           </span>
 
-          {/* draft tag */}
           {photo.fromDraft && (
             <span className="absolute left-1.5 top-9 px-1.5 py-0.5 rounded-md bg-amber-500/90 text-white text-[10px] font-bold shadow-sm">
               Draft
             </span>
           )}
 
-          {/* bottom controls */}
           <div className="absolute inset-x-1.5 bottom-1.5 flex items-end justify-between gap-2">
             <div className="flex items-center gap-1">
               <button
@@ -120,7 +118,7 @@ export default function PhotoTile({
                   a.download = `SADEWA_Foto${index + 1}_${stampCompact()}.jpg`;
                   a.click();
                 })}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-slate-700"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-black/60"
                 aria-label={`Unduh foto ${index + 1}`}
                 title="Unduh"
               >
@@ -130,7 +128,7 @@ export default function PhotoTile({
                 <button
                   type="button"
                   onClick={stop(onMap)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-black/45 text-white backdrop-blur-sm transition-colors hover:bg-blue-600"
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition-colors hover:bg-[var(--wa-accent)]"
                   aria-label={`Lokasi foto ${index + 1}`}
                   title="Lihat peta"
                 >
@@ -140,12 +138,12 @@ export default function PhotoTile({
             </div>
 
             {total > 1 && (
-              <div className="flex items-center gap-1 rounded-lg bg-black/40 p-0.5 backdrop-blur-sm">
+              <div className="flex items-center gap-1 rounded-full bg-black/35 p-0.5 backdrop-blur-sm">
                 <button
                   type="button"
                   onClick={stop(() => onMove(index, index - 1))}
                   disabled={index === 0}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
                   aria-label={`Geser foto ${index + 1} ke kiri`}
                   title="Geser kiri"
                 >
@@ -158,7 +156,7 @@ export default function PhotoTile({
                   type="button"
                   onClick={stop(() => onMove(index, index + 1))}
                   disabled={index === total - 1}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-md text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-full text-white/95 transition-colors hover:bg-white/15 disabled:opacity-35 disabled:hover:bg-transparent"
                   aria-label={`Geser foto ${index + 1} ke kanan`}
                   title="Geser kanan"
                 >

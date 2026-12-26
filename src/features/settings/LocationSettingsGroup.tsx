@@ -79,7 +79,7 @@ export default function LocationSettingsGroup({ open, onToggle, location, coords
       badge={location.kec || location.kab || undefined}
     >
       <div className="space-y-3.5">
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <p className="text-xs text-[var(--wa-text-muted)] leading-relaxed">
           Digunakan sebagai cadangan saat foto tidak memiliki koordinat GPS.
         </p>
 
@@ -87,7 +87,7 @@ export default function LocationSettingsGroup({ open, onToggle, location, coords
           <button type="button" onClick={locateCurrent} disabled={filling}
             className={cn(
               'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors',
-              'border-slate-700 bg-slate-800/40 text-slate-200 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-300',
+              'border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/40 text-[var(--wa-text)] hover:border-blue-500/40 hover:bg-[var(--wa-accent)]/10 hover:text-[var(--wa-accent)]',
               filling && 'opacity-60 cursor-not-allowed',
             )}>
             {filling ? <LoaderCircle className="w-3.5 h-3.5 animate-spin-custom" /> : <Crosshair className="w-3.5 h-3.5" />}
@@ -98,7 +98,7 @@ export default function LocationSettingsGroup({ open, onToggle, location, coords
             disabled={filling || (!coords.lat && !coords.lng)}
             className={cn(
               'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-colors',
-              'border-slate-700 bg-slate-800/40 text-slate-200 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-300',
+              'border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/40 text-[var(--wa-text)] hover:border-blue-500/40 hover:bg-[var(--wa-accent)]/10 hover:text-[var(--wa-accent)]',
               (filling || (!coords.lat && !coords.lng)) && 'opacity-40 cursor-not-allowed',
             )}>
             <Navigation className="w-3.5 h-3.5" /> Isi dari koordinat
@@ -121,10 +121,10 @@ export default function LocationSettingsGroup({ open, onToggle, location, coords
         </div>
 
         <div className="flex items-center justify-between gap-3 pt-1">
-          <p className="text-[11px] text-slate-500 leading-relaxed">Kosongkan jika ingin kembali ke bawaan.</p>
+          <p className="text-[11px] text-[var(--wa-text-muted)] leading-relaxed">Kosongkan jika ingin kembali ke bawaan.</p>
           <button type="button"
             onClick={() => { onUpdateLocation({ ...defaultLocation }); onUpdateCoords({ lat: '', lng: '' }); setNote(null); }}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-400 hover:text-slate-200 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--wa-text-muted)] hover:text-[var(--wa-text)] transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Reset
           </button>

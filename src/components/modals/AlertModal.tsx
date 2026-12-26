@@ -9,14 +9,14 @@ const ICON_MAP = {
   success: <CheckCircle2 className="w-5 h-5 text-emerald-400" />,
   error:   <XCircle className="w-5 h-5 text-rose-400" />,
   warning: <AlertTriangle className="w-5 h-5 text-amber-400" />,
-  info:    <Info className="w-5 h-5 text-blue-400" />,
+  info:    <Info className="w-5 h-5 text-[var(--wa-accent)]" />,
 };
 
 const BTN_MAP = {
   success: 'bg-emerald-600 hover:bg-emerald-500',
   error:   'bg-rose-600 hover:bg-rose-500',
   warning: 'bg-amber-600 hover:bg-amber-500',
-  info:    'bg-blue-600 hover:bg-blue-500',
+  info:    'bg-[var(--wa-accent)] hover:bg-[var(--wa-accent)]',
 };
 
 interface Props {
@@ -42,7 +42,7 @@ export default function AlertModal({ config, onClose }: Props) {
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"
+              className="px-4 py-2 rounded-xl border border-[var(--wa-border)] text-sm font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] dark:border-[var(--wa-border)] dark:text-[var(--wa-text)] dark:hover:bg-[var(--wa-panel-header)] transition-colors"
             >
               Tutup
             </button>
@@ -71,7 +71,7 @@ export default function AlertModal({ config, onClose }: Props) {
     >
       {config.message ? (
         <div
-          className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed [&_b]:font-semibold [&_small]:text-xs [&_small]:text-slate-500"
+          className="text-sm text-[var(--wa-text-muted)] dark:text-[var(--wa-text-muted)] leading-relaxed [&_b]:font-semibold [&_small]:text-xs [&_small]:text-[var(--wa-text-muted)]"
           dangerouslySetInnerHTML={{ __html: config.message }}
         />
       ) : null}

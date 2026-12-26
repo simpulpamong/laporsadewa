@@ -29,29 +29,29 @@ export default function GuideSettingsGroup({ open, onToggle, flow }: Props) {
       icon={<FileText className="w-3.5 h-3.5" />}
     >
       <div className="space-y-3">
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <p className="text-xs text-[var(--wa-text-muted)] leading-relaxed">
           Ikuti langkah berikut agar laporan tersusun rapi dan siap dikirim.
         </p>
 
         <ol className="space-y-2.5">
           {steps.map((s) => (
-            <li key={s.n} className="flex gap-3 rounded-xl border border-slate-700/40 bg-slate-800/35 px-3 py-3">
-              <span className="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-blue-500/15 border border-blue-500/20 text-blue-300 text-[11px] font-bold flex items-center justify-center">
+            <li key={s.n} className="flex gap-3 rounded-xl border border-[var(--wa-border)]/40 bg-[var(--wa-panel-header-2)]/35 px-3 py-3">
+              <span className="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-[var(--wa-accent)]/15 border border-[rgba(var(--wa-accent-rgb),0.2)] text-[var(--wa-accent)] text-[11px] font-bold flex items-center justify-center">
                 {s.n}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <strong className="block text-[13px] font-semibold text-slate-100 leading-snug">{s.title}</strong>
+                  <strong className="block text-[13px] font-semibold text-[var(--wa-text)] leading-snug">{s.title}</strong>
                 </div>
-                <p className="text-[12px] text-slate-400 mt-1 leading-relaxed">{s.desc}</p>
+                <p className="text-[12px] text-[var(--wa-text-muted)] mt-1 leading-relaxed">{s.desc}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="rounded-xl border border-blue-500/15 bg-blue-500/[0.06] px-3.5 py-3">
-          <p className="text-[11px] text-blue-200/90 leading-relaxed">
-            <span className="font-semibold text-blue-200">Tip:</span> gunakan tombol <span className="font-semibold">Pratinjau WA</span> sebelum kirim untuk memastikan format pesan sudah sesuai.
+        <div className="rounded-xl border border-blue-500/15 bg-[var(--wa-accent)]/[0.06] px-3.5 py-3">
+          <p className="text-[11px] text-[var(--wa-text)]/90 leading-relaxed">
+            <span className="font-semibold text-[var(--wa-text)]">Tip:</span> gunakan tombol <span className="font-semibold">Pratinjau WA</span> sebelum kirim untuk memastikan format pesan sudah sesuai.
           </p>
         </div>
       </div>

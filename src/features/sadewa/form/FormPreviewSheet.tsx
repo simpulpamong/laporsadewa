@@ -64,7 +64,7 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
           <button
             type="button"
             onClick={() => setView(view === 'wa' ? 'raw' : 'wa')}
-            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[var(--wa-border)] bg-white px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] dark:border-[var(--wa-border)] dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text)] dark:hover:bg-[var(--wa-panel-header)]"
             aria-label={view === 'wa' ? 'Lihat teks mentah' : 'Lihat tampilan WhatsApp'}
             title={view === 'wa' ? 'Teks mentah' : 'Tampilan WA'}
           >
@@ -81,7 +81,7 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
                 'inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border transition-colors',
                 copied === 'ok'
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-400'
-                  : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-200 dark:hover:bg-slate-800',
+                  : 'border-[var(--wa-border)] bg-white text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] dark:border-[var(--wa-border)] dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text)] dark:hover:bg-[var(--wa-panel-header)]',
                 !text.trim() && 'opacity-45 cursor-not-allowed'
               )}
               aria-label={copied === 'ok' ? 'Tersalin' : 'Salin teks'}
@@ -99,7 +99,7 @@ export default function FormPreviewSheet({ open, onClose, controller }: Props) {
                 'inline-flex min-h-[42px] items-center gap-2 rounded-xl px-4 py-2 text-[13px] font-bold transition-colors',
                 waUrl
                   ? 'bg-[#25A352] hover:bg-[#1f9148] text-white shadow-sm'
-                  : 'bg-slate-200 text-slate-500 cursor-not-allowed dark:bg-slate-800 dark:text-slate-500',
+                  : 'bg-slate-200 text-[var(--wa-text-muted)] cursor-not-allowed dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text-muted)]',
               )}
             >
               <WhatsAppIcon width={15} height={15} />

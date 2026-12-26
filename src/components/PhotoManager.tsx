@@ -54,7 +54,7 @@ export default function PhotoManager({ buildContext, children, className }: Phot
       className={cn(
         sectionCardClass,
         'overflow-hidden relative',
-        drop && 'border-blue-400/60 ring-2 ring-blue-400/20',
+        drop && 'border-[var(--wa-accent)] ring-2 ring-[var(--wa-accent)]/20',
         className,
       )}
       onDragEnter={onDragEnter}
@@ -64,13 +64,12 @@ export default function PhotoManager({ buildContext, children, className }: Phot
     >
       <SectionCardHeader
         icon={<Camera className="w-4 h-4" />}
-        iconClassName="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
         title="Dokumentasi Foto"
-        subtitle={photos.length === 0 ? 'Belum ada foto' : <>{photos.length} foto dipilih{full && <span className="text-slate-500 ml-1">— penuh</span>}</>}
+        subtitle={photos.length === 0 ? 'Belum ada foto' : <>{photos.length} foto dipilih{full && <span className="text-[var(--wa-text-muted)] ml-1">— penuh</span>}</>}
         action={
           <div className="flex items-center gap-2 shrink-0">
             {procCount > 0 && (
-              <span className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300 font-semibold">
+              <span className="flex items-center gap-1 text-xs text-[var(--wa-accent)] font-semibold">
                 <LoaderCircle className="w-3.5 h-3.5 animate-spin-custom" />
                 {procCount}
               </span>
@@ -78,8 +77,8 @@ export default function PhotoManager({ buildContext, children, className }: Phot
             <span className={cn(
               'px-2.5 py-1 rounded-full text-xs font-bold border',
               full
-                ? 'bg-slate-200 border-slate-300 text-slate-700 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-100'
-                : 'bg-slate-100 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700/60 dark:text-slate-400',
+                ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] border-[rgba(var(--wa-accent-rgb),0.25)] text-[var(--wa-accent)]'
+                : 'bg-[var(--wa-chip-bg)] border-[var(--wa-border)] text-[var(--wa-text-muted)]',
             )}>
               {photos.length}/{MAX_PHOTOS}
             </span>
@@ -88,6 +87,17 @@ export default function PhotoManager({ buildContext, children, className }: Phot
       />
 
       <SectionCardBody className="space-y-4">
+        <div className="flex justify-start">
+          <div className="wa-bubble px-3 py-2 max-w-[92%]">
+            <p className="text-[12.5px] leading-relaxed text-[var(--wa-text-muted)]">
+              <span className="inline-flex items-center gap-1.5 align-middle text-[var(--wa-accent)] font-medium">
+                <Camera className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> Dokumentasi
+              </span>{' '}
+              — tambahkan foto lokasi/kejadian. Foto akan diproses otomatis.
+            </p>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
@@ -96,15 +106,15 @@ export default function PhotoManager({ buildContext, children, className }: Phot
             className={cn(
               'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
               full
-                ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed dark:border-slate-800 dark:bg-slate-900/30 dark:text-slate-600'
-                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-200 dark:hover:border-slate-500',
+                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)] opacity-50 cursor-not-allowed'
+                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.08)] text-[var(--wa-accent)] hover:bg-[rgba(var(--wa-accent-rgb),0.14)]',
             )}
           >
             <span className={cn(
-              'grid h-10 w-10 place-items-center rounded-xl border',
+              'grid h-10 w-10 place-items-center rounded-full border',
               full
-                ? 'border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-600'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)]'
+                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.14)] text-[var(--wa-accent)]'
             )}>
               <Camera className="w-5 h-5" />
             </span>
@@ -117,15 +127,15 @@ export default function PhotoManager({ buildContext, children, className }: Phot
             className={cn(
               'flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3.5 text-[11px] font-bold uppercase tracking-[0.08em] transition-colors duration-150',
               full
-                ? 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed dark:border-slate-800 dark:bg-slate-900/30 dark:text-slate-600'
-                : 'border-slate-300 bg-white text-slate-700 hover:border-slate-500 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-200 dark:hover:border-slate-500',
+                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)] opacity-50 cursor-not-allowed'
+                : 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]',
             )}
           >
             <span className={cn(
-              'grid h-10 w-10 place-items-center rounded-xl border',
+              'grid h-10 w-10 place-items-center rounded-full border',
               full
-                ? 'border-slate-200 bg-slate-50 text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-600'
-                : 'border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                ? 'border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)]'
+                : 'border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.10)] text-[var(--wa-accent)]'
             )}>
               <Images className="w-5 h-5" />
             </span>
@@ -139,9 +149,9 @@ export default function PhotoManager({ buildContext, children, className }: Phot
           onChange={e => { if (e.target.files) void handleFiles(e.target.files, 'gallery', buildContext); e.target.value = ''; }} />
 
         {photos.length > 0 && (
-          <div className="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[var(--wa-border)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-blue-600 transition-all duration-500"
+              className="h-full rounded-full bg-[var(--wa-accent)] transition-all duration-500"
               style={{ width: `${pct}%` }}
             />
           </div>
@@ -156,13 +166,13 @@ export default function PhotoManager({ buildContext, children, className }: Phot
         />
 
         {drop && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-blue-950/80 backdrop-blur-sm pointer-events-none rounded-2xl">
-            <div className="w-16 h-16 rounded-2xl bg-blue-500/20 border-2 border-dashed border-blue-400 flex items-center justify-center">
-              <ImagePlus className="w-7 h-7 text-blue-400" />
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[rgba(11,20,26,0.82)] backdrop-blur-sm pointer-events-none rounded-2xl">
+            <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--wa-accent-rgb),0.15)] border-2 border-dashed border-[var(--wa-accent)] flex items-center justify-center">
+              <ImagePlus className="w-7 h-7 text-[var(--wa-accent)]" />
             </div>
             <div className="text-center">
-              <p className="text-sm font-bold text-blue-300">Lepaskan foto di sini</p>
-              <p className="text-xs text-blue-400/70 mt-1">Sisa {MAX_PHOTOS - photos.length} slot</p>
+              <p className="text-sm font-bold text-[var(--wa-accent-strong)]">Lepaskan foto di sini</p>
+              <p className="text-xs text-[var(--wa-text-muted)] mt-1">Sisa {MAX_PHOTOS - photos.length} slot</p>
             </div>
           </div>
         )}

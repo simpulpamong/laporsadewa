@@ -1,98 +1,171 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Moon, Send, Settings, Sun, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { sectionCardClass } from '@/components/ui/SectionCard';
 import { AppProvider } from '@/features/core/AppContext';
 import SadewaReportPage from '@/features/sadewa/SadewaReportPage';
+import CategorySidebar from '@/components/CategorySidebar';
 import type { CategoryDef } from '@/lib/constants';
 import { fetchConfigSWR, findSubcategory, type DynamicFormat } from '@/lib/configCache';
 import { getCategoryIdentity } from '@/lib/categoryLogo';
+import { useTheme } from '@/lib/theme';
 import NotFoundPage from './NotFoundPage';
+import { PortalScopeProvider } from '@/components/ui/PortalScope';
 
 function Shimmer({ className }: { className?: string }) {
-  return <div className={cn('rounded-xl bg-slate-800 animate-shimmer', className)} />;
+  return <div className={cn('rounded-xl bg-[var(--wa-panel-header)] animate-shimmer', className)} />;
 }
 
-function PageSkeleton() {
+function humanizeSlug(slug?: string) {
+  const raw = (slug || '').replace(/[-_]+/g, ' ').trim();
+  if (!raw) return 'Laporan';
+  return raw.replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Topbar loading: sudah berbentuk topbar asli (bukan skeleton). */
+function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle: string; embedded?: boolean }) {
+  const { theme, toggleTheme } = useTheme();
   return (
-    <div className="min-h-dvh flex flex-col bg-slate-950">
-      <div className="border-b border-white/[0.06] bg-slate-950/95 h-14 flex items-center px-4 sm:px-6">
-        <div className="max-w-5xl mx-auto w-full flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Shimmer className="w-8 h-8 !rounded-lg" />
-            <Shimmer className="w-28 h-4" />
-            <Shimmer className="w-24 h-6 !rounded-full" />
+    <header className="wa-mobile-header sticky top-0 z-40 -mx-[max(14px,env(safe-area-inset-left))] px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2 mb-0 border-b border-[var(--wa-border)]">
+      <div className="flex items-center justify-between gap-2 min-h-[52px]">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Link
+            to="/"
+            className="wa-mobile-header-icon w-9 h-9 shrink-0 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors"
+            aria-label="Kembali ke menu kategori"
+            title="Kembali"
+          >
+            <ArrowLeft className="w-6 h-6" />
+          </Link>
+          <span className="w-10 h-10 rounded-full shrink-0 overflow-hidden bg-[var(--wa-avatar-bg)] border border-[var(--wa-border)] grid place-items-center">
+            <img src="/assets/sadewa.svg" className="w-full h-full object-cover" alt="" />
+          </span>
+          <div className="min-w-0 pl-1">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="wa-mobile-header-title text-[16px] font-medium text-[var(--wa-text)] leading-tight truncate">{title}</span>
+            </div>
+            <div className="wa-mobile-header-muted text-[12px] text-[var(--wa-text-muted)] truncate leading-tight mt-0.5">{subtitle}</div>
           </div>
-          <div className="flex gap-1">
-            <Shimmer className="w-9 h-9 !rounded-lg" />
-            <Shimmer className="w-9 h-9 !rounded-lg" />
+        </div>
+
+        <div className="flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className={cn('wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors', embedded && 'md:hidden')}
+            aria-label="Ganti tema"
+            title="Ganti tema"
+          >
+            {theme === 'light' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+          <span
+            className="wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)]"
+            aria-hidden="true"
+            title="Pengaturan"
+          >
+            <Settings className="w-5 h-5" />
+          </span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Submit bar loading: tombol kirim sudah terbentuk, hanya nonaktif sementara. */
+function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
+  return (
+    <div className={cn('relative z-[2] shrink-0', embedded && 'bg-transparent')}>
+      <div className="mx-auto flex w-full max-w-[980px] min-w-0 items-end gap-2 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3">
+        <button
+          type="button"
+          disabled
+          aria-label="Reset laporan"
+          className="grid h-[48px] w-[48px] shrink-0 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] shadow-[var(--wa-shadow)] opacity-45"
+        >
+          <Trash2 className="h-[20px] w-[20px]" />
+        </button>
+
+        <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[var(--wa-shadow)]">
+          <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
+            Memuat laporan...
+          </span>
+        </div>
+
+        <button
+          type="button"
+          disabled
+          aria-label="Kirim"
+          className="wa-send-btn inline-flex h-[48px] shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-full px-4 text-white opacity-60 shadow-[var(--wa-shadow)] sm:px-5"
+        >
+          <Send className="h-[20px] w-[20px] translate-x-[1px]" />
+          <span className="hidden sm:inline text-[13px] font-bold tracking-wide">Kirim</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Hanya isi form/foto di bawah topbar yang skeleton. */
+function FormContentSkeleton() {
+  return (
+    <div className="grid w-full min-w-0 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
+      <div className={cn(sectionCardClass, 'overflow-hidden bg-[var(--wa-panel)] border-[var(--wa-border)]')}>
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--wa-border)]">
+          <Shimmer className="w-9 h-9 !rounded-full" />
+          <div className="flex-1 space-y-1.5">
+            <Shimmer className="w-32 h-4" />
+            <Shimmer className="w-20 h-3" />
           </div>
+          <Shimmer className="w-20 h-8 !rounded-full" />
+        </div>
+        <div className="px-4 sm:px-5 py-2.5 border-b border-[var(--wa-border)] space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <Shimmer className="w-28 h-3" />
+            <Shimmer className="w-10 h-3" />
+          </div>
+          <Shimmer className="h-1.5 w-full !rounded-full" />
+          <div className="flex gap-2">
+            <Shimmer className="h-9 w-24 !rounded-full" />
+            <Shimmer className="h-9 w-20 !rounded-full" />
+            <Shimmer className="h-9 w-24 !rounded-full" />
+          </div>
+        </div>
+        <div className="p-4 sm:p-5 space-y-3">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <Shimmer className="w-24 h-3" />
+                <Shimmer className="w-12 h-3" />
+              </div>
+              <Shimmer className={i >= 3 ? 'h-24 w-full' : 'h-11 w-full'} />
+            </div>
+          ))}
         </div>
       </div>
 
-      <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 space-y-5">
-        <Shimmer className="w-40 h-4" />
-
-        <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-5 items-start">
-          <div className={cn(sectionCardClass, 'overflow-hidden')}>
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06] bg-slate-900/40">
-              <Shimmer className="w-9 h-9 !rounded-xl" />
-              <div className="flex-1 space-y-1.5">
-                <Shimmer className="w-32 h-4" />
-                <Shimmer className="w-20 h-3" />
-              </div>
-              <Shimmer className="w-20 h-8 !rounded-lg" />
+      <div className="space-y-4">
+        <div className={cn(sectionCardClass, 'overflow-hidden bg-[var(--wa-panel)] border-[var(--wa-border)]')}>
+          <div className="flex items-center gap-3 px-5 py-4 border-b border-[var(--wa-border)]">
+            <Shimmer className="w-9 h-9 !rounded-full" />
+            <div className="flex-1 space-y-1.5">
+              <Shimmer className="w-36 h-4" />
+              <Shimmer className="w-24 h-3" />
             </div>
-            <div className="px-5 py-3 border-b border-white/[0.04] flex gap-2">
-              <Shimmer className="w-28 h-8" />
-              <Shimmer className="w-24 h-8" />
-              <Shimmer className="w-24 h-8 ml-auto" />
-            </div>
-            <div className="p-5">
-              <div className="rounded-xl border border-white/[0.06] overflow-hidden">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className={cn('p-4', i > 0 && 'border-t border-white/[0.05]')}>
-                    <Shimmer className="w-20 h-2.5 mb-2.5" />
-                    <Shimmer className={i >= 4 ? 'h-24 w-full' : 'h-10 w-full'} />
-                  </div>
-                ))}
-              </div>
-            </div>
+            <Shimmer className="w-12 h-6 !rounded-full" />
           </div>
-
-          <div className="space-y-5">
-            <div className={cn(sectionCardClass, 'overflow-hidden')}>
-              <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06] bg-slate-900/40">
-                <Shimmer className="w-9 h-9 !rounded-xl" />
-                <div className="flex-1 space-y-1.5">
-                  <Shimmer className="w-36 h-4" />
-                  <Shimmer className="w-24 h-3" />
-                </div>
-                <Shimmer className="w-16 h-7 !rounded-full" />
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <Shimmer className="h-20" />
-                  <Shimmer className="h-20" />
-                </div>
-                <div className="grid grid-cols-3 gap-2">
-                  {[...Array(3)].map((_, i) => <Shimmer key={i} className="aspect-square" />)}
-                </div>
-              </div>
-            </div>
+          <div className="p-4 sm:p-5 space-y-4">
+            <Shimmer className="h-14 w-full !rounded-2xl" />
             <div className="grid grid-cols-2 gap-3">
-              <Shimmer className="h-12 !rounded-2xl" />
-              <Shimmer className="h-12 !rounded-2xl" />
+              <Shimmer className="h-20 !rounded-2xl" />
+              <Shimmer className="h-20 !rounded-2xl" />
             </div>
-            <Shimmer className="h-20 !rounded-2xl" />
+            <Shimmer className="h-36 w-full !rounded-2xl" />
           </div>
         </div>
-      </div>
-
-      <div className="border-t border-white/[0.05] bg-slate-950 px-4 sm:px-6 py-3">
-        <div className="max-w-5xl mx-auto flex gap-3">
-          <Shimmer className="w-11 h-11 !rounded-xl" />
-          <Shimmer className="flex-1 h-11 !rounded-xl" />
+        <div className="grid grid-cols-2 gap-3">
+          <Shimmer className="h-12 !rounded-full" />
+          <Shimmer className="h-12 !rounded-full" />
         </div>
       </div>
     </div>
@@ -101,6 +174,16 @@ function PageSkeleton() {
 
 export default function CategoryPage() {
   const { category: slug } = useParams<{ category: string }>();
+  const [paneEl, setPaneEl] = useState<HTMLElement | null>(null);
+  const paneRef = useCallback((node: HTMLDivElement | null) => { setPaneEl(node); }, []);
+  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
+  useEffect(() => {
+    const m = window.matchMedia('(min-width: 768px)');
+    const on = () => setIsDesktop(m.matches);
+    on();
+    m.addEventListener?.('change', on);
+    return () => m.removeEventListener?.('change', on);
+  }, []);
   const [state, setState] = useState<{
     status: 'loading' | 'ready' | 'notfound';
     cat?: CategoryDef;
@@ -146,12 +229,68 @@ export default function CategoryPage() {
     return () => { off = true; };
   }, [slug]);
 
-  if (state.status === 'loading')  return <PageSkeleton />;
+  if (state.status === 'loading') {
+    const loadingTitle = humanizeSlug(slug);
+    const loadingSubtitle = 'Memuat formulir laporan...';
+    if (isDesktop) {
+      return (
+        /* Desktop: sidebar + chat pane; topbar & composer sudah terbentuk */
+        <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
+          <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
+            <CategorySidebar activeSlug={slug} />
+          </div>
+          <div className="relative flex flex-1 min-w-0 h-full min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)]">
+            <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+            <div className="relative z-[1] flex-1 min-h-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
+              <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
+                <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} embedded />
+                <div className="h-4" />
+                <FormContentSkeleton />
+              </main>
+            </div>
+            <LoadingSubmitBar embedded />
+          </div>
+        </div>
+      );
+    }
+    return (
+      /* Mobile: topbar + submit bar sudah terbentuk, hanya isi form yang skeleton */
+      <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-[var(--wa-app-bg)]">
+        <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+        <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
+          <main className="mx-auto flex min-h-full w-full min-w-0 flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
+            <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} />
+            <div className="h-4" />
+            <FormContentSkeleton />
+          </main>
+        </div>
+        <LoadingSubmitBar />
+      </div>
+    );
+  }
+
   if (state.status === 'notfound' || !state.cat) return <NotFoundPage />;
 
   return (
     <AppProvider scope={state.cat.slug} category={state.cat}>
-      <SadewaReportPage template={state.template ?? ''} format={state.format} />
+      {isDesktop ? (
+        /* Desktop: WhatsApp Web shell (sidebar + chat/form pane) */
+        <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
+          <PortalScopeProvider container={paneEl} scoped={Boolean(paneEl)}>
+            <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
+              <CategorySidebar activeSlug={slug} />
+            </div>
+            <div ref={paneRef} className="relative flex-1 min-w-0 h-full min-h-0">
+              <SadewaReportPage template={state.template ?? ''} format={state.format} embedded />
+            </div>
+          </PortalScopeProvider>
+        </div>
+      ) : (
+        /* Mobile: full screen form like WhatsApp chat */
+        <div className="min-h-dvh">
+          <SadewaReportPage template={state.template ?? ''} format={state.format} />
+        </div>
+      )}
     </AppProvider>
   );
 }

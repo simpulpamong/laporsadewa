@@ -9,14 +9,14 @@ import { effectiveFieldType, fieldOptions, fieldPlaceholder } from './fieldMeta'
 import { joinDateTime, splitDateTime, valueAsText, type FieldValue } from './formValues';
 import { fieldDomId, type SadewaFormController } from './useSadewaForm';
 
-/* Gaya input mandiri (meniru nuansa form SADEWA), langsung di TSX. */
+/* WA-themed input */
 const INPUT_BASE = [
-  'w-full rounded-[10px] border bg-slate-900/45 text-slate-100 text-[15px]',
+  'w-full rounded-xl border bg-[var(--wa-app-bg)]/40 text-[var(--wa-text)] text-[15px]',
   'px-[14px] py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 leading-[1.5]',
-  'placeholder:text-slate-500',
-  'border-slate-700/70',
-  'hover:border-slate-500/80',
-  'focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 focus:bg-slate-900/70',
+  'placeholder:text-[var(--wa-text-muted)]',
+  'border-[var(--wa-border)]',
+  'hover:border-[rgba(134,150,160,0.35)]',
+  'focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[var(--wa-accent)]/10',
   'disabled:opacity-45 disabled:cursor-not-allowed',
 ].join(' ');
 
@@ -52,7 +52,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
   const onBlur   = () => controller.touchField(field.key);
   const cls      = inputCls(invalid);
 
-  /* ── multiline ── */
   if (type === 'multiline') return (
     <textarea {...common} className={inputCls(invalid, 'resize-y py-3')} style={{ minHeight: 112 }}
       rows={4} value={valueAsText(value)} placeholder={placeholder}
@@ -60,7 +59,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     />
   );
 
-  /* ── number ── */
   if (type === 'number') return (
     <input {...common} className={cls} type="text" inputMode="decimal" autoComplete="off"
       value={valueAsText(value)} placeholder={placeholder}
@@ -68,7 +66,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     />
   );
 
-  /* ── date ── */
   if (type === 'date') return (
     <DatePickerField id={id} value={valueAsText(value)}
       onChange={v => { onChange(v); controller.touchField(field.key); }}
@@ -76,7 +73,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     />
   );
 
-  /* ── time ── */
   if (type === 'time') return (
     <TimePickerField id={id} value={valueAsText(value)}
       onChange={v => { onChange(v); controller.touchField(field.key); }}
@@ -84,7 +80,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     />
   );
 
-  /* ── datetime ── */
   if (type === 'datetime') {
     const { date, time } = splitDateTime(value);
     return (
@@ -101,7 +96,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     );
   }
 
-  /* ── location ── */
   if (type === 'location') return (
     <LocationPickerField id={id} value={valueAsText(value)}
       onChange={v => { onChange(v); controller.touchField(field.key); }}
@@ -109,7 +103,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     />
   );
 
-  /* ── select ── */
   if (type === 'select') {
     const text = valueAsText(value);
     if (!options.length) return (
@@ -128,14 +121,13 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
           <option value="">{placeholder}</option>
           {options.map(o => <option key={o} value={o}>{o}</option>)}
         </select>
-        <span className="pointer-events-none absolute right-3 top-1/2 grid h-[18px] w-[18px] -translate-y-1/2 place-items-center text-slate-400" aria-hidden="true">
+        <span className="pointer-events-none absolute right-3 top-1/2 grid h-[18px] w-[18px] -translate-y-1/2 place-items-center text-[var(--wa-text-muted)]" aria-hidden="true">
           <ChevronDown className="h-4 w-4" />
         </span>
       </div>
     );
   }
 
-  /* ── radio ── */
   if (type === 'radio') {
     const text = valueAsText(value);
     if (!options.length) return (
@@ -152,16 +144,16 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
             <button key={o} type="button" role="radio" aria-checked={checked} disabled={disabled}
               onClick={() => { onChange(checked ? '' : o); controller.touchField(field.key); }}
               className={cn(
-                'flex min-h-[44px] w-full items-start gap-2.5 rounded-[10px] border px-3 py-2.5 text-left text-[13px] font-medium leading-[1.45] transition-all',
+                'flex min-h-[44px] w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium leading-[1.45] transition-all',
                 checked
-                  ? 'border-blue-500/50 bg-blue-500/10 text-blue-200'
-                  : 'border-slate-700/70 bg-slate-900/30 text-slate-200 hover:border-slate-500/80 hover:bg-slate-800/50',
+                  ? 'border-[var(--wa-accent)]/50 bg-[rgba(var(--wa-accent-rgb),0.10)] text-[var(--wa-text)]'
+                  : 'border-[var(--wa-border)] bg-[var(--wa-app-bg)]/30 text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]',
                 disabled && 'opacity-45 cursor-not-allowed',
               )}
             >
               <span className={cn(
                 'mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border-[1.5px] transition-all',
-                checked ? 'border-blue-400 bg-blue-500 text-white' : 'border-slate-500 bg-transparent',
+                checked ? 'border-[var(--wa-accent)] bg-[var(--wa-accent)] text-white' : 'border-[var(--wa-text-muted)] bg-transparent',
               )} aria-hidden="true">
                 {checked && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
               </span>
@@ -173,7 +165,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     );
   }
 
-  /* ── checklist ── */
   if (type === 'checklist') {
     const raw = value;
     const selected = Array.isArray(raw)
@@ -196,16 +187,16 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
                 onChange(next); controller.touchField(field.key);
               }}
               className={cn(
-                'flex min-h-[44px] w-full items-start gap-2.5 rounded-[10px] border px-3 py-2.5 text-left text-[13px] font-medium leading-[1.45] transition-all',
+                'flex min-h-[44px] w-full items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[13px] font-medium leading-[1.45] transition-all',
                 checked
-                  ? 'border-blue-500/50 bg-blue-500/10 text-blue-200'
-                  : 'border-slate-700/70 bg-slate-900/30 text-slate-200 hover:border-slate-500/80 hover:bg-slate-800/50',
+                  ? 'border-[var(--wa-accent)]/50 bg-[rgba(var(--wa-accent-rgb),0.10)] text-[var(--wa-text)]'
+                  : 'border-[var(--wa-border)] bg-[var(--wa-app-bg)]/30 text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]',
                 disabled && 'opacity-45 cursor-not-allowed',
               )}
             >
               <span className={cn(
                 'mt-0.5 grid h-[18px] w-[18px] shrink-0 place-items-center rounded-[5px] border-[1.5px] transition-all',
-                checked ? 'border-blue-400 bg-blue-500 text-white' : 'border-slate-500 bg-transparent',
+                checked ? 'border-[var(--wa-accent)] bg-[var(--wa-accent)] text-white' : 'border-[var(--wa-text-muted)] bg-transparent',
               )} aria-hidden="true">
                 {checked && <Check className="h-3 w-3 text-white" strokeWidth={2.5} />}
               </span>
@@ -214,8 +205,8 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
           );
         })}
         {selected.length > 0 && (
-          <p className="mt-0.5 inline-flex items-center gap-1.5 pl-0.5 text-[11px] text-slate-500">
-            <span className="inline-block h-1 w-1 rounded-full bg-blue-400" />
+          <p className="mt-0.5 inline-flex items-center gap-1.5 pl-0.5 text-[11px] text-[var(--wa-text-muted)]">
+            <span className="inline-block h-1 w-1 rounded-full bg-[var(--wa-accent)]" />
             {selected.length} dari {options.length} dipilih
           </p>
         )}
@@ -223,7 +214,6 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     );
   }
 
-  /* ── text (default) ── */
   return (
     <input {...common} className={cls}
       type="text" autoComplete="off" autoCapitalize="sentences"

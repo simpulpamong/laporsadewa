@@ -2,10 +2,10 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 export const sectionCardClass =
-  'rounded-2xl border border-white/[0.07] bg-slate-900/70 backdrop-blur-sm shadow-xl shadow-black/20';
+  'rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] shadow-[var(--wa-shadow)]';
 
 const sectionCardHeaderClass =
-  'flex items-center gap-[11px] px-[18px] py-[15px] border-b border-white/[0.07] bg-slate-900/40';
+  'flex items-center gap-[11px] px-[18px] py-[14px] border-b border-[var(--wa-border)] bg-[var(--wa-panel)]';
 
 interface SectionCardProps {
   children: ReactNode;
@@ -32,12 +32,12 @@ interface SectionCardHeaderProps {
 export function SectionCardHeader({ icon, iconClassName, title, subtitle, action }: SectionCardHeaderProps) {
   return (
     <div className={sectionCardHeaderClass}>
-      <div className={cn('w-[34px] h-[34px] rounded-[10px] flex items-center justify-center shrink-0', iconClassName)}>
+      <div className={cn('w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]', iconClassName)}>
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <h2 className="text-[15px] font-bold text-slate-100 leading-tight">{title}</h2>
-        {subtitle && <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{subtitle}</p>}
+        <h2 className="text-[15px] font-semibold text-[var(--wa-text)] leading-tight">{title}</h2>
+        {subtitle && <p className="text-[12px] text-[var(--wa-text-muted)] mt-0.5 leading-snug">{subtitle}</p>}
       </div>
       {action}
     </div>

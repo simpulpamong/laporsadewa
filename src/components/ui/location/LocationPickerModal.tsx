@@ -10,6 +10,8 @@ import Icon from '../Icon';
 import { reverseGeocode, searchPlaces, type SearchPlace } from '@/features/core/geocoding';
 import LocationMapCanvas, { type MapFocusRequest } from './LocationMapCanvas';
 import type { BasemapId } from './leafletLoader';
+import { cn } from '@/lib/cn';
+import { usePortalScope } from '../PortalScope';
 import {
   MAP_CENTER,
   describeGeoError,
@@ -288,11 +290,17 @@ export default function LocationPickerModal({
     onClose();
   }, [onApply, onClose]);
 
+  const { container, scoped } = usePortalScope();
   if (!open || typeof document === 'undefined') return null;
 
-  return createPortal(
+  const target = (scoped && container) ? container : document.body;
+
+  const node = (
     <div
-      className="fixed inset-0 z-[1300] flex items-end sm:items-center justify-center bg-slate-950/45 backdrop-blur-[2px] p-0 sm:p-4"
+      className={cn(
+        'z-[9000] flex items-end sm:items-center justify-center bg-black/45 backdrop-blur-[2px] p-0 sm:p-4',
+        scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0',
+      )}
       role="presentation"
       onMouseDown={event => {
         if (event.target === event.currentTarget) onClose();
@@ -300,30 +308,40 @@ export default function LocationPickerModal({
     >
       <div
         ref={panelRef}
-        className="w-full max-w-[760px] max-h-[min(94dvh,900px)] overflow-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 border-b-0 sm:border-b rounded-t-[20px] sm:rounded-[20px] shadow-2xl flex flex-col"
+        className="w-full max-w-[540px] max-h-[88dvh] sm:max-h-[min(88dvh,660px)] bg-[var(--wa-panel)] border border-[var(--wa-border)] rounded-t-2xl sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="loc-modal-title"
       >
-        <div className="sm:hidden mx-auto mt-2 mb-0 h-1.5 w-10 rounded-full bg-slate-300 dark:bg-slate-600 shrink-0" aria-hidden="true" />
-        <header className="flex items-start justify-between gap-4 px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-700/70 shrink-0">
-          <div className="flex items-start gap-3 min-w-0">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300" aria-hidden="true"><Icon name="mapPin" /></span>
-            <div>
-              <span className="block text-[10px] font-extrabold tracking-[0.08em] uppercase text-slate-500 mb-1">Lokasi kejadian</span>
-              <h2 id="loc-modal-title" className="m-0 text-[18px] font-extrabold text-slate-900 dark:text-slate-100 leading-tight">{title}</h2>
+        <div className="sm:hidden shrink-0 flex justify-center pt-2 pb-0.5" aria-hidden="true">
+          <div className="h-1 w-9 rounded-full bg-[rgba(134,150,160,0.45)]" />
+        </div>
+
+        <header className="shrink-0 flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--wa-border)]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]" aria-hidden="true">
+              <Icon name="mapPin" size={16} />
+            </span>
+            <div className="min-w-0">
+              <h2 id="loc-modal-title" className="m-0 text-[15px] font-bold text-[var(--wa-text)] leading-tight truncate">{title}</h2>
+              <p className="m-0 mt-0.5 text-[11px] text-[var(--wa-text-muted)] truncate">Pilih titik di peta atau cari alamat</p>
             </div>
           </div>
-          <button type="button" className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300" onClick={onClose} aria-label="Tutup pemilih lokasi">
-            <Icon name="x" />
+          <button
+            type="button"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-text-muted)] hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)] transition-colors"
+            onClick={onClose}
+            aria-label="Tutup pemilih lokasi"
+          >
+            <Icon name="x" size={16} />
           </button>
         </header>
 
-        <div className="px-4 sm:px-5 py-4 flex flex-col gap-3.5 overflow-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3.5 flex flex-col gap-3">
           {/* Pencarian tempat */}
           <div className="relative">
-            <div className="flex items-center gap-2.5 min-h-[48px] px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/50 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10">
-              <Icon name="search" />
+            <div className="flex items-center gap-2 min-h-[42px] px-3 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 focus-within:border-[var(--wa-accent)] focus-within:ring-4 focus-within:ring-[rgba(var(--wa-accent-rgb),0.12)] transition-[border-color,box-shadow]">
+              <Icon name="search" size={16} className="shrink-0 text-[var(--wa-text-muted)]" />
               <input
                 ref={searchInputRef}
                 type="search"
@@ -337,14 +355,14 @@ export default function LocationPickerModal({
                 placeholder="Cari jalan, dukuh, sekolah, atau tempat…"
                 aria-label="Cari tempat"
                 autoComplete="off"
-                className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[14px] text-slate-900 dark:text-slate-100 placeholder:text-slate-400 py-3"
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[13px] text-[var(--wa-text)] placeholder:text-[var(--wa-text-muted)] py-2.5"
               />
               {searching ? (
-                <span className="text-slate-400 inline-flex" aria-label="Mencari…"><Icon name="loader" className="spin" /></span>
+                <span className="text-[var(--wa-text-muted)] inline-flex shrink-0" aria-label="Mencari…"><Icon name="loader" size={15} className="spin" /></span>
               ) : query ? (
                 <button
                   type="button"
-                  className="grid h-7 w-7 place-items-center rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300"
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[var(--wa-chip-bg)] text-[var(--wa-text-muted)] hover:text-[var(--wa-text)] transition-colors"
                   onClick={() => {
                     setQuery('');
                     setResults([]);
@@ -353,16 +371,20 @@ export default function LocationPickerModal({
                   }}
                   aria-label="Bersihkan pencarian"
                 >
-                  <Icon name="x" />
+                  <Icon name="x" size={13} />
                 </button>
               ) : null}
             </div>
 
             {searchOpen && query.trim().length >= 3 ? (
-              <div className="absolute top-[calc(100%+6px)] left-0 right-0 z-20 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg max-h-[280px] overflow-auto p-1.5" role="listbox" aria-label="Hasil pencarian lokasi">
+              <div
+                className="absolute top-[calc(100%+6px)] left-0 right-0 z-30 bg-[var(--wa-panel)] border border-[var(--wa-border)] rounded-xl shadow-lg max-h-[220px] overflow-auto p-1.5"
+                role="listbox"
+                aria-label="Hasil pencarian lokasi"
+              >
                 {searchError && !searching ? (
-                  <div className="px-3 py-3 text-[12px] text-slate-500 flex items-center gap-2">
-                    <Icon name="search" />
+                  <div className="px-2.5 py-2.5 text-[11px] text-[var(--wa-text-muted)] flex items-center gap-2">
+                    <Icon name="search" size={14} />
                     <span>{searchError}</span>
                   </div>
                 ) : null}
@@ -372,20 +394,22 @@ export default function LocationPickerModal({
                     type="button"
                     role="option"
                     aria-selected={false}
-                    className="w-full flex items-start gap-3 px-2.5 py-2.5 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 text-left transition-colors"
+                    className="w-full flex items-start gap-2.5 px-2 py-2 rounded-lg hover:bg-[var(--wa-list-hover)] text-left transition-colors"
                     onClick={() => chooseSearchResult(item)}
                   >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300 mt-0.5" aria-hidden="true"><Icon name="mapPinned" /></span>
-                    <span className="min-w-0 flex-1 flex flex-col gap-0.5">
-                      <strong className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">{item.shortLabel}</strong>
-                      <small className="text-[11px] text-slate-500 leading-snug line-clamp-2">{item.label}</small>
+                    <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)] mt-0.5" aria-hidden="true">
+                      <Icon name="mapPinned" size={13} />
                     </span>
-                    <Icon name="chevronRight" className="w-4 h-4 text-slate-400 shrink-0 mt-1" />
+                    <span className="min-w-0 flex-1 flex flex-col gap-0.5">
+                      <strong className="text-[12px] font-semibold text-[var(--wa-text)] truncate">{item.shortLabel}</strong>
+                      <small className="text-[10px] text-[var(--wa-text-muted)] leading-snug line-clamp-2">{item.label}</small>
+                    </span>
+                    <Icon name="chevronRight" size={14} className="shrink-0 mt-1 text-[var(--wa-text-muted)]" />
                   </button>
                 ))}
                 {!searching && !results.length && !searchError ? (
-                  <div className="px-3 py-3 text-[12px] text-slate-500 flex items-center gap-2">
-                    <span>Ketik minimal 3 huruf untuk mencari tempat.</span>
+                  <div className="px-2.5 py-2.5 text-[11px] text-[var(--wa-text-muted)]">
+                    Ketik minimal 3 huruf untuk mencari tempat.
                   </div>
                 ) : null}
               </div>
@@ -393,19 +417,21 @@ export default function LocationPickerModal({
           </div>
 
           {!searchOpen && recents.length > 0 && !query ? (
-            <div className="flex flex-col gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500"><Icon name="history" /> Terakhir dipakai</span>
-              <div className="flex flex-wrap gap-2">
-                {recents.slice(0, 4).map(recent => (
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="inline-flex items-center gap-1 shrink-0 text-[10px] font-semibold text-[var(--wa-text-muted)]">
+                <Icon name="history" size={12} /> Terakhir
+              </span>
+              <div className="flex flex-1 min-w-0 gap-1.5 overflow-x-auto scrollbar-hide">
+                {recents.slice(0, 3).map(recent => (
                   <button
                     key={`${recent.lat}-${recent.lng}-${recent.usedAt}`}
                     type="button"
-                    className="inline-flex items-center gap-1.5 max-w-full px-3 py-2 rounded-full border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                    className="inline-flex shrink-0 items-center gap-1 max-w-[170px] px-2.5 py-1 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[10px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] transition-colors"
                     onClick={() => chooseRecent(recent)}
                     title={recent.address}
                   >
-                    <Icon name="mapPin" className="w-3.5 h-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-                    <span className="truncate max-w-[260px]">{recent.address}</span>
+                    <Icon name="mapPin" size={11} className="shrink-0 text-[var(--wa-accent)]" />
+                    <span className="truncate">{recent.address}</span>
                   </button>
                 ))}
               </div>
@@ -413,39 +439,48 @@ export default function LocationPickerModal({
           ) : null}
 
           {/* Peta */}
-          <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+          <div className="loc-map-wrap relative rounded-xl overflow-hidden border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] shrink-0">
             <LocationMapCanvas
               point={point}
               onPick={onMapPick}
               basemap={basemap}
               focus={focus}
-              className="loc-map-canvas"
               ariaLabel="Peta pemilihan lokasi"
             />
 
-            <div className="absolute left-3 bottom-3 z-[500]">
+            <div className="absolute left-2 bottom-2 z-[900]">
               <button
                 type="button"
-                className="inline-flex min-h-[36px] items-center gap-2 rounded-xl border border-slate-200 bg-white/95 px-3 py-2 text-[12px] font-semibold text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200"
+                className="inline-flex min-h-[30px] items-center gap-1.5 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-2.5 py-1 text-[11px] font-semibold text-[var(--wa-text)] shadow-sm backdrop-blur-sm hover:bg-[var(--wa-list-hover)] transition-colors disabled:opacity-70"
                 onClick={locateMe}
                 disabled={locating}
               >
-                <Icon name={locating ? 'loader' : 'locate'} className={locating ? 'spin' : ''} />
+                <Icon name={locating ? 'loader' : 'locate'} size={13} className={locating ? 'spin' : ''} />
                 {locating ? 'Mencari…' : 'Lokasi Saya'}
               </button>
             </div>
 
-            <div className="absolute right-3 top-3 z-[500] inline-flex gap-1.5" role="group" aria-label="Jenis peta">
+            <div
+              className="absolute right-2 top-2 z-[900] inline-flex items-center gap-0.5 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 p-0.5 shadow-sm backdrop-blur-sm"
+              role="group"
+              aria-label="Jenis peta"
+            >
               <button
                 type="button"
-                className={`inline-flex min-h-[36px] items-center rounded-xl border px-3 py-2 text-[12px] font-semibold shadow-sm transition-colors ${basemap === 'osm' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900/95 dark:border-slate-700 dark:text-slate-200'}`}
+                className={cn(
+                  'inline-flex min-h-[26px] items-center rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                  basemap === 'osm' ? 'wa-accent-btn shadow-sm' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]',
+                )}
                 onClick={() => setBasemap('osm')}
               >
                 Peta
               </button>
               <button
                 type="button"
-                className={`inline-flex min-h-[36px] items-center rounded-xl border px-3 py-2 text-[12px] font-semibold shadow-sm transition-colors ${basemap === 'sat' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white/95 border-slate-200 text-slate-700 hover:bg-slate-50 dark:bg-slate-900/95 dark:border-slate-700 dark:text-slate-200'}`}
+                className={cn(
+                  'inline-flex min-h-[26px] items-center rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                  basemap === 'sat' ? 'wa-accent-btn shadow-sm' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]',
+                )}
                 onClick={() => setBasemap('sat')}
               >
                 Satelit
@@ -454,30 +489,38 @@ export default function LocationPickerModal({
           </div>
 
           {notice ? (
-            <p className="m-0 flex items-start gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2.5 text-[12px] leading-relaxed text-blue-800 dark:border-blue-500/20 dark:bg-blue-500/10 dark:text-blue-200" role="status">
-              <Icon name="info" /> {notice}
-              {accuracy !== null ? <span className="ml-auto shrink-0 rounded-full bg-white/70 dark:bg-slate-900/50 px-2 py-0.5 text-[10px] font-semibold">{accuracyLabel(accuracy)}</span> : null}
+            <p className="m-0 flex items-start gap-2 rounded-xl border border-[var(--wa-success-border)] bg-[var(--wa-success-bg)] px-3 py-2 text-[11px] leading-relaxed text-[var(--wa-success-text)]" role="status">
+              <Icon name="info" size={14} className="shrink-0 mt-0.5" />
+              <span className="min-w-0 flex-1">{notice}</span>
+              {accuracy !== null ? (
+                <span className="shrink-0 rounded-full border border-[var(--wa-success-border)] bg-[var(--wa-panel)]/70 px-1.5 py-0.5 text-[9px] font-semibold">
+                  {accuracyLabel(accuracy)}
+                </span>
+              ) : null}
             </p>
           ) : null}
 
           {error ? (
-            <p className="m-0 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-[12px] leading-relaxed text-rose-700 dark:border-rose-500/20 dark:bg-rose-500/10 dark:text-rose-200" role="alert">
-              <Icon name="triangleAlert" /> {error}
+            <p className="m-0 flex items-start gap-2 rounded-xl border border-[var(--wa-danger-border)] bg-[var(--wa-danger-bg)] px-3 py-2 text-[11px] leading-relaxed text-[var(--wa-danger-text)]" role="alert">
+              <Icon name="triangleAlert" size={14} className="shrink-0 mt-0.5" />
+              <span className="min-w-0 flex-1">{error}</span>
             </p>
           ) : null}
 
           {/* Alamat terdeteksi */}
-          <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-3">
-            <div className="flex items-center justify-between gap-3 flex-wrap">
-              <span className="inline-flex items-center gap-2 text-[12px] font-semibold text-slate-800 dark:text-slate-100"><Icon name="mapPin" /> Alamat terdeteksi</span>
+          <div className="flex flex-col gap-1.5 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--wa-text)]">
+                <Icon name="mapPin" size={13} className="text-[var(--wa-accent)]" /> Alamat terdeteksi
+              </span>
               {resolving ? (
-                <span className="inline-flex items-center gap-1.5 text-[11px] text-slate-500" role="status">
-                  <Icon name="loader" className="spin" /> Mencari alamat…
+                <span className="inline-flex items-center gap-1 text-[10px] text-[var(--wa-text-muted)]" role="status">
+                  <Icon name="loader" size={12} className="spin" /> Mencari alamat…
                 </span>
               ) : null}
             </div>
             <textarea
-              className="w-full min-h-[72px] rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 px-3 py-2.5 text-[14px] text-slate-900 dark:text-slate-100 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 resize-y"
+              className="w-full min-h-[58px] rounded-lg border border-[var(--wa-border)] bg-[var(--wa-panel)] px-2.5 py-2 text-[13px] leading-relaxed text-[var(--wa-text)] outline-none focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[rgba(var(--wa-accent-rgb),0.10)] resize-y placeholder:text-[var(--wa-text-muted)]"
               rows={2}
               value={address}
               onChange={event => setAddress(event.target.value)}
@@ -487,26 +530,35 @@ export default function LocationPickerModal({
           </div>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-700/70 bg-slate-50/80 dark:bg-slate-900/50 shrink-0 flex-wrap">
+        <footer className="shrink-0 flex flex-wrap items-center gap-2 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] sm:pb-3 border-t border-[var(--wa-border)] bg-[var(--wa-panel)]">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-rose-600 hover:text-rose-500 disabled:opacity-40 dark:text-rose-400"
+            className="inline-flex min-h-[36px] items-center gap-1.5 text-[12px] font-semibold text-[var(--wa-danger-text)] hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition mr-auto"
             onClick={handleClear}
             disabled={!value.trim() && !address.trim()}
           >
-            <Icon name="trash" /> Kosongkan
+            <Icon name="trash" size={14} /> Kosongkan
           </button>
           <div className="flex items-center gap-2 ml-auto">
-            <button type="button" className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-[13px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200" onClick={onClose}>
+            <button
+              type="button"
+              className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3.5 py-2 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)] transition-colors"
+              onClick={onClose}
+            >
               Batal
             </button>
-            <button type="button" className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-[13px] font-semibold text-white hover:bg-blue-700" onClick={handleUse}>
-              <Icon name="check" /> Gunakan Lokasi
+            <button
+              type="button"
+              className="wa-accent-btn inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-[12px] font-semibold shadow-sm active:scale-[0.98] transition-transform"
+              onClick={handleUse}
+            >
+              <Icon name="check" size={15} /> Gunakan Lokasi
             </button>
           </div>
         </footer>
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+
+  return createPortal(node, target);
 }

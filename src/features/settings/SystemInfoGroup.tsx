@@ -21,8 +21,8 @@ export default function SystemInfoGroup({ open, onToggle, categoryName }: Props)
           ['Wilayah', APP_WILAYAH],
         ].map(([dt, dd]) => (
           <div key={dt} className="flex gap-3 items-baseline">
-            <dt className="text-xs font-semibold text-slate-500 w-24 shrink-0">{dt}</dt>
-            <dd className="text-xs text-slate-300">{dd}</dd>
+            <dt className="text-xs font-semibold text-[var(--wa-text-muted)] w-24 shrink-0">{dt}</dt>
+            <dd className="text-xs text-[var(--wa-text-muted)]">{dd}</dd>
           </div>
         ))}
       </dl>
@@ -35,11 +35,11 @@ export default function SystemInfoGroup({ open, onToggle, categoryName }: Props)
         <WhatsAppIcon width={16} height={16} /> Hubungi WhatsApp
       </a>
 
-      <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-700/40 bg-slate-800/40">
+      <div className="flex items-center gap-3 p-3 rounded-xl border border-[var(--wa-border)]/40 bg-[var(--wa-panel-header-2)]/40">
         <img src={DEVELOPER_PHOTO} alt={DEVELOPER_NAME} className="w-10 h-10 rounded-full object-cover" loading="lazy" />
         <div>
-          <strong className="block text-sm font-semibold text-slate-200">{DEVELOPER_NAME}</strong>
-          <small className="text-xs text-slate-500">{DEVELOPER_ROLE}</small>
+          <strong className="block text-sm font-semibold text-[var(--wa-text)]">{DEVELOPER_NAME}</strong>
+          <small className="text-xs text-[var(--wa-text-muted)]">{DEVELOPER_ROLE}</small>
         </div>
       </div>
     </Group>

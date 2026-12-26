@@ -32,11 +32,11 @@ export default function WhatsAppMessagePreview({
   if (!trimmed) {
     return (
       <div className={`flex flex-col items-center justify-center gap-3 py-14 text-center ${className}`}>
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-[var(--wa-chip-bg)] text-[var(--wa-text-muted)] dark:bg-[var(--wa-panel-header)] dark:text-[var(--wa-text-muted)]">
           <WhatsAppIcon width={28} height={28} />
         </div>
-        <strong className="text-sm text-slate-700 dark:text-slate-200">Teks laporan belum terbentuk</strong>
-        <p className="text-xs text-slate-500 max-w-[260px] leading-relaxed">Isi minimal satu kolom agar pratinjau pesan muncul di sini.</p>
+        <strong className="text-sm text-[var(--wa-text)] dark:text-[var(--wa-text)]">Teks laporan belum terbentuk</strong>
+        <p className="text-xs text-[var(--wa-text-muted)] max-w-[260px] leading-relaxed">Isi minimal satu kolom agar pratinjau pesan muncul di sini.</p>
       </div>
     );
   }
@@ -44,7 +44,7 @@ export default function WhatsAppMessagePreview({
   if (variant === 'raw') {
     return (
       <textarea
-        className={`w-full min-h-[280px] rounded-xl border border-slate-300 bg-white text-[13px] text-slate-800 p-3.5 resize-y outline-none font-mono leading-relaxed dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 ${className}`}
+        className={`w-full min-h-[280px] rounded-xl border border-[var(--wa-border)] bg-white text-[13px] text-[var(--wa-text)] p-3.5 resize-y outline-none font-mono leading-relaxed dark:border-[var(--wa-border)] dark:bg-[var(--wa-panel)] dark:text-[var(--wa-text)] ${className}`}
         value={text}
         readOnly
         rows={14}
@@ -55,7 +55,7 @@ export default function WhatsAppMessagePreview({
 
   return (
     <div
-      className={`rounded-2xl border border-[#d7d1c8] dark:border-slate-700/60 overflow-hidden ${minHeightClassName} ${className}`}
+      className={`rounded-2xl border border-[#d7d1c8] dark:border-[var(--wa-border)] overflow-hidden ${minHeightClassName} ${className}`}
       aria-label="Pratinjau pesan WhatsApp"
       style={{
         backgroundColor: '#efeae2',
@@ -65,7 +65,7 @@ export default function WhatsAppMessagePreview({
     >
       <div className="px-4 py-4 sm:px-5 sm:py-5">
         <div className="flex justify-center mb-3">
-          <span className="inline-block px-3 py-1 rounded-full bg-[#dfe8e0]/90 text-[11px] text-slate-600 font-medium shadow-[0_1px_1px_rgba(0,0,0,.08)]">
+          <span className="inline-block px-3 py-1 rounded-full bg-[#dfe8e0]/90 text-[11px] text-[var(--wa-text-muted)] font-medium shadow-[0_1px_1px_rgba(0,0,0,.08)]">
             Hari ini
           </span>
         </div>

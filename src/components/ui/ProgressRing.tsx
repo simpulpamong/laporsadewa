@@ -1,10 +1,10 @@
 import { cn } from '@/lib/cn';
 
 const TONE = {
-  blue:  'text-blue-400',
-  green: 'text-emerald-400',
-  amber: 'text-amber-400',
-  red:   'text-rose-400',
+  blue:  'text-[var(--wa-accent)]',
+  green: 'text-[var(--wa-success-text)]',
+  amber: 'text-[var(--wa-warn-text)]',
+  red:   'text-[var(--wa-danger-text)]',
 } as const;
 
 interface ProgressRingProps {
@@ -34,7 +34,7 @@ export default function ProgressRing({
       <circle
         cx={size / 2} cy={size / 2} r={r}
         fill="none" stroke="currentColor"
-        className="text-slate-700"
+        className="text-[var(--wa-border)]"
         strokeWidth={stroke}
       />
       <circle

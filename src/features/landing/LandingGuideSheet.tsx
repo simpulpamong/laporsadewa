@@ -83,53 +83,53 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
         <button
           type="button"
           onClick={onClose}
-          className="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-bold transition-colors shadow-lg shadow-blue-900/20"
+          className="wa-accent-btn w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 py-3 rounded-xl text-sm font-bold transition-all shadow-lg shadow-blue-900/20 active:scale-[0.99]"
         >
           <Check className="w-4 h-4" /> Mengerti
         </button>
       }
     >
       <div className="space-y-5">
-        <div className="rounded-2xl border border-blue-500/15 bg-blue-500/[0.07] px-4 py-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[11px] font-bold text-blue-200 mb-2.5">
+        <div className="rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/70 px-4 py-4">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[rgba(var(--wa-accent-rgb),0.2)] bg-[rgba(var(--wa-accent-rgb),0.12)] px-2.5 py-1 text-[11px] font-bold text-[var(--wa-text)] mb-2.5">
             <Shield className="w-3.5 h-3.5" />
             <span>{APP_NAME}</span>
           </div>
-          <p className="text-sm text-slate-300 leading-relaxed">
+          <p className="text-sm text-[var(--wa-text-muted)] leading-relaxed">
             Ikuti langkah berikut agar laporan lengkap, rapi, dan siap diproses.
           </p>
         </div>
 
         <ol className="space-y-3">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="flex gap-3 rounded-2xl border border-slate-700/50 bg-slate-800/35 px-4 py-3.5">
+            <li key={step.title} className="flex gap-3 rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/35 px-4 py-3.5">
               <span
-                className="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-blue-500/15 border border-blue-500/20 text-blue-300 text-xs font-bold flex items-center justify-center"
+                className="shrink-0 mt-0.5 w-7 h-7 rounded-full bg-[rgba(var(--wa-accent-rgb),0.15)] border border-[rgba(var(--wa-accent-rgb),0.2)] text-[var(--wa-accent)] text-xs font-bold flex items-center justify-center"
                 aria-hidden="true"
               >
                 {index + 1}
               </span>
               <div className="min-w-0 flex-1">
-                <strong className="block text-[14px] font-semibold text-slate-100 leading-snug">{step.title}</strong>
-                <p className="mt-1 text-[12px] text-slate-400 leading-relaxed">{step.body}</p>
+                <strong className="block text-[14px] font-semibold text-[var(--wa-text)] leading-snug">{step.title}</strong>
+                <p className="mt-1 text-[12px] text-[var(--wa-text-muted)] leading-relaxed">{step.body}</p>
               </div>
             </li>
           ))}
         </ol>
 
-        <div className="rounded-2xl border border-slate-700/50 bg-slate-900/40 overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-800">
-            <h3 className="text-sm font-semibold text-slate-100">Perlu diingat</h3>
+        <div className="rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] overflow-hidden">
+          <div className="px-4 py-3 border-b border-[var(--wa-border)]">
+            <h3 className="text-sm font-semibold text-[var(--wa-text)]">Perlu diingat</h3>
           </div>
-          <ul className="divide-y divide-slate-800/80">
+          <ul className="divide-y divide-[var(--wa-border)]/80">
             {TIPS.map(tip => (
               <li key={tip.title} className="flex gap-3 px-4 py-3.5">
-                <span className="shrink-0 w-8 h-8 rounded-lg bg-slate-800 border border-slate-700/60 text-slate-300 flex items-center justify-center" aria-hidden="true">
+                <span className="shrink-0 w-8 h-8 rounded-lg bg-[var(--wa-panel-header-2)] border border-[var(--wa-border)] text-[var(--wa-text-muted)] flex items-center justify-center" aria-hidden="true">
                   <TipIcon name={tip.icon} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <strong className="block text-[13px] font-semibold text-slate-200">{tip.title}</strong>
-                  <p className="mt-0.5 text-[12px] text-slate-400 leading-relaxed">{tip.body}</p>
+                  <strong className="block text-[13px] font-semibold text-[var(--wa-text)]">{tip.title}</strong>
+                  <p className="mt-0.5 text-[12px] text-[var(--wa-text-muted)] leading-relaxed">{tip.body}</p>
                 </div>
               </li>
             ))}
@@ -137,14 +137,14 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
         </div>
 
         {showSettingsInstall ? (
-          <div className="rounded-2xl border border-slate-700/50 bg-slate-800/35 px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)]/35 px-4 py-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3 min-w-0">
-              <span className="shrink-0 w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <span className="shrink-0 w-9 h-9 rounded-xl bg-[var(--wa-success-bg)] border border-[var(--wa-success-border)] text-[var(--wa-success-text)] flex items-center justify-center">
                 <Smartphone className="w-4 h-4" />
               </span>
               <div className="min-w-0">
-                <strong className="block text-sm font-semibold text-slate-100">Pasang aplikasi</strong>
-                <p className="mt-0.5 text-xs text-slate-400 leading-relaxed">Akses lebih cepat dari layar utama.</p>
+                <strong className="block text-sm font-semibold text-[var(--wa-text)]">Pasang aplikasi</strong>
+                <p className="mt-0.5 text-xs text-[var(--wa-text-muted)] leading-relaxed">Akses lebih cepat dari layar utama.</p>
               </div>
             </div>
             {canPrompt ? (
@@ -152,15 +152,15 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
                 type="button"
                 disabled={installing}
                 onClick={() => void install()}
-                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 text-sm font-semibold hover:bg-emerald-500/15 transition-colors disabled:opacity-60 shrink-0"
+                className="inline-flex items-center justify-center gap-2 min-h-[42px] px-4 py-2.5 rounded-xl border border-[var(--wa-success-border)] bg-[var(--wa-success-bg)] text-[var(--wa-success-text)] text-sm font-semibold hover:brightness-105 transition-all disabled:opacity-60 shrink-0"
               >
                 {installing ? <LoaderCircle className="w-4 h-4 animate-spin-custom" /> : <Download className="w-4 h-4" />}
                 <span>{installing ? 'Memasang…' : 'Pasang'}</span>
               </button>
             ) : isiOS ? (
-              <p className="text-xs text-slate-400 leading-relaxed sm:text-right">iPhone/iPad: <b className="text-slate-200">Bagikan</b> → <b className="text-slate-200">Tambah ke Layar Utama</b>.</p>
+              <p className="text-xs text-[var(--wa-text-muted)] leading-relaxed sm:text-right">iPhone/iPad: <b className="text-[var(--wa-text)]">Bagikan</b> → <b className="text-[var(--wa-text)]">Tambah ke Layar Utama</b>.</p>
             ) : (
-              <p className="text-xs text-slate-400 leading-relaxed sm:text-right">Buka menu browser, lalu pilih <b className="text-slate-200">Pasang aplikasi</b>.</p>
+              <p className="text-xs text-[var(--wa-text-muted)] leading-relaxed sm:text-right">Buka menu browser, lalu pilih <b className="text-[var(--wa-text)]">Pasang aplikasi</b>.</p>
             )}
           </div>
         ) : null}

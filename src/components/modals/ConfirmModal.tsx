@@ -21,21 +21,21 @@ export default function ConfirmModal({ config, onClose }: Props) {
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl border border-slate-600 text-sm font-semibold text-slate-200 hover:bg-slate-700/60 transition-colors"
+            className="px-4 py-2 rounded-xl border border-[var(--wa-border)] text-sm font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-active)]/60 transition-colors"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={() => { config.onConfirm(); onClose(); }}
-            className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 transition-colors"
+            className="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-[var(--wa-accent)] hover:bg-[var(--wa-accent)] transition-colors"
           >
             {config.confirmLabel ?? 'Ya'}
           </button>
         </>
       }
     >
-      <p className="text-sm text-slate-300 leading-relaxed">{config.message}</p>
+      <p className="text-sm text-[var(--wa-text-muted)] leading-relaxed">{config.message}</p>
     </Modal>
   );
 }

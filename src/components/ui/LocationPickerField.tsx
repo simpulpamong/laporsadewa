@@ -89,7 +89,7 @@ export default function LocationPickerField({
     }
   }, [locating, disabled, onChange]);
 
-  const inputCls = 'w-full min-h-[50px] h-[50px] rounded-[10px] border border-slate-300 dark:border-slate-700/70 bg-white dark:bg-slate-900/45 text-[15px] text-slate-900 dark:text-slate-100 px-[14px] pr-11 py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-slate-400 dark:placeholder:text-slate-500 hover:border-slate-400 dark:hover:border-slate-500/80 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 disabled:opacity-45 disabled:cursor-not-allowed text-ellipsis';
+  const inputCls = 'w-full min-h-[50px] h-[50px] rounded-[10px] border border-[var(--wa-border)]/70 bg-[var(--wa-panel)]/45 text-[15px] text-[var(--wa-text)] px-[14px] pr-11 py-3 outline-none transition-[border-color,box-shadow,background-color] duration-150 placeholder:text-[var(--wa-text-muted)] dark:placeholder:text-[var(--wa-text-muted)] hover:border-[rgba(134,150,160,0.35)] focus:border-[var(--wa-accent)] focus:ring-4 focus:ring-[var(--wa-accent)]/10 disabled:opacity-45 disabled:cursor-not-allowed text-ellipsis';
 
   return (
     <>
@@ -112,7 +112,7 @@ export default function LocationPickerField({
           {hasValue ? (
             <button
               type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-rose-500 hover:border-rose-200 hover:bg-rose-50 transition-colors dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-rose-400 dark:hover:border-rose-500/30 dark:hover:bg-rose-500/10"
+              className="absolute right-2 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-lg border border-[var(--wa-border)] bg-[var(--wa-panel)] text-[var(--wa-icon)] hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 transition-colors"
               onClick={() => {
                 onChange('');
                 setQuickNote('');
@@ -132,22 +132,22 @@ export default function LocationPickerField({
             type="button"
             onClick={openPicker}
             disabled={disabled}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:border-slate-400 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] disabled:opacity-50"
           >
-            <MapPin className="w-4 h-4 text-slate-700 dark:text-slate-200" /> Pilih di Peta
+            <MapPin className="w-4 h-4 text-[var(--wa-text)]" /> Pilih di Peta
           </button>
           <button
             type="button"
             onClick={() => void pickDeviceLocation()}
             disabled={disabled || locating}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-[12px] font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:border-slate-400 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-2 text-[12px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)] disabled:opacity-50"
           >
-            {locating ? <LoaderCircle className="w-4 h-4 animate-spin-custom" /> : <Crosshair className="w-4 h-4 text-slate-700 dark:text-slate-200" />}
+            {locating ? <LoaderCircle className="w-4 h-4 animate-spin-custom" /> : <Crosshair className="w-4 h-4 text-[var(--wa-text)]" />}
             {locating ? 'Mencari lokasi…' : 'Lokasi Saya'}
           </button>
           {parsed.coords ? (
-            <span id={id ? `${id}-hint` : undefined} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-300 px-1">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-blue-500" /> Koordinat tersimpan
+            <span id={id ? `${id}-hint` : undefined} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[var(--wa-text-muted)] px-1">
+              <span className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--wa-accent)]" /> Koordinat tersimpan
             </span>
           ) : null}
         </div>

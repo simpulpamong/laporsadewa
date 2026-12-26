@@ -185,22 +185,22 @@ export default function LocationMapCanvas({
   }, [point.lat, point.lng]);
 
   return (
-    <div className={`relative w-full h-[300px] sm:h-[360px] min-h-[260px] bg-slate-200 dark:bg-slate-800 ${className}`.trim()}>
+    <div className={`relative w-full h-[210px] sm:h-[230px] min-h-[190px] bg-[var(--wa-panel-header-2)] ${className}`.trim()}>
       <div ref={hostRef} className="absolute inset-0 z-[1] h-full w-full" role="application" aria-label={ariaLabel} />
 
       {!ready && !error ? (
-        <div className="absolute inset-0 z-[400] flex items-center justify-center gap-3 bg-white/85 dark:bg-slate-950/75 px-5 text-[13px] font-semibold text-slate-600 dark:text-slate-300" role="status">
+        <div className="absolute inset-0 z-[400] flex items-center justify-center gap-3 bg-white/85 dark:bg-[var(--wa-app-bg)]/75 px-5 text-[13px] font-semibold text-[var(--wa-text-muted)] dark:text-[var(--wa-text-muted)]" role="status">
           <Icon name="loader" className="spin" />
           <span>Menyiapkan peta…</span>
         </div>
       ) : null}
 
       {error ? (
-        <div className="absolute inset-0 z-[400] flex flex-col items-center justify-center gap-2 bg-white/90 dark:bg-slate-950/80 px-6 text-center" role="alert">
-          <Icon name="cloudOff" className="text-slate-500" />
+        <div className="absolute inset-0 z-[400] flex flex-col items-center justify-center gap-2 bg-white/90 dark:bg-[var(--wa-panel)]/90 px-6 text-center" role="alert">
+          <Icon name="cloudOff" className="text-[var(--wa-text-muted)]" />
           <div className="flex flex-col gap-1">
-            <strong className="text-[13px] text-slate-800 dark:text-slate-100">Peta belum bisa dimuat</strong>
-            <span className="text-[12px] leading-relaxed text-slate-600 dark:text-slate-300">{error} Anda tetap bisa mengetik alamat & koordinat manual.</span>
+            <strong className="text-[13px] text-[var(--wa-text)] dark:text-[var(--wa-text)]">Peta belum bisa dimuat</strong>
+            <span className="text-[12px] leading-relaxed text-[var(--wa-text-muted)] dark:text-[var(--wa-text-muted)]">{error} Anda tetap bisa mengetik alamat & koordinat manual.</span>
           </div>
         </div>
       ) : null}
@@ -208,18 +208,18 @@ export default function LocationMapCanvas({
       {ready && !error ? (
         <>
           {mapMoving ? (
-            <span className="absolute left-1/2 bottom-[3.4rem] z-[450] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-3 py-2 text-[11px] font-semibold text-slate-700 shadow-sm dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200" aria-live="polite">
-              <Icon name="mapPin" /> Lepas pin untuk memperbarui alamat
+            <span className="absolute left-1/2 bottom-[2.6rem] z-[900] -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text)] shadow-sm backdrop-blur-sm whitespace-nowrap" aria-live="polite">
+              <Icon name="mapPin" size={12} /> Lepas pin untuk memperbarui alamat
             </span>
           ) : null}
           <button
             type="button"
-            className="absolute right-3 bottom-3 z-[450] grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white/95 text-slate-700 shadow-sm hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="absolute right-2 bottom-7 z-[900] grid h-8 w-8 place-items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 text-[var(--wa-text)] shadow-sm backdrop-blur-sm hover:bg-[var(--wa-list-hover)] transition-colors"
             onClick={recenter}
             title="Pusatkan ke pin"
             aria-label="Pusatkan peta ke pin"
           >
-            <Icon name="crosshair" />
+            <Icon name="crosshair" size={14} />
           </button>
         </>
       ) : null}

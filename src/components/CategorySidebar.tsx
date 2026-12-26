@@ -1,0 +1,264 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, CircleHelp, FileText, LoaderCircle, Moon, Search, Sun, X } from 'lucide-react';
+import { cn } from '@/lib/cn';
+import { getKategoriIcon } from './KategoriIcons';
+import { APP_NAME, APP_TAGLINE } from '@/lib/constants';
+import { resolveKategoriImage, resolveKategoriImageOrNull } from '@/lib/kategoriImage';
+import { getCategoryLogoSrc } from '@/lib/categoryLogo';
+import { useTheme } from '@/lib/theme';
+import { fetchConfigSWR, type DynamicCategory, type DynamicConfig, type DynamicSubcategory } from '@/lib/configCache';
+import { getLastCatId, getLastSubSlug, setLastCatId, setLastSubSlug } from '@/lib/navMemory';
+import LandingGuideSheet from '@/features/landing/LandingGuideSheet';
+
+function sortItems<T extends { order?: number; name: string; id: string }>(arr: T[]) {
+  return [...arr].sort((a, b) => {
+    const oa = Number.isFinite(a.order) ? a.order! : Infinity;
+    const ob = Number.isFinite(b.order) ? b.order! : Infinity;
+    return oa - ob || a.name.localeCompare(b.name);
+  });
+}
+
+function Avatar({ src, alt }: { src?: string | null; alt: string }) {
+  const [broken, setBroken] = useState(false);
+  const showImg = src && !broken;
+  return (
+    <div className="w-[49px] h-[49px] rounded-full overflow-hidden shrink-0 flex items-center justify-center bg-[var(--wa-avatar-bg)] text-[var(--wa-text-muted)]">
+      {showImg ? (
+        <img src={src} alt={alt} className="w-full h-full object-cover" onError={() => setBroken(true)} />
+      ) : (
+        <span className="text-[18px] font-bold uppercase">{(alt || '?').slice(0, 1)}</span>
+      )}
+    </div>
+  );
+}
+
+function ListSkeleton() {
+  return (
+    <div className="px-2.5 pt-1.5 space-y-1">
+      {[0, 1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center gap-3 px-3 py-2.5 rounded-2xl">
+          <div className="w-[49px] h-[49px] rounded-full bg-[var(--wa-panel-header)] animate-shimmer shrink-0" />
+          <div className="flex-1 min-w-0 py-1 space-y-2.5">
+            <div className="h-3.5 w-2/3 rounded bg-[var(--wa-panel-header)] animate-shimmer" />
+            <div className="h-2.5 w-5/6 rounded bg-[var(--wa-panel-header)] animate-shimmer opacity-70" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default function CategorySidebar({ activeSlug, onNavigateSub }: { activeSlug?: string; onNavigateSub?: (slug: string) => void }) {
+  const navigate = useNavigate();
+  const { theme, toggleTheme, mounted: themeMounted } = useTheme();
+
+  const [restoring, setRestoring] = useState(false);
+  const [cats, setCats] = useState<DynamicCategory[]>([]);
+  const [subs, setSubs] = useState<DynamicSubcategory[]>([]);
+  const [selCat, setSelCat] = useState<DynamicCategory | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const [dir, setDir] = useState<'forward' | 'back'>('forward');
+
+  useEffect(() => {
+    let off = false;
+    const apply = (cfg: DynamicConfig) => {
+      if (off) return;
+      setError('');
+      const nextCats = sortItems(cfg.categories.filter(c => c.active !== false));
+      const nextSubs = sortItems(cfg.subcategories.filter(s => s.active !== false));
+      setCats(nextCats); setSubs(nextSubs); setLoading(false);
+
+      // If there's an active slug, open its parent category
+      if (activeSlug) {
+        const sub = nextSubs.find(s => s.slug === activeSlug || s.id === activeSlug);
+        if (sub) {
+          const cat = nextCats.find(c => c.id === sub.categoryId);
+          if (cat) { setSelCat(cat); void setLastCatId(cat.id); return; }
+        }
+      }
+      getLastCatId().then(id => {
+        if (!id || off) return;
+        const found = nextCats.find(c => c.id === id);
+        if (found) { setSelCat(found); setDir('forward'); }
+      }).catch(() => {});
+    };
+    const refresh = (force = false) => {
+      fetchConfigSWR({ force }).then(apply).catch((e: unknown) => {
+        if (off) return;
+        setLoading(false);
+        setError(e instanceof Error ? e.message : 'Gagal memuat kategori laporan.');
+      });
+    };
+    refresh(retry > 0);
+    const onVis = () => { if (document.visibilityState === 'visible') refresh(true); };
+    const onFocus = () => refresh(true);
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('focus', onFocus);
+    return () => { off = true; document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onFocus); };
+  }, [retry, activeSlug]);
+
+  const filteredSubs = useMemo(() => {
+    const base = selCat ? subs.filter(s => s.categoryId === selCat.id) : [];
+    const q = query.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(s => `${s.name} ${s.description || ''}`.toLowerCase().includes(q));
+  }, [subs, selCat, query]);
+
+  const filteredCats = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return cats;
+    return cats.filter(c => `${c.name} ${c.description || ''}`.toLowerCase().includes(q));
+  }, [cats, query]);
+
+  const openCat = (cat: DynamicCategory) => { setDir('forward'); setSelCat(cat); setQuery(''); void setLastCatId(cat.id); };
+  const backToCats = () => { setDir('back'); setSelCat(null); setQuery(''); void setLastCatId(''); };
+
+  return (
+    <section className="flex flex-col h-full min-h-0 bg-[var(--wa-panel)] border-r border-[var(--wa-border)]">
+      <header className="wa-mobile-header shrink-0 px-4 pt-[max(12px,env(safe-area-inset-top))] pb-3 md:pt-3 md:pb-3 bg-[var(--wa-panel-header)]">
+        <div className="flex items-center justify-between gap-3 min-h-[44px]">
+          <div className="flex items-center gap-3 min-w-0">
+            {selCat ? (
+              <button type="button" onClick={backToCats} className="-ml-1 w-10 h-10 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)]" aria-label="Kembali">
+                <ArrowLeft className="w-6 h-6 wa-mobile-header-icon" />
+              </button>
+            ) : null}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                {!selCat && <img src="/assets/sadewa.svg" alt="" className="w-7 h-7 rounded-md md:hidden shrink-0" />}
+                <h1 className="wa-mobile-header-title text-[20px] md:text-[21px] font-bold text-[var(--wa-text)] truncate tracking-tight">
+                  {selCat ? selCat.name : APP_NAME}
+                </h1>
+              </div>
+              <p className="text-[12px] text-[var(--wa-text-muted)] wa-mobile-header-muted truncate mt-0.5 md:hidden">
+                {selCat ? 'Pilih subkategori laporan' : APP_TAGLINE}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <button type="button" onClick={() => setGuideOpen(true)} className="w-10 h-10 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors wa-mobile-header-icon" aria-label="Panduan" title="Panduan">
+              <CircleHelp className="w-[22px] h-[22px]" />
+            </button>
+            <button type="button" onClick={toggleTheme} className="w-10 h-10 inline-flex items-center justify-center rounded-full text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors wa-mobile-header-icon" aria-label="Ganti tema" title="Ganti tema">
+              {themeMounted && theme === 'light' ? <Sun className="w-[22px] h-[22px]" /> : <Moon className="w-[22px] h-[22px]" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="shrink-0 px-3 py-2 bg-[var(--wa-panel)]">
+        <div className="flex items-center gap-3 h-[38px] px-4 rounded-full bg-[var(--wa-search-bg)] border border-[var(--wa-search-border)]">
+          <Search className="w-[18px] h-[18px] text-[var(--wa-text-muted)] shrink-0" />
+          <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={selCat ? 'Cari subkategori...' : 'Cari kategori laporan...'} className="flex-1 min-w-0 bg-transparent border-0 outline-none text-[14px] text-[var(--wa-input-text)] placeholder:text-[var(--wa-text-muted)]" />
+          {query && <button type="button" onClick={() => setQuery('')} className="text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]" aria-label="Hapus pencarian"><X className="w-4 h-4" /></button>}
+        </div>
+      </div>
+
+      <div className="shrink-0 px-3 pb-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
+        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--wa-chip-active-bg)] text-[var(--wa-chip-active-text)] text-[13px] font-medium whitespace-nowrap">{selCat ? 'Subkategori' : 'Semua'}</span>
+        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--wa-chip-bg)] text-[var(--wa-chip-text)] text-[13px] font-medium whitespace-nowrap">{selCat ? `${filteredSubs.length} item` : `${filteredCats.length} kategori`}</span>
+      </div>
+
+      <div className="h-px bg-[var(--wa-border)] mx-0" />
+
+      <div className={cn('flex-1 min-h-0 overflow-y-auto wa-scroll', dir === 'forward' ? 'wa-slide-right' : 'wa-slide-left')} key={selCat ? `sub-${selCat.id}` : 'cats'}>
+        {loading ? (
+          <ListSkeleton />
+        ) : error ? (
+          <div className="flex flex-col items-center justify-center gap-4 py-16 px-6 text-center">
+            <div className="w-14 h-14 rounded-full bg-rose-500/10 flex items-center justify-center text-rose-400"><X className="w-7 h-7" /></div>
+            <div>
+              <p className="text-[15px] font-medium text-[var(--wa-text)] mb-1">Gagal memuat</p>
+              <p className="text-[13px] text-[var(--wa-text-muted)] leading-relaxed">{error}</p>
+            </div>
+            <button type="button" onClick={() => { setLoading(true); setError(''); setRetry(r => r + 1); }} className="px-5 py-2.5 rounded-full bg-[var(--wa-accent)] text-[#111b21] text-sm font-semibold hover:brightness-110 transition">Coba lagi</button>
+          </div>
+        ) : selCat ? (
+          filteredSubs.length === 0 ? (
+            <div className="py-16 px-6 text-center">
+              <p className="text-[15px] text-[var(--wa-text)] mb-1">{query ? 'Tidak ditemukan' : 'Belum ada subkategori'}</p>
+              <p className="text-[13px] text-[var(--wa-text-muted)]">{query ? `Tidak ada hasil untuk "${query}"` : `Subkategori untuk ${selCat.name} belum tersedia.`}</p>
+            </div>
+          ) : (
+            <ul className="px-2.5 pt-1.5 pb-4 space-y-1">
+              {filteredSubs.map((sub) => {
+                const SubIcon = getKategoriIcon(sub.image);
+                const img = resolveKategoriImageOrNull(sub.image) ?? resolveKategoriImage(sub.image, getCategoryLogoSrc(selCat));
+                const active = activeSlug === sub.slug || activeSlug === sub.id;
+                return (
+                  <li key={sub.id}>
+                    <Link
+                      to={`/${encodeURIComponent(sub.slug)}`}
+                      onClick={() => { void setLastSubSlug(sub.slug); onNavigateSub?.(sub.slug); }}
+                      className={cn(
+                        'group flex items-center gap-3 rounded-2xl border px-3 py-2.5 transition-all duration-150',
+                        active
+                          ? 'border-[rgba(var(--wa-accent-rgb),0.28)] bg-[var(--wa-list-active)] shadow-[var(--wa-shadow)]'
+                          : 'border-transparent hover:bg-[var(--wa-list-hover)] active:bg-[var(--wa-list-active)]'
+                      )}
+                    >
+                      <div className="w-[49px] h-[49px] rounded-full overflow-hidden shrink-0 bg-[var(--wa-chip-bg)] border border-[var(--wa-border)] flex items-center justify-center">
+                        {SubIcon ? (
+                          <span className="w-full h-full flex items-center justify-center [&>svg]:w-full [&>svg]:h-full"><SubIcon size={49} /></span>
+                        ) : img ? (
+                          <img src={img} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          <FileText className="w-5 h-5 text-[var(--wa-text-muted)]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-3">
+                          <span className="text-[16px] text-[var(--wa-text)] truncate leading-snug">{sub.name}</span>
+                          <span className={cn('text-[11px] shrink-0', active ? 'text-[var(--wa-accent)] font-medium' : 'text-[var(--wa-text-muted)]')}>{active ? 'Aktif' : 'Buka'}</span>
+                        </div>
+                        <p className="text-[13px] text-[var(--wa-text-muted)] truncate mt-0.5 leading-snug">{sub.description || 'Ketuk untuk membuka formulir laporan'}</p>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : filteredCats.length === 0 ? (
+          <div className="py-16 px-6 text-center">
+            <p className="text-[15px] text-[var(--wa-text)] mb-1">{query ? 'Tidak ditemukan' : 'Belum ada kategori'}</p>
+            <p className="text-[13px] text-[var(--wa-text-muted)]">{query ? `Tidak ada hasil untuk "${query}"` : 'Coba muat ulang beberapa saat lagi.'}</p>
+          </div>
+        ) : (
+          <ul className="px-2.5 pt-1.5 pb-4 space-y-1">
+            {filteredCats.map((cat) => {
+              const count = subs.filter(s => s.categoryId === cat.id).length;
+              const logo = getCategoryLogoSrc(cat);
+              return (
+                <li key={cat.id}>
+                  <button type="button" onClick={() => openCat(cat)} className="group w-full flex items-center gap-3 rounded-2xl border border-transparent px-3 py-2.5 text-left hover:bg-[var(--wa-list-hover)] active:bg-[var(--wa-list-active)] transition-all duration-150">
+                    <Avatar src={logo} alt={cat.name} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="text-[16px] text-[var(--wa-text)] truncate leading-snug font-normal">{cat.name}</span>
+                        <span className="text-[12px] text-[var(--wa-accent)] shrink-0 font-medium">{count > 0 ? count : ''}</span>
+                      </div>
+                      <p className="text-[13px] text-[var(--wa-text-muted)] truncate mt-0.5 leading-snug">{cat.description || 'Ketuk untuk melihat subkategori'}</p>
+                    </div>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <div className="md:hidden shrink-0 px-4 py-2.5 border-t border-[var(--wa-border)] bg-[var(--wa-panel)] flex items-center justify-center gap-2 text-[11px] text-[var(--wa-text-muted)]">
+        <span className="inline-block w-1.5 h-1.5 rounded-full bg-[var(--wa-accent)]" />
+        <span>Satpol PP Kabupaten Ponorogo</span>
+      </div>
+
+      <LandingGuideSheet open={guideOpen} onClose={() => setGuideOpen(false)} />
+    </section>
+  );
+}

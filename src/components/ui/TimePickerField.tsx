@@ -181,7 +181,7 @@ export default function TimePickerField({
   const handLength = mode === 'hour'
     ? (selectedHour === 0 || selectedHour > 12 ? 62 : 92)
     : 92;
-  const handColor = 'var(--blue-bright, #2b6ef2)';
+  const handColor = 'var(--wa-accent)';
 
   return (
     <div className="picker-anchor">
@@ -196,20 +196,20 @@ export default function TimePickerField({
         aria-label={ariaLabel}
         className={[
           'w-full min-h-[50px] h-[50px] rounded-[10px] border px-[14px] pr-2.5 py-2.5 flex items-center justify-between gap-3 text-left text-[15px] outline-none transition-[border-color,box-shadow,background-color] duration-150',
-          'bg-white dark:bg-slate-900/45 border-slate-300 dark:border-slate-700/70 hover:border-slate-400 dark:hover:border-slate-500/80',
-          open ? 'border-blue-500 ring-4 ring-blue-500/10 dark:bg-slate-900/70' : '',
+          'bg-[var(--wa-panel)]/45 border-[var(--wa-border)]/70 hover:border-[rgba(134,150,160,0.35)]',
+          open ? 'border-[var(--wa-accent)] ring-4 ring-[var(--wa-accent)]/10 dark:bg-[var(--wa-panel)]' : '',
           disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer',
         ].join(' ')}
       >
-        <span className={display ? 'flex-1 min-w-0 truncate text-slate-900 dark:text-slate-100 inline-flex items-center gap-2' : 'flex-1 min-w-0 truncate text-slate-400 dark:text-slate-500'}>
+        <span className={display ? 'flex-1 min-w-0 truncate text-[var(--wa-text)] inline-flex items-center gap-2' : 'flex-1 min-w-0 truncate text-[var(--wa-text-muted)]'}>
           {display ? (
             <>
               <span className="truncate">{display}</span>
-              {relative ? <em className="not-italic shrink-0 text-[11px] font-semibold text-blue-600 dark:text-blue-300 bg-blue-50 dark:bg-blue-500/10 px-1.5 py-0.5 rounded-full">{relative}</em> : null}
+              {relative ? <em className="not-italic shrink-0 text-[11px] font-semibold text-[var(--wa-accent)] bg-[rgba(var(--wa-accent-rgb),0.12)] px-1.5 py-0.5 rounded-full">{relative}</em> : null}
             </>
           ) : placeholder}
         </span>
-        <span className={['grid h-8 w-8 shrink-0 place-items-center rounded-[10px] transition-colors', open ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/15 dark:text-blue-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'].join(' ')} aria-hidden="true">
+        <span className={['grid h-8 w-8 shrink-0 place-items-center rounded-[10px] transition-colors', open ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'bg-[var(--wa-chip-bg)] text-[var(--wa-icon)]'].join(' ')} aria-hidden="true">
           <Icon name="clock" />
         </span>
       </button>
@@ -226,7 +226,7 @@ export default function TimePickerField({
           <div className="flex items-center justify-between gap-2 flex-wrap mt-1">
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 px-1 py-2 text-[12px] font-semibold text-rose-600 hover:text-rose-500 disabled:opacity-40 disabled:cursor-not-allowed dark:text-rose-400"
+              className="inline-flex items-center gap-1.5 px-1 py-2 text-[12px] font-semibold text-rose-600 hover:text-rose-500 disabled:opacity-40 disabled:cursor-not-allowed "
               disabled={!clearable || !hasValue}
               onClick={() => {
                 onChange('');
@@ -237,7 +237,7 @@ export default function TimePickerField({
             </button>
             <button
               type="button"
-              className="inline-flex items-center rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[12px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]"
               onClick={() => {
                 const now = new Date();
                 setHM(now.getHours(), now.getMinutes());
@@ -249,15 +249,15 @@ export default function TimePickerField({
         )}
       >
         <div className="flex flex-col items-center gap-3">
-          <div className="inline-flex items-end gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 dark:border-slate-700 dark:bg-slate-800/70">
-            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'hour' ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`} onClick={() => setMode('hour')}>
+          <div className="inline-flex items-end gap-1 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header)]/50 px-2 py-1">
+            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'hour' ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]'}`} onClick={() => setMode('hour')}>
               {pad2(selectedHour)}
             </button>
-            <span className="pb-1 text-[30px] font-bold leading-none text-slate-400 dark:text-slate-500">:</span>
-            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'minute' ? 'bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-300' : 'text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200'}`} onClick={() => setMode('minute')}>
+            <span className="pb-1 text-[30px] font-bold leading-none text-[var(--wa-text-muted)]">:</span>
+            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'minute' ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]'}`} onClick={() => setMode('minute')}>
               {pad2(selectedMinute)}
             </button>
-            <span className="ml-1 pb-1.5 text-[10px] font-extrabold tracking-[0.06em] text-slate-500">WIB</span>
+            <span className="ml-1 pb-1.5 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
           </div>
 
           <div
@@ -271,7 +271,7 @@ export default function TimePickerField({
             aria-label={mode === 'hour' ? 'Pilih jam' : 'Pilih menit'}
           >
             <svg viewBox="0 0 240 240" width="240" height="240" className="block h-full w-full">
-              <circle cx="120" cy="120" r="116" className="fill-slate-100 stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-700" strokeWidth="1" />
+              <circle cx="120" cy="120" r="116" className="fill-[var(--wa-panel-header)] stroke-[var(--wa-border)]" strokeWidth="1" />
               <circle cx="120" cy="120" r="2.5" fill={handColor} />
               <line
                 x1="120" y1="120"
@@ -293,7 +293,7 @@ export default function TimePickerField({
                       y={item.y}
                       textAnchor="middle"
                       dominantBaseline="central"
-                      className={(item as any).inner ? 'fill-slate-500 dark:fill-slate-400' : 'fill-slate-700 dark:fill-slate-200'}
+                      className={(item as any).inner ? 'fill-[var(--wa-text-muted)]' : 'fill-[var(--wa-text)]'}
                       style={{ fontSize: (item as any).inner ? 10 : 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', opacity: selected ? 0 : 1 }}
                     >
                       {item.label}
