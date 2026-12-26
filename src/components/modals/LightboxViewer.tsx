@@ -19,6 +19,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   const { openMapModal, openViewer, settings } = useApp();
   const touchStartX = useRef(0);
   const touchStartY = useRef(0);
+  const pinchDistance = useRef<number | null>(null);
   const [zoomByIndex, setZoomByIndex] = useState<Record<number, number>>({});
   const photo = index !== null ? photos[index] : null;
   const zoom = index !== null ? (zoomByIndex[index] ?? 1) : 1;
@@ -57,6 +58,11 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
   if (photo.watermarked) info.push('Watermark');
   if (photo.fromDraft) info.push('Dari draft');
   if (photo.source) info.push(photo.source === 'camera' ? 'Kamera' : 'Galeri');
+  const mobileMeta = [
+    formatSizeKB(photo.sizeKB),
+    photo.exif?.gps ? 'GPS' : null,
+    photo.ts || null,
+  ].filter(Boolean).join(' · ');
 
   const canPrev = index > 0;
   const canNext = index < photos.length - 1;
@@ -95,7 +101,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
 
   const node = (
     <div
-      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-[var(--wa-panel)]/96 dark:bg-black/92 backdrop-blur-md"
+      className="animate-overlay-in fixed inset-0 z-[11500] flex flex-col bg-slate-50/98 text-slate-900 backdrop-blur-md dark:bg-slate-950/98 dark:text-slate-100"
       role="dialog"
       aria-modal="true"
       aria-label={`Pratinjau foto ${index + 1} dari ${photos.length}`}
@@ -116,7 +122,7 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
       <div className="flex items-center justify-between gap-3 border-b border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5" onClick={(e) => e.stopPropagation()}>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold text-[var(--wa-text)]">Foto {index + 1} / {photos.length}</p>
-          <p className="truncate text-[11px] text-[var(--wa-text-muted)]">{photo.source === 'camera' ? 'Kamera' : 'Galeri'}{photo.ts ? ` · ${photo.ts}` : ''}</p>
+          <p className="truncate text-[11px] text-[var(--wa-text-muted)]"><span className="sm:hidden">{mobileMeta}</span><span className="hidden sm:inline">{photo.source === 'camera' ? 'Kamera' : 'Galeri'}{photo.ts ? ` · ${photo.ts}` : ''}</span></p>
         </div>
         <div className="flex items-center gap-1">
           <div className="mr-1 hidden items-center gap-1 sm:flex">
@@ -142,10 +148,27 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
             <img
               src={photo.data}
               alt={`Foto ${index + 1}`}
-              className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-150"
+              className="block max-h-[min(68dvh,720px)] w-auto max-w-full select-none rounded-2xl touch-none border border-[var(--wa-border)] bg-[var(--wa-panel)] object-contain shadow-[0_18px_60px_rgba(0,0,0,.18)] transition-transform duration-150"
               style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
               draggable={false}
               onDoubleClick={() => setZoom((z) => (z > 1 ? 1 : 2))}
+              onTouchStart={(event) => {
+                if (event.touches.length === 2) {
+                  const [a, b] = Array.from(event.touches);
+                  pinchDistance.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                }
+              }}
+              onTouchMove={(event) => {
+                if (event.touches.length !== 2 || pinchDistance.current === null) return;
+                event.preventDefault();
+                const [a, b] = Array.from(event.touches);
+                const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+                if (Math.abs(distance - pinchDistance.current) > 4) {
+                  setZoom((z) => z + (distance - pinchDistance.current!) / 180);
+                  pinchDistance.current = distance;
+                }
+              }}
+              onTouchEnd={() => { pinchDistance.current = null; }}
             />
           ) : (
             <div className="grid h-64 w-64 place-items-center rounded-xl bg-[var(--wa-panel-header)] border border-[var(--wa-border)]">
@@ -160,22 +183,18 @@ export default function LightboxViewer({ photos, index, onClose, onNavigate }: P
           </button>
         ) : null}
 
-        <div className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-1.5 py-1 shadow-lg sm:hidden">
-          <button type="button" onClick={zoomOut} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)]" aria-label="Perkecil"><ZoomOut className="h-4 w-4" /></button>
-          <button type="button" onClick={zoomReset} className="min-w-[52px] rounded-xl px-2 py-2 text-[11px] font-semibold text-[var(--wa-text-muted)]" aria-label="Reset zoom">{Math.round(zoom * 100)}%</button>
-          <button type="button" onClick={zoomIn} className="grid h-9 w-9 place-items-center rounded-xl text-[var(--wa-icon)] hover:bg-[var(--wa-list-hover)]" aria-label="Perbesar"><ZoomIn className="h-4 w-4" /></button>
-        </div>
+        <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 text-[10px] font-medium text-[var(--wa-text-muted)] sm:hidden" aria-hidden="true">Cubit untuk memperbesar</div>
       </div>
 
       <div className="border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-4 py-3 sm:px-5 space-y-3" onClick={(e) => e.stopPropagation()}>
         <div className="flex flex-wrap items-center gap-1.5">
           {info.map((item) => (
-            <span key={item} className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)]">
+            <span key={item} className="hidden items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)] sm:inline-flex">
               {item}
             </span>
           ))}
           {photo.ts ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)]">
+            <span className="hidden items-center gap-1 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1 text-[10px] font-semibold text-[var(--wa-text-muted)] sm:inline-flex">
               <Clock className="w-3 h-3" /> {photo.ts}
             </span>
           ) : null}
