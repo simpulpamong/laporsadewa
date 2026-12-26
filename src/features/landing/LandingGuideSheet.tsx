@@ -22,7 +22,7 @@ interface GuideTip {
 const STEPS: GuideStep[] = [
   {
     title: 'Pilih kategori & subkategori',
-    body: 'Pilih kategori instansi, lalu subkategori. Format formulir dan template WhatsApp akan menyesuaikan otomatis.',
+    body: 'Pilih kategori bidang, lalu subkegiatannya. Format dan template WhatsApp akan menyesuaikan otomatis.',
   },
   {
     title: 'Lengkapi formulir laporan',
@@ -34,11 +34,11 @@ const STEPS: GuideStep[] = [
   },
   {
     title: 'Periksa lalu kirim',
-    body: 'Gunakan Pratinjau WA untuk cek teks. Setelah siap, tekan Kirim Laporan lalu bagikan ke WhatsApp jika diperlukan.',
+    body: 'Gunakan Pratinjau WA untuk cek teks. Jika sesuai, tekan Kirim Laporan lalu bagikan ke WhatsApp kalau diperlukan.',
   },
   {
-    title: 'Simpan draft & atur',
-    body: 'Simpan Draft untuk lanjut nanti. Atur tema, watermark, peta mini, dan lokasi manual lewat Pengaturan.',
+    title: 'Simpan draft',
+    body: 'Simpan Draft untuk bisa dilanjutkan oleh petugas lain.',
   },
 ];
 
@@ -46,7 +46,7 @@ const TIPS: GuideTip[] = [
   {
     icon: 'wifi',
     title: 'Koneksi saat kirim',
-    body: 'Pastikan internet stabil dan jangan tutup halaman selama foto sedang diunggah.',
+    body: 'Pastikan internet stabil dan jangan tutup halaman selama laporan sedang diunggah.',
   },
   {
     icon: 'mapPin',
@@ -67,7 +67,7 @@ function TipIcon({ name }: { name: GuideTip['icon'] }) {
   return <Shield className={cls} />;
 }
 
-/** Panduan pelaporan ringkas namun lengkap — dibuka dari halaman awal. */
+/** Panduan pelaporan — dibuka dari halaman awal. */
 export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetProps) {
   const { canPrompt, isiOS, installing, install, showSettingsInstall } = useInstallPrompt();
 
@@ -96,7 +96,7 @@ export default function LandingGuideSheet({ open, onClose }: LandingGuideSheetPr
             <span>{APP_NAME}</span>
           </div>
           <p className="text-sm text-[var(--wa-text-muted)] leading-relaxed">
-            Ikuti langkah berikut agar laporan lengkap, rapi, dan siap diproses.
+            Ikuti langkah berikut agar laporan lengkap, dan sesuai.
           </p>
         </div>
 

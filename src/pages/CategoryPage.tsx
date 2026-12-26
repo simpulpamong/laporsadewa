@@ -296,7 +296,7 @@ export default function CategoryPage() {
             <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
               <CategorySidebar activeSlug={slug} onOpenAdmin={() => setAdminOpen(true)} onOpenLaporan={() => setAdminOpen(false)} adminActive={adminOpen} />
             </div>
-            <div ref={paneRef} className="relative flex-1 min-w-0 h-full min-h-0">
+            <div ref={paneRef} className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col">
               {adminOpen ? <AdminWorkspace embedded /> : <SadewaReportPage template={state.template ?? ''} format={state.format} embedded />}
             </div>
           </PortalScopeProvider>
