@@ -2,11 +2,11 @@ import { getFirestore } from './firebase';
 import { uploadDraftPhoto, deleteDraftPhoto } from './cloudinary';
 export interface DraftPhotoMeta { hasGps?: boolean; lat?: number|null; lng?: number|null; datetime?: string|null; address?: string|null; source?: string }
 type Photo = { photoKey:string; status:'pending'|'uploading'|'uploaded'|'failed'; publicId:string; dataUrl?:string; mime:string; source:string; exifMeta:DraftPhotoMeta; sizeKB:number; url?:string }
-type Draft = { draftId:string; scope:string; teks:string; label:string; photos:Photo[]; createdAt:number }
+type Draft = { draftId:string; scope:string; teks:string; label:string; photos:Photo[]; createdAt:number; dynamicValues?:Record<string,string>|null; lat?:number|null; lng?:number|null; alamat?:string|null; kategori?:string|null }
 const memory = new Map<string,Draft>();
 const firebase = () => Boolean((process.env.FIREBASE_SERVICE_ACCOUNT || process.env.FIREBASE_SERVICE_ACCOUNT_JSON) && process.env.CLOUDINARY_CLOUD_NAME);
 const col = () => getFirestore().collection('sadewa-drafts');
-export async function createDraft(x:{draftId:string;scope:string;teks:string;label:string}) { const d={...x,photos:[],createdAt:Date.now()}; if(firebase()) await col().doc(x.draftId).set(d); else memory.set(x.draftId,d); return x.draftId; }
+export async function createDraft(x:{draftId:string;scope:string;teks:string;label:string;dynamicValues?:Record<string,string>|null;lat?:number|null;lng?:number|null;alamat?:string|null;kategori?:string|null}) { const d:Draft={draftId:x.draftId,scope:x.scope,teks:x.teks,label:x.label,dynamicValues:x.dynamicValues??null,lat:x.lat??null,lng:x.lng??null,alamat:x.alamat??null,kategori:x.kategori??null,photos:[],createdAt:Date.now()}; if(firebase()) await col().doc(x.draftId).set(d); else memory.set(x.draftId,d); return x.draftId; }
 export async function appendDraftPhoto(x:{draftId:string;scope:string;dataUrl:string;mime:string;source:string;sizeKB:number;exifMeta:DraftPhotoMeta;photoKey?:string}) {
   const d=await read(x.draftId);
   if(!d) throw new Error('Draft tidak ditemukan');
@@ -27,7 +27,7 @@ export async function appendDraftPhoto(x:{draftId:string;scope:string;dataUrl:st
     photo.status='failed'; await save(d); throw error;
   }
 }
-export async function consumeDraft(id:string) { const d=await read(id); if(!d) throw new Error('Draft tidak ditemukan'); if(firebase()) await col().doc(id).delete(); else memory.delete(id); return {teks:d.teks,photos:d.photos,summary:{teksPreview:d.label||d.teks.slice(0,120)}}; }
+export async function consumeDraft(id:string) { const d=await read(id); if(!d) throw new Error('Draft tidak ditemukan'); if(firebase()) await col().doc(id).delete(); else memory.delete(id); return {teks:d.teks,photos:d.photos,dynamicValues:d.dynamicValues??null,lat:d.lat??null,lng:d.lng??null,alamat:d.alamat??null,kategori:d.kategori??null,summary:{teksPreview:d.label||d.teks.slice(0,120)}}; }
 export async function getDraft(id:string) { const d=await read(id); return {exists:!!d,jumlahFoto:d?.photos.length||0}; }
 export async function deleteDraft(id:string) { const d=await read(id); if(!d)return false; for(const p of d.photos) await deleteDraftPhoto(p.publicId); if(firebase()) await col().doc(id).delete(); else memory.delete(id); return true; }
 export async function listDrafts(scope:string) { if(firebase()){ const s=await col().where('scope','==',scope).get(); return s.docs.map(x=>{const d=x.data() as Draft; return {draftId:d.draftId,scope:d.scope,teksPreview:d.label||d.teks.slice(0,120),jumlahFoto:d.photos.length,createdAt:d.createdAt}; }); } return [...memory.values()].filter(d=>d.scope===scope).map(d=>({draftId:d.draftId,scope:d.scope,teksPreview:d.label||d.teks.slice(0,120),jumlahFoto:d.photos.length,createdAt:d.createdAt})); }

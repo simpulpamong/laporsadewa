@@ -45,7 +45,18 @@ async function createDraftAction(body: Record<string, unknown>) {
   const teks = str(body.teks, MAX_TEXT);
   const label = str(body.label, 120);
   const draftId = str(body.draftId, 80) || `DRF-${Date.now().toString(36).toUpperCase()}`;
-  const id = await createDraft({ draftId, scope, teks, label });
+  const dynamicValues = body.dynamicValues && typeof body.dynamicValues === 'object' && !Array.isArray(body.dynamicValues)
+    ? Object.fromEntries(Object.entries(body.dynamicValues as Record<string, unknown>).map(([k,v]) => [String(k).slice(0,120), String(v ?? '').slice(0,4000)]).filter(([k]) => k))
+    : null;
+  const lat = Number(body.lat); const lng = Number(body.lng);
+  const id = await createDraft({
+    draftId, scope, teks, label,
+    dynamicValues,
+    lat: Number.isFinite(lat) ? lat : null,
+    lng: Number.isFinite(lng) ? lng : null,
+    alamat: str(body.alamat, 500) || null,
+    kategori: str(body.kategori, 120) || null,
+  });
   return ok({ draftId: id, jumlahFoto: 0 });
 }
 
@@ -66,7 +77,7 @@ async function loadDraftAction(body: Record<string, unknown>) {
   const draftId = str(body.draftId, 80);
   if (!draftId) throw new ApiError('ID draft tidak ditemukan.', 400, 'missing_draft_id');
   const draft = await consumeDraft(draftId);
-  return ok({ draftId, teks: draft.teks, jumlahFoto: draft.photos.length, label: draft.summary.teksPreview, photos: draft.photos.slice(0, MAX_PHOTOS) });
+  return ok({ draftId, teks: draft.teks, jumlahFoto: draft.photos.length, label: draft.summary.teksPreview, photos: draft.photos.slice(0, MAX_PHOTOS), dynamicValues: draft.dynamicValues ?? null, lat: draft.lat ?? null, lng: draft.lng ?? null, alamat: draft.alamat ?? null, kategori: draft.kategori ?? null });
 }
 
 async function deleteDraftAction(body: Record<string, unknown>) {

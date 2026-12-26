@@ -50,7 +50,9 @@ function nextId() {
   return `p${Date.now().toString(36)}-${counter.toString(36)}`;
 }
 
-export function useDraftManager() {
+export function useDraftManager(opts?: { getDynamicValues?: () => Record<string, string> }) {
+  const getDynamicValuesRef = useRef(opts?.getDynamicValues);
+  getDynamicValuesRef.current = opts?.getDynamicValues;
   const {
     scope,
     photos,
@@ -63,6 +65,11 @@ export function useDraftManager() {
     startLoading,
     setProgress,
     stopLoading,
+    category,
+    coords,
+    location,
+    updateCoords,
+    updateLocation,
   } = useApp();
 
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -95,7 +102,17 @@ export function useDraftManager() {
         apiFetch<{ draftId: string }>('/api/drafts', {
           method: 'POST',
           timeout: 30_000,
-          body: { action: 'create', scope: SCOPE, teks: reportText, label: categoryLabel(scope) },
+          body: {
+            action: 'create',
+            scope: SCOPE,
+            teks: reportText,
+            label: category.name || scope,
+            kategori: category.name || scope,
+            lat: Number(coords.lat) || null,
+            lng: Number(coords.lng) || null,
+            alamat: [location.jalan, location.nodukuh, location.desa, location.kec, location.kab, location.prov].map((v) => String(v || '').trim()).filter(Boolean).join(', ') || null,
+            dynamicValues: getDynamicValuesRef.current?.() || null,
+          },
         }),
       );
       setActiveDraftId(created.draftId);
@@ -162,7 +179,7 @@ export function useDraftManager() {
       savingRef.current = false;
       setSaving(false);
     }
-  }, [photos, reportText, scope, setActiveDraftId, showAlert, startLoading, setProgress, stopLoading]);
+  }, [photos, reportText, scope, setActiveDraftId, showAlert, startLoading, setProgress, stopLoading, category.name, coords.lat, coords.lng, location.jalan, location.nodukuh, location.desa, location.kec, location.kab, location.prov]);
 
   const openSheet = useCallback(async () => {
     setSheetOpen(true);
@@ -194,7 +211,7 @@ export function useDraftManager() {
 
       try {
         const result = await withRetry(() =>
-          apiFetch<{ teks: string; photos: LoadedDraftPhoto[]; jumlahFoto: number }>('/api/drafts', {
+          apiFetch<{ teks: string; photos: LoadedDraftPhoto[]; jumlahFoto: number; lat?: number | null; lng?: number | null; alamat?: string | null }>('/api/drafts', {
             method: 'POST',
             timeout: 90_000,
             body: { action: 'load', draftId },
@@ -233,6 +250,13 @@ export function useDraftManager() {
 
         addPhotos(loaded);
         if (result.teks) setReportText(result.teks);
+        if (typeof result.lat === 'number' && Number.isFinite(result.lat) && typeof result.lng === 'number' && Number.isFinite(result.lng) && !(Math.abs(result.lat) < 0.000001 && Math.abs(result.lng) < 0.000001)) {
+          updateCoords({ lat: String(result.lat), lng: String(result.lng) });
+        }
+        if (result.alamat && !location.jalan) {
+          // best-effort: keep full address in jalan when structured parts are unavailable
+          updateLocation({ jalan: String(result.alamat || '') });
+        }
         setActiveDraftId(null);
         setDrafts(current => current.filter(item => item.draftId !== draftId));
 
@@ -250,7 +274,7 @@ export function useDraftManager() {
         showAlert('error', 'Gagal Memuat Draft', (error as Error).message);
       }
     },
-    [photos.length, addPhotos, setReportText, setActiveDraftId, showAlert, startLoading, setProgress, stopLoading],
+    [photos.length, addPhotos, setReportText, setActiveDraftId, showAlert, startLoading, setProgress, stopLoading, updateCoords, updateLocation, location.jalan],
   );
 
   const removeDraft = useCallback(

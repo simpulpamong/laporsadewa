@@ -19,8 +19,8 @@ import { PortalScopeProvider } from '@/components/ui/PortalScope';
 export default function SadewaReportPage({ template = '', format = null, embedded = false }: { template?: string; format?: any; embedded?: boolean }) {
   const { activeDraftId, isProcessing, photoCount, category, online, ready } = useApp();
   const buildContext = useSadewaWatermarkContext();
-  const drafts = useDraftManager();
   const controller = useSadewaForm({ template, format, categoryName: category.name });
+  const drafts = useDraftManager({ getDynamicValues: () => controller.dynamicValues() });
   const { submit, busy } = useSadewaSubmit({ controller, format });
   const formatIssues = useMemo(() => controller.issues.filter(i => i.severity === 'format').length, [controller.issues]);
   const formReady = controller.missingRequired.length === 0 && formatIssues === 0;
