@@ -162,6 +162,10 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
 
   const submit = useCallback(async () => {
     if (busy || submittingRef.current) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      showAlert('warn', 'Koneksi Terputus', 'Periksa koneksi internet lalu coba kirim lagi.');
+      return;
+    }
     submittingRef.current = true;
     let problem: string | null = null;
     try {
@@ -179,11 +183,58 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
 
     setBusy(true);
     startLoading('submit', 'Mengirim Laporan…', 'Menyiapkan data…', STEPS);
+
     let displayedProgress = 0;
-    const advanceProgress = async (target: number, step: number, sub: string) => {
-      const next = Math.max(displayedProgress, Math.min(100, target));
-      displayedProgress = next;
-      setProgress(step, displayedProgress, sub);
+    let targetProgress = 0;
+    let progressStep = 0;
+    let progressSub = 'Menyiapkan data…';
+    let timer: ReturnType<typeof setInterval> | null = null;
+
+    const stopTicker = () => {
+      if (timer) { clearInterval(timer); timer = null; }
+    };
+    const flushProgress = () => setProgress(progressStep, displayedProgress, progressSub);
+    const startTicker = () => {
+      if (timer) return;
+      timer = setInterval(() => {
+        if (displayedProgress >= targetProgress) {
+          if (displayedProgress >= 100) stopTicker();
+          return;
+        }
+        // Smooth but fast: move 1% at a time. Faster near completion.
+        const gap = targetProgress - displayedProgress;
+        const step = gap > 20 ? 2 : 1;
+        displayedProgress = Math.min(targetProgress, displayedProgress + step);
+        flushProgress();
+        if (displayedProgress >= 100) stopTicker();
+      }, 90);
+    };
+    const advanceProgress = (target: number, step: number, sub: string) => {
+      targetProgress = Math.max(targetProgress, Math.min(100, target));
+      progressStep = step;
+      progressSub = sub;
+      // Don't jump backward or skip; let ticker flow.
+      if (displayedProgress === 0 && targetProgress > 0) {
+        displayedProgress = Math.min(targetProgress, 1);
+        flushProgress();
+      } else {
+        // ensure UI reflects latest sub/step even before next tick
+        flushProgress();
+      }
+      startTicker();
+    };
+    const finishProgress = async () => {
+      stopTicker();
+      targetProgress = 100;
+      progressStep = 3;
+      progressSub = 'Laporan tersimpan — siap diteruskan ke WhatsApp';
+      // Finish quickly but smoothly (no jump, no long wait).
+      while (displayedProgress < 100) {
+        displayedProgress = Math.min(100, displayedProgress + Math.max(1, Math.ceil((100 - displayedProgress) / 6)));
+        flushProgress();
+        await new Promise((r) => setTimeout(r, 35));
+      }
+      flushProgress();
     };
 
     await advanceProgress(5, 0, 'Memeriksa koneksi layanan…');
@@ -295,7 +346,7 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
       const whatsappText = response.whatsapp?.message || buildWhatsAppMessage(payload.laporan, folderUrl, uploaded.length);
       const whatsappUrl = buildWhatsAppShareUrl(whatsappText);
 
-      await advanceProgress(100, 3, 'Laporan tersimpan — siap diteruskan ke WhatsApp');
+      await finishProgress();
       stopLoading();
 
       setReportText('');
@@ -310,6 +361,7 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
         { waText: whatsappText, waUrl: whatsappUrl },
       );
     } catch (error) {
+      stopTicker();
       stopLoading();
       const message = (error as Error).message || 'Terjadi kesalahan saat mengirim.';
       showAlert(
@@ -318,6 +370,7 @@ export function useSadewaSubmit(options: SadewaSubmitOptions = {}) {
         `${esc(message)}<br><small style="color:var(--muted)">Data tetap tersimpan di perangkat. Simpan sebagai <b>Draft</b> untuk melanjutkan dari menu <b>Draft</b> tanpa mengulang pengisian.</small>`,
       );
     } finally {
+      stopTicker();
       submittingRef.current = false;
       setBusy(false);
     }
