@@ -12,6 +12,7 @@ interface SubmitBarProps {
   formReady?: boolean;
   photoBusy?: boolean;
   onFixForm?: () => void;
+  onJumpToPhotos?: () => void;
 }
 
 export default function SubmitBar({
@@ -19,6 +20,7 @@ export default function SubmitBar({
   label = 'KIRIM LAPORAN', children, hint,
   formReady = true, photoBusy = false,
   onFixForm,
+  onJumpToPhotos,
 }: SubmitBarProps) {
   const { showConfirm, resetReport, flow, photoCount, isProcessing, online } = useApp();
 
@@ -35,6 +37,9 @@ export default function SubmitBar({
   const canSubmit   = !disabled && !busy && !noPhotos && !processing && online && formReady;
   const busyState   = processing || busy;
   const canFixForm  = !busyState && !noPhotos && !formReady && typeof onFixForm === 'function';
+  const canJumpToPhotos = !busyState && noPhotos && typeof onJumpToPhotos === 'function';
+  const statusAction = canJumpToPhotos ? onJumpToPhotos : canFixForm ? onFixForm : null;
+  const statusLabel = busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim';
 
   return (
     <div
@@ -60,22 +65,22 @@ export default function SubmitBar({
           <Trash2 className="h-[20px] w-[20px]" />
         </button>
 
-        {canFixForm ? (
+        {statusAction ? (
           <button
             type="button"
-            onClick={onFixForm}
+            onClick={statusAction}
             className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 text-left shadow-[0_2px_8px_rgba(11,20,26,.14)] transition-colors hover:bg-[var(--wa-list-hover)] active:scale-[0.995]"
-            aria-label="Lengkapi form yang belum terisi"
-            title="Lengkapi form yang belum terisi"
+            aria-label={statusLabel}
+            title={statusLabel}
           >
             <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
-              Lengkapi form dulu...
+              {statusLabel}
             </span>
           </button>
         ) : (
           <div className="flex min-h-[48px] min-w-0 flex-1 items-center rounded-[24px] border border-[var(--wa-sent-surface-border)] bg-[var(--wa-panel)] px-4 py-2 shadow-[0_2px_8px_rgba(11,20,26,.14)]">
             <span className="block min-w-0 truncate text-[13px] sm:text-[14px] text-[var(--wa-text-muted)]">
-              {busy ? 'Mengirim laporan...' : noPhotos ? 'Tambahkan foto dulu...' : !formReady ? 'Lengkapi form dulu...' : !online ? 'Menunggu koneksi...' : 'Laporan siap dikirim'}
+              {statusLabel}
             </span>
           </div>
         )}

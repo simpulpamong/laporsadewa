@@ -94,7 +94,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
             </main>
           </div>
           <div className="relative z-[2] shrink-0">
-            <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} />
+            <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} onJumpToPhotos={jumpToPhotos} />
           </div>
           <DraftSheet open={drafts.sheetOpen} loading={drafts.listing} error={drafts.listError} drafts={drafts.drafts} removing={drafts.removing} onClose={drafts.closeSheet} onLoad={drafts.loadDraft} onRemove={drafts.removeDraft} />
           <Modals />
@@ -126,7 +126,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
             </div>
           </PhotoManager>
         </div>
-        <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} />
+        <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} onJumpToPhotos={jumpToPhotos} />
         </main>
       </div>
       <DraftSheet open={drafts.sheetOpen} loading={drafts.listing} error={drafts.listError} drafts={drafts.drafts} removing={drafts.removing} onClose={drafts.closeSheet} onLoad={drafts.loadDraft} onRemove={drafts.removeDraft} />
