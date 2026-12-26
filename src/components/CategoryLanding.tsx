@@ -61,7 +61,7 @@ export default function CategoryLanding() {
     );
   }
 
-  const MobileNav = () => (
+  const mobileNav = (
     <nav className="fixed inset-x-0 bottom-0 z-[130] grid min-h-[68px] grid-cols-2 gap-2 border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/95 px-3 pt-2 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden" aria-label="Navigasi utama">
       {[
         { label: 'Laporan', icon: FileText, active: !adminOpen, onClick: () => setAdminOpen(false) },
@@ -123,7 +123,7 @@ export default function CategoryLanding() {
           </PortalScopeProvider>
         </div>
       )}
-      <MobileNav />
+      {mobileNav}
     </div>
   );
 }
