@@ -35,7 +35,7 @@ export default function SubmitBar({
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 mt-auto w-full px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3 pointer-events-none md:sticky md:inset-x-auto"
+      className="fixed inset-x-0 bottom-0 z-30 mt-auto w-full border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/96 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-sm md:sticky md:inset-x-auto md:border-t-0 md:bg-transparent md:backdrop-blur-none"
       role="region"
       aria-label="Kirim laporan"
     >

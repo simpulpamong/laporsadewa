@@ -75,7 +75,7 @@ function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle:
 /** Submit bar loading: tombol kirim sudah terbentuk, hanya nonaktif sementara. */
 function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
   return (
-    <div className={cn('relative z-[2] shrink-0', embedded && 'bg-transparent')}>
+    <div className={cn('relative z-[2] shrink-0 border-t border-[var(--wa-border)] bg-[var(--wa-panel)]/96 backdrop-blur-sm', embedded && 'border-t-0 bg-transparent backdrop-blur-none')}>
       <div className="mx-auto flex w-full max-w-[980px] min-w-0 items-end gap-2 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3">
         <button
           type="button"

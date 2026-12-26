@@ -276,11 +276,11 @@ html.light-mode ::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.
   --wa-btn-disabled: #54656f;
   --wa-bubble-bg: #202c33;
   --wa-bubble-border: rgba(255, 255, 255, 0.05);
-  --wa-bubble-out-bg: #1f3447;
-  --wa-bubble-out-border: rgba(110, 168, 255, 0.14);
+  --wa-bubble-out-bg: #005c4b;
+  --wa-bubble-out-border: rgba(255, 255, 255, 0.08);
   --wa-bubble-out-text: #e9edef;
   --wa-bubble-out-muted: rgba(233, 237, 239, 0.72);
-  --wa-bubble-out-accent: #a8d0ff;
+  --wa-bubble-out-accent: #7fd6c2;
   --wa-sent-surface: rgba(255, 255, 255, 0.07);
   --wa-sent-surface-hover: rgba(255, 255, 255, 0.13);
   --wa-sent-surface-strong: rgba(255, 255, 255, 0.11);
@@ -301,7 +301,7 @@ html.light-mode ::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.
   --wa-preview-bg: #efeae2;
   --wa-preview-pattern: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.025) 1px, transparent 0);
   --wa-preview-date-bg: #182229;
-  --wa-preview-bubble: #1f3447;
+  --wa-preview-bubble: #005c4b;
   --wa-preview-text: #e9edef;
 }
 html.light-mode {
@@ -332,11 +332,11 @@ html.light-mode {
   --wa-btn-disabled: #8696a0;
   --wa-bubble-bg: #ffffff;
   --wa-bubble-border: rgba(11, 20, 26, 0.06);
-  --wa-bubble-out-bg: #e8f1ff;
-  --wa-bubble-out-border: rgba(59, 130, 246, 0.12);
+  --wa-bubble-out-bg: #d9fdd3;
+  --wa-bubble-out-border: rgba(11, 20, 26, 0.07);
   --wa-bubble-out-text: #111b21;
   --wa-bubble-out-muted: #54656f;
-  --wa-bubble-out-accent: #2563eb;
+  --wa-bubble-out-accent: #027b5b;
   --wa-sent-surface: rgba(255, 255, 255, 0.55);
   --wa-sent-surface-hover: rgba(255, 255, 255, 0.85);
   --wa-sent-surface-strong: rgba(255, 255, 255, 0.78);
@@ -357,7 +357,7 @@ html.light-mode {
   --wa-preview-bg: #efeae2;
   --wa-preview-pattern: radial-gradient(circle at 1px 1px, rgba(0,0,0,0.025) 1px, transparent 0);
   --wa-preview-date-bg: rgba(223,232,224,.9);
-  --wa-preview-bubble: #e8f1ff;
+  --wa-preview-bubble: #d9fdd3;
   --wa-preview-text: #111b21;
 }
 
