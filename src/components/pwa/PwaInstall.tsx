@@ -16,8 +16,8 @@ export default function PwaInstall() {
       role="status"
       aria-live="polite"
     >
-      <div className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-[#0f172a]/95 p-3.5 text-[var(--wa-text)] shadow-2xl shadow-[var(--wa-shadow)] backdrop-blur-md ring-1 ring-white/5">
-        <div className="shrink-0 rounded-xl bg-gradient-to-br from-blue-600 to-blue-700 p-1.5 shadow-sm">
+      <div className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-2xl border border-[var(--wa-border)] bg-[var(--wa-panel)] p-3.5 text-[var(--wa-text)] shadow-2xl shadow-[var(--wa-shadow)] backdrop-blur-md">
+        <div className="shrink-0 rounded-xl border border-[rgba(var(--wa-accent-rgb),0.25)] bg-[rgba(var(--wa-accent-rgb),0.12)] p-1.5 shadow-sm">
           <img
             src="/assets/sadewa.svg"
             alt=""
@@ -26,7 +26,7 @@ export default function PwaInstall() {
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold leading-snug text-white">Pasang {APP_NAME}</p>
+          <p className="text-[13px] font-bold leading-snug text-[var(--wa-text)]">Pasang {APP_NAME}</p>
           {isiOS && !canPrompt ? (
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--wa-text-muted)]/90">
               Di iPhone/iPad: ketuk{' '}
@@ -45,7 +45,7 @@ export default function PwaInstall() {
                 type="button"
                 onClick={() => void install()}
                 disabled={installing}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--wa-accent)] px-3 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[var(--wa-accent)] disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--wa-accent)] px-3 py-1.5 text-[11px] font-bold text-white shadow-sm transition-all hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
               >
                 <Download className="h-3.5 w-3.5" />
                 {installing ? 'Memasang…' : 'Pasang'}
@@ -54,7 +54,7 @@ export default function PwaInstall() {
             <button
               type="button"
               onClick={dismiss}
-              className="rounded-lg border border-white/10 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--wa-text-muted)] transition-colors hover:bg-white/5"
+              className="rounded-lg border border-[var(--wa-border)] bg-[var(--wa-panel-header-2)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--wa-text)] transition-colors hover:bg-[var(--wa-list-hover)]"
             >
               Nanti dulu
             </button>
@@ -65,7 +65,7 @@ export default function PwaInstall() {
           type="button"
           onClick={dismiss}
           aria-label="Tutup ajakan pasang aplikasi"
-          className="shrink-0 rounded-lg p-1 text-[var(--wa-text-muted)] transition-colors hover:bg-white/5 hover:text-[var(--wa-text)]"
+          className="shrink-0 rounded-lg p-1 text-[var(--wa-text-muted)] transition-colors hover:bg-[var(--wa-list-hover)] hover:text-[var(--wa-text)]"
         >
           <X className="h-3.5 w-3.5" />
         </button>
