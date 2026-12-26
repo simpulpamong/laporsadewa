@@ -103,7 +103,7 @@ function parseTiff(view: DataView, base: number): ExifData | null {
     }
     const lat = toDecimal(gps.lat as number[] | undefined, gps.latRef as string | undefined, 90);
     const lng = toDecimal(gps.lng as number[] | undefined, gps.lngRef as string | undefined, 180);
-    if (lat !== null && lng !== null) result.gps = { lat, lng };
+    if (lat !== null && lng !== null && !(Math.abs(lat) < 0.000001 && Math.abs(lng) < 0.000001)) result.gps = { lat, lng };
   }
 
   return Object.keys(result).length ? result : null;

@@ -18,7 +18,7 @@ export function useSadewaWatermarkContext(): BuildContext {
   return input => {
     const lat = input.exif?.gps?.lat ?? parseCoord(coords.lat);
     const lng = input.exif?.gps?.lng ?? parseCoord(coords.lng);
-    const gps = lat !== null && lng !== null ? { lat, lng } : null;
+    const gps = lat !== null && lng !== null && !(Math.abs(lat) < 0.000001 && Math.abs(lng) < 0.000001) ? { lat, lng } : null;
 
     // Watermark: cukup kategori utama saja (tanpa subkategori), rapi & konsisten.
     const categoryLabel = String(

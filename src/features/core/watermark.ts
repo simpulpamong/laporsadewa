@@ -262,14 +262,18 @@ function drawWatermark(args: DrawWatermarkArgs) {
   const categoryLabel = String(context.program || '').trim();
   const title = categoryLabel ? `${brand} • ${categoryLabel}` : brand;
 
-  const address = (context.address?.full || context.fallbackAddress || '').trim();
   const gps = context.gps || null;
   const time = source === 'camera' ? formatExifTime({ dto: context.capturedAt }) : `${nowStamp()} WIB`;
+  const rawAddress = (context.address?.full || context.fallbackAddress || '').trim();
+  const hasMeaningfulAddress = Boolean(rawAddress) && rawAddress.toLowerCase() !== 'indonesia';
+  const address = gps
+    ? (rawAddress || '')
+    : source === 'camera'
+      ? (hasMeaningfulAddress ? rawAddress : 'GPS tidak aktif')
+      : (hasMeaningfulAddress ? rawAddress : 'Lokasi manual belum diisi');
   const coords = gps
     ? `${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}${context.manualGps ? ' · manual' : ''}`
-    : source === 'gallery'
-      ? 'Lokasi manual'
-      : 'Koordinat tidak tersedia';
+    : '';
   const person = (context.unit || '').trim();
 
   // QR block (centered vertically in strip; placed in a balanced right zone)
@@ -294,7 +298,7 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.save();
   ctx.font = `500 ${fontBody}px "Helvetica Neue", Arial, sans-serif`;
   const addressLines = wrapText(ctx, address, textWidth, 2);
-  const contentLines = 1 /*title*/ + 1 /*time*/ + addressLines.length + 1 /*coords*/ + (person ? 1 : 0);
+  const contentLines = 1 /*title*/ + 1 /*time*/ + addressLines.length + (coords ? 1 : 0) + (person ? 1 : 0);
   const contentHeight = Math.round(fontTitle * 1.35) + (contentLines - 1) * lineHeight;
   const stripHeight = Math.min(
     Math.round(height * (compact ? 0.30 : 0.22)),
@@ -398,9 +402,11 @@ function drawWatermark(args: DrawWatermarkArgs) {
     y += lineHeight;
   }
 
-  ctx.font = `400 ${fontSmall}px "Helvetica Neue", Arial, sans-serif`;
-  ctx.fillStyle = 'rgba(184,206,230,0.9)';
-  ctx.fillText(coords, textX, y, textWidth);
+  if (coords) {
+    ctx.font = `400 ${fontSmall}px "Helvetica Neue", Arial, sans-serif`;
+    ctx.fillStyle = 'rgba(184,206,230,0.9)';
+    ctx.fillText(coords, textX, y, textWidth);
+  }
 
   ctx.restore();
 }
