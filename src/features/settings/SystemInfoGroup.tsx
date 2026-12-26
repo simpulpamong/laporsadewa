@@ -1,0 +1,47 @@
+import { Info } from 'lucide-react';
+import { WhatsAppIcon } from '@/components/ui/Icon';
+import { Group, type SettingsSection } from './SettingsControls';
+import { APP_CONTACT_WA, APP_NAME, APP_VERSION, APP_WILAYAH, DEVELOPER_NAME, DEVELOPER_PHOTO, DEVELOPER_ROLE } from '@/lib/constants';
+
+interface Props {
+  open: SettingsSection | null;
+  onToggle: (id: SettingsSection) => void;
+  categoryName: string;
+}
+
+export default function SystemInfoGroup({ open, onToggle, categoryName }: Props) {
+  return (
+    <Group title="Info Sistem" id="sistem" open={open} onToggle={onToggle}
+      icon={<Info className="w-3.5 h-3.5" />}
+    >
+      <dl className="space-y-2.5 mb-4">
+        {[
+          ['Aplikasi', `${APP_NAME} · ${APP_VERSION}`],
+          ['Alur laporan', categoryName],
+          ['Wilayah', APP_WILAYAH],
+        ].map(([dt, dd]) => (
+          <div key={dt} className="flex gap-3 items-baseline">
+            <dt className="text-xs font-semibold text-slate-500 w-24 shrink-0">{dt}</dt>
+            <dd className="text-xs text-slate-300">{dd}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <a
+        href={`https://wa.me/${APP_CONTACT_WA}`}
+        target="_blank" rel="noreferrer"
+        className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-green-900/30 border border-green-700/30 text-green-400 text-sm font-semibold hover:bg-green-900/50 transition-colors mb-4"
+      >
+        <WhatsAppIcon width={16} height={16} /> Hubungi WhatsApp
+      </a>
+
+      <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-700/40 bg-slate-800/40">
+        <img src={DEVELOPER_PHOTO} alt={DEVELOPER_NAME} className="w-10 h-10 rounded-full object-cover" loading="lazy" />
+        <div>
+          <strong className="block text-sm font-semibold text-slate-200">{DEVELOPER_NAME}</strong>
+          <small className="text-xs text-slate-500">{DEVELOPER_ROLE}</small>
+        </div>
+      </div>
+    </Group>
+  );
+}
