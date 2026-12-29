@@ -6,7 +6,7 @@
   "description": "Sistem Aksi Digital Praja Wibawa - Vite + React + Express",
   "scripts": {
     "dev": "concurrently -k -n server,client -c blue,green \"npm run dev:server\" \"npm run dev:client\"",
-    "dev:client": "node -e \"const http=require('http');const t=Date.now();const wait=()=>http.get('http://127.0.0.1:3003/api/health',r=>{r.resume();process.exit(0)}).on('error',()=>{if(Date.now()-t>45000){console.error('[dev] server belum siap');process.exit(1)};setTimeout(wait,300)});wait()\" && vite",
+    "dev:client": "node -e \"const http=require('http');const t=Date.now();const hit=(u,ok,er)=>http.get(u,r=>{r.resume();ok()}).on('error',er);const wait=()=>hit('http://127.0.0.1:3003/api/health',()=>process.exit(0),()=>hit('http://localhost:3003/api/health',()=>process.exit(0),()=>{if(Date.now()-t>60000){console.error('[dev] server belum siap di :3003');process.exit(1)};setTimeout(wait,400)}));wait()\" && vite",
     "dev:server": "tsx watch src/server/index.ts",
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build",
