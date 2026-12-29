@@ -40,11 +40,12 @@ export function toTransferPhoto(photo: PhotoData): TransferPhoto {
 }
 
 export function useSadewaSubmit(controller: SadewaFormController) {
-  const { photos, scope, activeDraftId, setActiveDraftId, setReportText, showAlert, resetReport } = useApp();
+  const { photos, scope, activeDraftId, setActiveDraftId, showAlert, resetReport } = useApp();
   const [busy, setBusy] = useState(false);
   const submittingRef = useRef(false);
 
   const findProblem = useCallback((): string | null => {
+    if (!controller.formFields.length) return 'Format laporan subkategori ini belum diatur admin.';
     const issues = controller.revealIssues();
     if (issues.length) {
       controller.focusField(issues[0].key);
@@ -86,12 +87,11 @@ export function useSadewaSubmit(controller: SadewaFormController) {
         lat: place.coords?.lat,
         lng: place.coords?.lng,
         draftId: activeDraftId,
+        formatVersion: controller.format.version,
       }, photos.map(toTransferPhoto), ({ step, percent, sub }) => setProgress(step, percent, sub));
       stopLoading();
 
-      setReportText('');
       setActiveDraftId(null);
-      controller.resetForm();
       await resetReport({ silent: true });
       showAlert('success', 'Laporan Terkirim', '', {
         waText: result.whatsapp.message,
@@ -109,7 +109,7 @@ export function useSadewaSubmit(controller: SadewaFormController) {
       submittingRef.current = false;
       setBusy(false);
     }
-  }, [findProblem, controller, photos, scope, activeDraftId, setActiveDraftId, setReportText, showAlert, resetReport]);
+  }, [findProblem, controller, photos, scope, activeDraftId, setActiveDraftId, showAlert, resetReport]);
 
   return { submit, busy };
 }

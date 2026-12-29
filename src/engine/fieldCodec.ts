@@ -11,12 +11,19 @@ export type FieldType =
   | 'multiline' | 'location' | 'photo' | 'file'
   | 'select' | 'radio' | 'checklist' | 'table';
 
+/**
+ * Peran kolom dalam data umum laporan (daftar Rekap, peta, folder Drive).
+ * Dipilih admin per kolom; nama dan label kolomnya bebas.
+ */
+export type FieldRole = 'lokasi' | 'tanggal' | 'pelapor';
+
 export interface FormatField {
   key: string;
   label: string;
   aliases?: string[];
   required?: boolean;
   type?: FieldType;
+  role?: FieldRole;
   placeholder?: string;
   /** Pilihan untuk select/radio/checklist; nama kolom untuk tipe table. */
   options?: string[];
@@ -27,7 +34,6 @@ export interface FormatField {
 export interface FormatConfig {
   template?: string;
   fields: FormatField[];
-  stopLabels?: string[];
   whatsappTemplate?: string;
   whatsappHeader?: string;
   whatsappFooter?: string;
@@ -129,7 +135,6 @@ export function formatFieldValue(field: CodecField, raw: unknown): string {
   if (Array.isArray(raw)) return raw.map(x => String(x ?? '').trim()).filter(Boolean).join(', ');
   const value = String(raw).trim();
   if (!value) return '';
-  const key = String(field.key || '').toLowerCase();
   if (field.type === 'table') return compactTable(value);
   if (field.type === 'date') return formatIsoDateId(value);
   if (field.type === 'time') return formatTimeToken(value);
@@ -137,8 +142,6 @@ export function formatFieldValue(field: CodecField, raw: unknown): string {
     const m = /^(\d{4}-\d{2}-\d{2})(?:[T ]+(\d{1,2}[:.]\d{2}).*)?$/.exec(value);
     return m ? [formatIsoDateId(m[1]), m[2] ? formatTimeToken(m[2]) : ''].filter(Boolean).join(' pukul ') : value;
   }
-  if (/tanggal|tgl|date/.test(key)) return formatIsoDateId(value);
-  if (/jam|waktu|pukul|time/.test(key)) return formatTimeToken(value);
   return value;
 }
 

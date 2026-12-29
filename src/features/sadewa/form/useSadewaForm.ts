@@ -1,30 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { splitChoices, type FormatConfig, type FormatField } from '@/engine/fieldCodec';
 import { useApp } from '@/features/core/AppContext';
-import {
-  buildEffectiveFields,
-  effectiveFieldType,
-  fieldOptions,
-  findLocationField,
-  visibleFormFields,
-} from '@/engine/fields';
+import { roleField } from '@/engine/answers';
+import { configuredFields, effectiveFieldType, fieldOptions, visibleFormFields } from '@/engine/fields';
 import {
   buildFormText,
-  createInitialValues,
   extractCoords,
   isFilledValue,
-  mergeParsedText,
-  normalizeFieldValue,
   serializeDynamicValues,
   summarizeValue,
   validateFormValues,
   valueAsText,
+  valuesFrom,
   type FieldValue,
   type FieldValues,
   type ValidationIssue,
 } from '@/engine/formValues';
-
-const FORM_SESSION_PREFIX = 'sadewa:v5:form:';
+import { loadForm, saveForm } from './savedForm';
 
 interface FormChecklistItem {
   field: FormatField;
@@ -59,8 +51,6 @@ export interface SadewaFormController {
   touchField: (key: string) => void;
   validate: () => ValidationIssue[];
   revealIssues: () => ValidationIssue[];
-  resetForm: (options?: { keepText?: boolean }) => void;
-  clearForm: () => void;
   /** Pulihkan nilai kolom terstruktur, mis. dari draft server. */
   loadValues: (saved: Record<string, string>) => void;
   dynamicValues: () => Record<string, string>;
@@ -69,51 +59,13 @@ export interface SadewaFormController {
   issueFor: (key: string) => ValidationIssue | null;
 }
 
-function readFormSession(scope: string): FieldValues | null {
-  if (!scope || typeof window === 'undefined') return null;
-  try {
-    const raw = sessionStorage.getItem(FORM_SESSION_PREFIX + scope);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === 'object' ? parsed as FieldValues : null;
-  } catch {
-    return null;
-  }
-}
-
-function writeFormSession(scope: string, values: FieldValues) {
-  if (!scope || typeof window === 'undefined') return;
-  try {
-    sessionStorage.setItem(FORM_SESSION_PREFIX + scope, JSON.stringify(values));
-  } catch { /* kuota penuh / mode privat */ }
-}
-
-function removeFormSession(scope: string) {
-  if (!scope || typeof window === 'undefined') return;
-  try {
-    sessionStorage.removeItem(FORM_SESSION_PREFIX + scope);
-  } catch { /* abaikan */ }
-}
-
-function mergeSessionValues(fields: FormatField[], base: FieldValues, saved: FieldValues | null): FieldValues {
-  const next = { ...base };
-  if (!saved) return next;
-  for (const field of fields) {
-    if (!(field.key in saved)) continue;
-    const value = normalizeFieldValue(field, saved[field.key]);
-    if (isFilledValue(value) || effectiveFieldType(field) === 'checklist') {
-      next[field.key] = value;
-    }
-  }
-  return next;
-}
-
 function fieldsSignature(fields: FormatField[]): string {
   return fields
     .map(field => [
       field.key,
       field.label,
       effectiveFieldType(field),
+      field.role || '',
       field.required ? '1' : '0',
       (field.options || []).join('~'),
       field.placeholder || '',
@@ -131,144 +83,50 @@ export function useSadewaForm({
   format?: FormatConfig | null;
   categoryName?: string;
 }): SadewaFormController {
-  const { scope, reportText, setReportText, ready, updateCoords } = useApp();
+  const { scope, formEpoch, updateCoords } = useApp();
   const template = initialTemplate.trim();
-  const [values, setValuesState] = useState<FieldValues>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [attempted, setAttempted] = useState(false);
 
   const effectiveFormat = useMemo<FormatConfig>(() => ({
     template,
-    fields: buildEffectiveFields(template, format, scope),
+    fields: configuredFields(format),
     version: format?.version || 1,
-    stopLabels: format?.stopLabels,
     whatsappTemplate: format?.whatsappTemplate,
     whatsappHeader: format?.whatsappHeader,
     whatsappFooter: format?.whatsappFooter,
-  }), [template, format, scope]);
+  }), [template, format]);
 
   const fields = useMemo(() => effectiveFormat.fields, [effectiveFormat]);
   const formFields = useMemo(() => visibleFormFields(fields), [fields]);
-  const locationField = useMemo(() => findLocationField(fields), [fields]);
-  const signature = useMemo(() => fieldsSignature(fields), [fields]);
+  const locationField = useMemo(() => roleField(fields, 'lokasi'), [fields]);
+
+  /* ── Isian: dimuat ulang saat subkategori, susunan kolom, atau reset berubah ── */
+  const source = `${scope}#${formEpoch}#${useMemo(() => fieldsSignature(fields), [fields])}`;
+  const [form, setForm] = useState(() => ({ source, values: loadForm(scope, fields) }));
+  if (form.source !== source) {
+    setForm({ source, values: loadForm(scope, fields) });
+    setTouched({});
+    setAttempted(false);
+  }
+  const { values } = form;
+  const setValuesState = useCallback((change: (previous: FieldValues) => FieldValues) => {
+    setForm(previous => ({ ...previous, values: change(previous.values) }));
+  }, []);
 
   const valuesRef = useRef(values);
-  const reportTextRef = useRef(reportText);
-  const lastBuiltTextRef = useRef<string>('');
-  const hydratingRef = useRef(false);
-  const sessionScopeRef = useRef(scope);
-  const readyRef = useRef(ready);
-  const locationFieldRef = useRef(locationField);
-
   useEffect(() => {
     valuesRef.current = values;
-    reportTextRef.current = reportText;
-    readyRef.current = ready;
-    locationFieldRef.current = locationField;
-  }, [values, reportText, ready, locationField]);
+    // Format yang belum termuat tidak boleh menghapus isian yang tersimpan.
+    if (fields.length) saveForm(scope, values);
+  }, [scope, fields, values]);
 
-  const buildText = useCallback((valuesOverride: FieldValues): string => buildFormText(
-    fields,
-    valuesOverride,
-    template,
-    effectiveFormat,
-    { kategori: categoryName || '', subkategori: categoryName || '' },
+  const buildText = useCallback((valuesOverride: FieldValues): string => (
+    // Template tanpa isian bukan laporan, jadi form kosong menghasilkan teks kosong.
+    fields.some(field => isFilledValue(valuesOverride[field.key]))
+      ? buildFormText(fields, valuesOverride, template, effectiveFormat, { kategori: categoryName || '', subkategori: categoryName || '' })
+      : ''
   ), [fields, template, effectiveFormat, categoryName]);
-
-  /* ── Inisialisasi saat subkategori / struktur kolom berubah ─────── */
-  useEffect(() => {
-    const defaults = createInitialValues(fields);
-    const saved = readFormSession(scope);
-    let next = mergeSessionValues(fields, defaults, saved);
-    const existingText = String(reportTextRef.current || '').trim();
-
-    // Teks laporan yang tersimpan (mis. dari server/draft) menjadi sumber
-    // pemulihan ketika sesi form belum ada atau draft baru dimuat.
-    if (existingText) {
-      const parsedValues = mergeParsedText(fields, effectiveFormat, existingText, defaults);
-      if (!saved) {
-        next = parsedValues;
-      } else {
-        // Nilai sesi yang sudah terisi dipertahankan; nilai kosong diisi hasil parse.
-        next = { ...parsedValues, ...next };
-      }
-    }
-
-    hydratingRef.current = true;
-    sessionScopeRef.current = scope;
-    setValuesState(next);
-    setTouched({});
-    setAttempted(false);
-
-    const hasMeaningful = fields.some((field) => isFilledValue(next[field.key]));
-    const text = hasMeaningful ? buildText(next) : '';
-    lastBuiltTextRef.current = text;
-    if (ready && text !== reportTextRef.current) {
-      setReportText(text);
-    }
-    queueMicrotask(() => {
-      hydratingRef.current = false;
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scope, signature, template, ready, effectiveFormat.version, effectiveFormat.whatsappTemplate, effectiveFormat.whatsappHeader, effectiveFormat.whatsappFooter]);
-
-  /* ── Perubahan teks dari luar (draft dimuat / reset) ───────────── */
-  useEffect(() => {
-    /* eslint-disable react-hooks/set-state-in-effect -- intentional sync from external report text */
-    if (hydratingRef.current) return;
-    const incoming = String(reportText || '');
-    if (incoming === lastBuiltTextRef.current) return;
-
-    const defaults = createInitialValues(fields);
-    if (!incoming.trim()) {
-      // Reset dari AppContext (setelah kirim / reset laporan).
-      const cleared = createInitialValues(fields);
-      hydratingRef.current = true;
-      setValuesState(cleared);
-      setTouched({});
-      setAttempted(false);
-      lastBuiltTextRef.current = incoming;
-      removeFormSession(scope);
-      queueMicrotask(() => { hydratingRef.current = false; });
-      return;
-    }
-
-    // Draft / teks eksternal: parse ke kolom. Nilai default tanggal/jam tetap
-    // dipertahankan hanya jika teks tidak memuat nilai untuk kolom itu.
-    const parsed = mergeParsedText(fields, effectiveFormat, incoming, defaults);
-    const hasMeaningful = fields.length > 0 && fields.some((field) => isFilledValue(parsed[field.key]));
-    hydratingRef.current = true;
-    setValuesState(parsed);
-    setTouched({});
-    setAttempted(false);
-    lastBuiltTextRef.current = hasMeaningful ? incoming : '';
-    if (!hasMeaningful && fields.length > 0) {
-      // Teks lama/sampah template: bersihkan agar tidak terus memunculkan nilai hantu.
-      removeFormSession(scope);
-      if (incoming.trim()) setReportText('');
-    }
-    queueMicrotask(() => { hydratingRef.current = false; });
-    /* eslint-enable react-hooks/set-state-in-effect */
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reportText]);
-
-  /* ── Sinkronkan teks laporan setiap nilai berubah ──────────────── */
-  useEffect(() => {
-    if (hydratingRef.current) return;
-    if (!ready) return;
-    const text = buildText(values);
-    lastBuiltTextRef.current = text;
-    if (text !== reportTextRef.current) setReportText(text);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values]);
-
-  /* ── Simpan progres form per subkategori ───────────────────────── */
-  useEffect(() => {
-    if (!ready) return;
-    if (sessionScopeRef.current !== scope) return;
-    const timer = window.setTimeout(() => writeFormSession(scope, values), 160);
-    return () => window.clearTimeout(timer);
-  }, [values, scope, ready]);
 
   /* ── Sinkronkan koordinat dari kolom lokasi ────────────────────── */
   const locationValue = useMemo(() => {
@@ -322,7 +180,7 @@ export function useSadewaForm({
   const setValue = useCallback((key: string, value: FieldValue) => {
     setValuesState(previous => ({ ...previous, [key]: value }));
     setTouched(previous => (previous[key] ? previous : { ...previous, [key]: true }));
-  }, []);
+  }, [setValuesState]);
 
   const touchField = useCallback((key: string) => {
     setTouched(previous => (previous[key] ? previous : { ...previous, [key]: true }));
@@ -341,41 +199,11 @@ export function useSadewaForm({
     return next;
   }, [formFields, validate]);
 
-  const resetForm = useCallback((options?: { keepText?: boolean }) => {
-    const next = createInitialValues(fields);
-    hydratingRef.current = true;
-    setValuesState(next);
-    setTouched({});
-    setAttempted(false);
-    removeFormSession(scope);
-    if (!options?.keepText) {
-      lastBuiltTextRef.current = '';
-      setReportText('');
-    } else {
-      const text = buildText(next);
-      lastBuiltTextRef.current = text;
-      setReportText(text);
-    }
-    queueMicrotask(() => { hydratingRef.current = false; });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [fields, scope, setReportText]);
-
-  const clearForm = useCallback(() => {
-    const next = createInitialValues(fields);
-    setValuesState(next);
-    setTouched({});
-    setAttempted(false);
-    removeFormSession(scope);
-    const text = buildText(next);
-    lastBuiltTextRef.current = text;
-    setReportText(text);
-  }, [fields, scope, setReportText, buildText]);
-
   const loadValues = useCallback((saved: Record<string, string>) => {
-    setValuesState(mergeSessionValues(fields, createInitialValues(fields), saved));
+    setValuesState(() => valuesFrom(fields, saved));
     setTouched({});
     setAttempted(false);
-  }, [fields]);
+  }, [fields, setValuesState]);
 
   const dynamicValues = useCallback((): Record<string, string> => serializeDynamicValues(fields, valuesRef.current), [fields]);
 
@@ -429,8 +257,6 @@ export function useSadewaForm({
     touchField,
     validate,
     revealIssues,
-    resetForm,
-    clearForm,
     loadValues,
     dynamicValues,
     buildText,

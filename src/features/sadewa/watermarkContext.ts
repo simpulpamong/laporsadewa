@@ -29,7 +29,6 @@ export function useSadewaWatermarkContext(): BuildContext {
 
     const context: WatermarkContext = {
       program: categoryLabel,
-      unit: '',
       fallbackAddress: composeManualAddress(location),
       gps,
       manualGps: !input.exif?.gps && !!gps,

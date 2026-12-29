@@ -1,17 +1,4 @@
-/** Bentuk baku hasil parser serta penamaan tanggal, folder, dan berkas laporan. */
-
-export interface ParsedReport {
-  nomorSpt: string; lokasi: string; hari: string; tanggal: string;
-  identitas: string; pelapor: string; pemilik: string; objek: string; penghuni: string;
-  latitude: string; longitude: string; googleMaps: string;
-  korban: string; penyebab: string; kronologi: string; tindakan: string;
-  kerugian: string; hartaTerselamatkan: string; luasArea: string;
-  jarakTempuh: string; estimasiPerjalanan: string; waktuLaporan: string;
-  waktuBerangkat: string; waktuTiba: string; waktuMulai: string;
-  waktuSelesai: string; waktuKembali: string; armada: string;
-  personil: string; danru: string; namaDanru: string; yangMelaporkan: string; jumlahArmada: string; kendala: string;
-  rincianKegiatan: string; keterangan: string; missing: string[];
-}
+/** Penamaan tanggal, folder, dan berkas laporan. */
 
 export const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
 export const MONTH_NAMES = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];

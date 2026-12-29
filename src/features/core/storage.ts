@@ -1,7 +1,7 @@
 /**
  * Penyimpanan lokal (IndexedDB) — dipakai untuk:
 //  - cache foto agar tidak hilang saat aplikasi ditutup,
- *  - cache teks laporan (draft dysing) dan preferensi.
+ *  - catatan kecil seperti subkategori terakhir yang dibuka.
  *
  * Semua data dipisahkan per `scope` (slug kategori) supaya foto dari satu
  * kategori tidak pernah bocor ke kategori lain.

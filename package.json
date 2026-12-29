@@ -14,7 +14,7 @@
     "start": "NODE_ENV=production node dist/server.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "tsx --test src/engine/tests/engine.test.ts tests/app.test.ts",
+    "test": "tsx --test src/engine/tests/engine.test.ts tests/form.test.ts tests/app.test.ts",
     "engine:check": "node scripts/engine.mjs check",
     "engine:push": "node scripts/engine.mjs push"
   },

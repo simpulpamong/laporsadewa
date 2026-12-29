@@ -11,8 +11,6 @@ import type { GeoAddress, GpsPoint } from './types';
 export interface WatermarkContext {
   /** Nama program laporan, mis. "Sadewa", "Poskamling", "Posyandu". */
   program: string;
-  /** Nama Danru / petugas (kosong bila kategori tidak punya nama petugas). */
-  unit: string;
   /** Alamat fallback bila foto tidak punya EXIF lokasi. */
   fallbackAddress: string;
   gps?: GpsPoint | null;
@@ -274,7 +272,6 @@ function drawWatermark(args: DrawWatermarkArgs) {
   const coords = gps
     ? `${gps.lat.toFixed(6)}, ${gps.lng.toFixed(6)}${context.manualGps ? ' · manual' : ''}`
     : '';
-  const person = (context.unit || '').trim();
 
   // QR block (centered vertically in strip; placed in a balanced right zone)
   const qrLabelFont = qr ? Math.max(7, Math.round(fontSmall * 0.82)) : 0;
@@ -298,7 +295,7 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.save();
   ctx.font = `500 ${fontBody}px "Helvetica Neue", Arial, sans-serif`;
   const addressLines = wrapText(ctx, address, textWidth, 2);
-  const contentLines = 1 /*title*/ + 1 /*time*/ + addressLines.length + (coords ? 1 : 0) + (person ? 1 : 0);
+  const contentLines = 1 /*title*/ + 1 /*time*/ + addressLines.length + (coords ? 1 : 0);
   const contentHeight = Math.round(fontTitle * 1.35) + (contentLines - 1) * lineHeight;
   const stripHeight = Math.min(
     Math.round(height * (compact ? 0.30 : 0.22)),
@@ -381,13 +378,6 @@ function drawWatermark(args: DrawWatermarkArgs) {
   ctx.fillStyle = 'rgba(255,212,92,0.97)';
   ctx.fillText(title, textX, y, textWidth);
   y += Math.round(fontTitle * 1.35);
-
-  if (person) {
-    ctx.font = `600 ${fontBody}px "Helvetica Neue", Arial, sans-serif`;
-    ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillText(`Danru: ${person}`, textX, y, textWidth);
-    y += lineHeight;
-  }
 
   ctx.font = `500 ${fontBody}px "Helvetica Neue", Arial, sans-serif`;
   ctx.fillStyle = 'rgba(186,225,255,0.94)';

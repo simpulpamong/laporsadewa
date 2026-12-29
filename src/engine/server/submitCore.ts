@@ -4,13 +4,14 @@
  */
 import crypto from 'crypto';
 import type { FormatConfig } from '../fieldCodec';
-import { buildEffectiveFields } from '../fields';
-import { parseDynamic } from '../parser';
+import { answersFromText, readAnswers, summarize } from '../answers';
+import { extractCoords } from '../formValues';
 import { buildPhotoFileName, formatDateFolder, formatMonthFolder, parseIndonesianDate } from '../reportMeta';
 import { buildReportText } from '../reportText';
 import { prepareReportFolder, uploadPhotoToDateFolder } from './googleDrive';
 import { deleteDraft } from './drafts';
 import { ApiError, assertImageDataUrl, str } from './http';
+import { baseSheetName, formatOf, formatOfReport, loadVersions, sheetFieldsFor, versionNumber } from './formatHistory';
 import { resolvedStorageConfig, resolveSubcategory } from './dynamicConfig';
 import { reportIdFrom, saveReport, signFolder, syncToSheet, verifyFolder } from './reportStore';
 
@@ -36,6 +37,8 @@ export interface SubmitData {
   kategori?: string;
   /** Nilai kolom form (key field ke nilai): sumber kebenaran struktur laporan. */
   dynamicValues?: Record<string, unknown>;
+  /** Versi format yang tampil di form pengirim. */
+  formatVersion?: number;
 }
 
 export interface PhotoLink {
@@ -52,46 +55,27 @@ const mapsUrl = (lat: number, lng: number) => `https://www.google.com/maps?q=${l
 
 /* ── Konteks subkategori ───────────────────────────────────────── */
 
-export function formatOf(subcategory: { slug: string; format?: FormatConfig }): FormatConfig {
-  const { format, slug } = subcategory;
-  // Kolom efektif sama dengan yang ditampilkan form, termasuk format yang belum diatur admin.
-  return { ...format, fields: buildEffectiveFields(format?.template || '', format, slug) };
-}
-
 async function loadContext(data: SubmitData) {
-  const resolved = await resolveSubcategory(str(data.kategori, 120));
-  const format = formatOf(resolved.subcategory);
+  const asked = Number(data.formatVersion) || 0;
+  let resolved = await resolveSubcategory(str(data.kategori, 120));
+  // Form memuat format yang lebih baru daripada cache server ini.
+  if (asked > versionNumber(resolved.subcategory.format)) resolved = await resolveSubcategory(str(data.kategori, 120), { force: true });
   const storage = resolvedStorageConfig(resolved);
-  const values = data.dynamicValues && typeof data.dynamicValues === 'object' ? data.dynamicValues : undefined;
+  let format = formatOf(resolved.subcategory);
+  // Form yang dibuka sebelum admin mengganti format tetap diterima dengan versi yang diisi petugas.
+  if (asked && asked !== versionNumber(format)) {
+    const older = (await loadVersions(resolved.subcategory.id)).find(v => v.version === asked);
+    if (older) { format = older.format; storage.reportSheet = older.reportSheet; }
+  }
+  if (!format.fields.length) throw new ApiError(`Format laporan ${resolved.subcategory.name} belum diatur admin.`, 400, 'format_missing');
+  const input = data.dynamicValues && typeof data.dynamicValues === 'object' && !Array.isArray(data.dynamicValues)
+    ? data.dynamicValues : answersFromText(format.fields, str(data.laporan, MAX_TEXT));
+  const answers = readAnswers(format.fields, input);
   // Klien lama (PWA ter-cache) belum mengirim submissionKey; reportId buatannya sudah unik per kiriman.
   const submissionKey = str(data.submissionKey, 200) || `legacy:${str(data.reportId, 100) || crypto.randomUUID()}`;
-  return { storage, format, values, submissionKey, categoryName: resolved.category?.name || '', reportId: reportIdFrom(storage.reportSheet, submissionKey) };
+  return { storage, format, ...answers, summary: summarize(format.fields, answers.values), submissionKey, categoryName: resolved.category?.name || '', reportId: reportIdFrom(baseSheetName(storage.reportSheet), submissionKey) };
 }
 type Context = Awaited<ReturnType<typeof loadContext>>;
-
-/* ── Ringkasan umum (daftar Rekap, peta, cetak) ────────────────── */
-
-export function summarize(parsed: any, values: Record<string, string>, format: FormatConfig) {
-  const find = (...patterns: RegExp[]) => {
-    const labelled = Object.entries(values).map(([key, value]) => ({
-      value: String(value ?? '').trim(), names: [key, format.fields.find(f => f.key === key)?.label || ''],
-    })).filter(entry => entry.value);
-    for (const pattern of patterns) {
-      const hit = labelled.find(entry => entry.names.some(name => pattern.test(name)));
-      if (hit) return hit.value;
-    }
-    return '';
-  };
-  return {
-    lokasi: parsed.lokasi || find(/^(lokasi|alamat|tempat|lokasi_kejadian)$/i, /lokasi|alamat|tempat/i),
-    tanggal: parsed.tanggal || find(/^(tanggal|tgl|hari_tanggal|tanggal_kejadian)$/i, /tanggal|tgl/i),
-    waktu: parsed.waktuLaporan || find(/^(waktu|jam|pukul|jam_kejadian|waktu_kejadian)$/i, /waktu|jam|pukul/i),
-    pelapor: parsed.yangMelaporkan || parsed.namaDanru || parsed.danru || find(/pelapor|yang_melapor/i, /petugas/i),
-    kronologi: parsed.kronologi || find(/kronolog|uraian_kejadian/i),
-    tindakan: parsed.tindakan || find(/tindakan|penanganan|upaya/i),
-    keterangan: parsed.keterangan || find(/keterangan|catatan/i),
-  };
-}
 
 function coordinate(lat: unknown, lng: unknown): { lat: number; lng: number } | null {
   if (lat === null || lng === null || lat === undefined || lng === undefined || lat === '' || lng === '') return null;
@@ -100,16 +84,15 @@ function coordinate(lat: unknown, lng: unknown): { lat: number; lng: number } | 
   return ok ? { lat: a, lng: b } : null;
 }
 
-/** Titik laporan: GPS foto, lalu koordinat pada teks, lalu titik dari form. */
-export function locate(photos: { meta?: PhotoLink['meta'] }[], parsed: any, form?: { lat?: unknown; lng?: unknown; alamat?: string }) {
+/** Titik laporan: GPS foto, lalu koordinat pada kolom lokasi, lalu titik dari form. */
+export function locate(photos: { meta?: PhotoLink['meta'] }[], place: string, form?: { lat?: unknown; lng?: unknown; alamat?: string }) {
   const photo = photos.find(p => p.meta?.hasGps && coordinate(p.meta.lat, p.meta.lng));
-  const point = (photo && coordinate(photo.meta!.lat, photo.meta!.lng))
-    || coordinate(parsed.latitude, parsed.longitude) || coordinate(form?.lat, form?.lng);
+  const point = (photo && coordinate(photo.meta!.lat, photo.meta!.lng)) || extractCoords(place) || coordinate(form?.lat, form?.lng);
   return {
     lat: point?.lat ?? null,
     lng: point?.lng ?? null,
     hasGps: Boolean(point),
-    googleMaps: point ? mapsUrl(point.lat, point.lng) : (parsed.googleMaps || null),
+    googleMaps: point ? mapsUrl(point.lat, point.lng) : null,
     alamatFoto: photo?.meta?.address || photos.find(p => p.meta?.address)?.meta?.address || form?.alamat || null,
     waktuFoto: photo?.meta?.datetime || null,
   };
@@ -141,8 +124,7 @@ function folderOptions(ctx: Context, date: Date) {
 export async function prepareSubmission(data: SubmitData) {
   const ctx = await loadContext(data);
   if (!data.submissionKey) return { reportId: ctx.reportId, folderId: '', folderUrl: '', folderToken: '' };
-  const { parsed } = parseDynamic(str(data.laporan, MAX_TEXT), ctx.format, ctx.values);
-  const date = parseIndonesianDate(parsed.tanggal) ?? nowWib();
+  const date = parseIndonesianDate(ctx.summary.tanggal) ?? nowWib();
   try {
     const folder = await prepareReportFolder(folderOptions(ctx, date));
     return { reportId: ctx.reportId, ...folder, folderToken: signFolder(ctx.reportId, folder.folderId) };
@@ -159,8 +141,7 @@ export async function uploadPhoto(data: SubmitData) {
   if (dataUrl.length > MAX_PHOTO_CHARS) throw new ApiError('Ukuran foto melebihi batas upload.', 413, 'payload_too_large');
   const { mime } = assertImageDataUrl(dataUrl);
   const ctx = await loadContext(data);
-  const { parsed } = parseDynamic(str(data.laporan, MAX_TEXT), ctx.format, ctx.values);
-  const date = parseIndonesianDate(parsed.tanggal) ?? nowWib();
+  const date = parseIndonesianDate(ctx.summary.tanggal) ?? nowWib();
   const index = clamp(Number(data.noFoto) || 1, 1, MAX_PHOTOS);
   const folderId = str(data.folderId, 200);
   const trusted = folderId && verifyFolder(ctx.reportId, folderId, str(data.folderToken, 100));
@@ -169,7 +150,7 @@ export async function uploadPhoto(data: SubmitData) {
     folderId: trusted ? folderId : undefined,
     fileName: buildPhotoFileName({
       source: data.foto?.source === 'camera' ? 'camera' : 'gallery', date,
-      person: parsed.namaDanru || parsed.danru || parsed.pelapor,
+      person: ctx.summary.pelapor,
       // Sidik isi membuat retry memakai berkas yang sama, sedangkan foto pengganti selalu berkas baru.
       index, mime, digest: crypto.createHash('sha256').update(dataUrl).digest('hex').slice(0, 8),
     }),
@@ -200,13 +181,12 @@ export async function submitReport(data: SubmitData) {
   const laporan = str(data.laporan, MAX_TEXT);
   if (!laporan) throw new ApiError('Teks laporan kosong. Lengkapi formulir lebih dulu.', 400, 'empty_report');
   const ctx = await loadContext(data);
-  const { parsed, values, missing } = parseDynamic(laporan, ctx.format, ctx.values);
+  const { storage, format, reportId, categoryName, values, missing, summary } = ctx;
+  if (ctx.empty) throw new ApiError('Isi minimal satu kolom laporan.', 400, 'empty_report');
   if (missing.length) throw new ApiError(`Data laporan belum lengkap: ${missing.map(m => m.label).join(', ')}.`, 400, 'incomplete_report');
   const photos = normalizePhotos(data.linkFoto);
   if (!photos.length || photos.length > MAX_PHOTOS) throw new ApiError(`Jumlah foto harus antara 1 dan ${MAX_PHOTOS}.`, 400, 'invalid_photo_count');
 
-  const { storage, format, reportId, categoryName } = ctx;
-  const summary = summarize(parsed, values, format);
   const folderUrl = str(data.folderUrl, 500);
   const fields = format.fields.map(f => ({ key: String(f.key), label: String(f.label || f.key), type: f.type || 'text' }));
   const doc = await saveReport({
@@ -227,15 +207,18 @@ export async function submitReport(data: SubmitData) {
       reportSheet: storage.reportSheet, photoSheet: storage.photoSheet, narrativeSheet: storage.narrativeSheet,
       spreadsheetId: storage.spreadsheetId,
     },
-    ...locate(photos, parsed, { lat: data.lat, lng: data.lng, alamat: str(data.alamat, 500) || summary.lokasi }),
-    parsed: { ...parsed, dynamic: values },
+    ...locate(photos, summary.lokasi, { lat: data.lat, lng: data.lng, alamat: str(data.alamat, 500) || summary.lokasi }),
     dynamicValues: values,
     formatFields: fields,
-    formatVersion: format.version ?? null,
+    formatVersion: versionNumber(format),
     deleted: false,
   }, ctx.submissionKey);
 
-  const sheet = doc.deleted ? null : await syncToSheet([{ doc, fields }]);
+  let sheet = null;
+  if (!doc.deleted) {
+    const versions = await loadVersions(storage.subcategoryId);
+    sheet = await syncToSheet([{ doc, fields: sheetFieldsFor(doc, versions, formatOfReport(doc, versions).format) }]);
+  }
 
   const draftId = str(data.draftId, 80);
   const draftRemoved = draftId ? await deleteDraft(draftId).catch(error => {

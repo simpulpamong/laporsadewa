@@ -1,7 +1,6 @@
-/** Nilai kontrol form: normalisasi, validasi, dan pemulihan dari teks. */
+/** Nilai kontrol form: normalisasi, pemulihan, dan validasi. */
 import { formatFieldValue, toControlValue, type FormatConfig, type FormatField } from './fieldCodec';
 import { effectiveFieldType, fieldOptions } from './fields';
-import { parseDynamic } from './parser';
 import { buildReportText } from './reportText';
 
 export type FieldValue = string | string[];
@@ -39,26 +38,15 @@ export function valueAsText(value: FieldValue | undefined): string {
   return String(value ?? '');
 }
 
-function looksLikeTemplateGarbage(field: FormatField, value: string): boolean {
-  const v = String(value || '').trim();
-  if (!v) return false;
-  if (/\{\{?\s*[\w.-]+\s*\}?\}/.test(v)) return true; // unresolved template token
-  if (/^(?:tanggal|lokasi|hari|waktu|jam|personil|keterangan|yang melaporkan|rincian kegiatan|objek\/?reklame|tembusan)\s*[:：-]*$/i.test(v)) return true;
-  const label = String(field.label || '').trim().toLowerCase();
-  if (label && v.toLowerCase() === label) return true;
-  if (label && v.toLowerCase() === `${label} :`) return true;
-  if (/demikian laporan|nama\/jabatan|isi .*secara lengkap|tulis .*lengkap|kegiatan berlangsung lancar|untuk menjadikan periksa|tembusan\s*:|dir pol pp|kasatpol pp prov/i.test(v)) return true;
-  // value that is only punctuation/labels remnants
-  if (/^[\s:;,.()/-]+$/.test(v)) return true;
-  // value that still contains another field-like label prefix (template fragment)
-  if (/^(?:lokasi|rincian kegiatan|hari|tanggal|jam|waktu|personil|yang melaporkan|tembusan)\s*[:：]/i.test(v) && v.length < 140) return true;
-  return false;
+export function normalizeFieldValue(field: FormatField, raw: unknown): FieldValue {
+  return toControlValue({ ...field, type: effectiveFieldType(field), options: fieldOptions(field) }, raw);
 }
 
-export function normalizeFieldValue(field: FormatField, raw: unknown): FieldValue {
-  const value = toControlValue({ ...field, type: effectiveFieldType(field), options: fieldOptions(field) }, raw);
-  if (Array.isArray(value)) return value.filter(item => !looksLikeTemplateGarbage(field, item));
-  return looksLikeTemplateGarbage(field, value) ? '' : value;
+/** Isi kontrol form dari nilai tersimpan (sesi, draft, atau laporan); kolom lain tetap kosong. */
+export function valuesFrom(fields: FormatField[], saved: Record<string, unknown> | null | undefined): FieldValues {
+  const next = createInitialValues(fields);
+  for (const field of fields) if (saved?.[field.key] != null) next[field.key] = normalizeFieldValue(field, saved[field.key]);
+  return next;
 }
 
 /** Pisahkan nilai datetime lokal menjadi pasangan tanggal & jam untuk picker. */
@@ -81,7 +69,8 @@ export function joinDateTime(date: string, time: string): string {
 
 /** Ambil koordinat dari nilai kolom lokasi, mis. "-7.869500, 111.462000". */
 export function extractCoords(text: string): ParsedGps | null {
-  const match = /(-?\d{1,2}(?:[.,]\d+)?)\s*[,;]\s*(-?\d{1,3}(?:[.,]\d+)?)/.exec(String(text || ''));
+  // Desimal wajib agar nomor rumah atau RT/RW ("No. 5, 12") tidak terbaca sebagai titik peta.
+  const match = /(-?\d{1,2}[.,]\d{3,})\s*[,;]\s*(-?\d{1,3}[.,]\d{3,})/.exec(String(text || ''));
   if (!match) return null;
   const lat = Number(match[1].replace(',', '.'));
   const lng = Number(match[2].replace(',', '.'));
@@ -89,32 +78,6 @@ export function extractCoords(text: string): ParsedGps | null {
   return { lat, lng };
 }
 
-
-/** Parse teks laporan lama/draft menjadi nilai kolom tanpa menimpa nilai yang sudah ada. */
-export function mergeParsedText(
-  fields: FormatField[],
-  format: FormatConfig,
-  text: string,
-  base: FieldValues,
-): FieldValues {
-  const next: FieldValues = { ...base };
-  const source = String(text || '').trim();
-  if (!source) return next;
-  // Jangan parse template WA mentah (placeholder {key}) sebagai isi laporan.
-  const unresolved = source.match(/\{\{?\s*[\w.-]+\s*\}?\}/g) || [];
-  if (unresolved.length > 0) return next;
-  try {
-    const parsed = parseDynamic(text, format);
-    for (const field of fields) {
-      const raw = (parsed.values as Record<string, unknown> | undefined)?.[field.key];
-      const value = normalizeFieldValue(field, raw);
-      if (isFilledValue(value)) next[field.key] = value;
-    }
-  } catch {
-    /* Teks belum tentu mengikuti format; biarkan nilai awal. */
-  }
-  return next;
-}
 
 export function serializeDynamicValues(fields: FormatField[], values: FieldValues): Record<string, string> {
   const dynamicValues: Record<string, string> = {};

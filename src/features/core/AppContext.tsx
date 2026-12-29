@@ -14,8 +14,6 @@ import {
   deletePhotos,
   loadPhotos,
   metaDel,
-  metaGet,
-  metaSet,
   pruneScope,
 } from './storage';
 import {
@@ -31,6 +29,7 @@ import {
   type StructuredReport,
 } from './types';
 import { MAX_PHOTOS, type CategoryDef, type FlowKind } from '@/lib/constants';
+import { clearForm } from '@/features/sadewa/form/savedForm';
 import { esc } from '@/lib/html';
 import { toDateInputValue } from '@/lib/format';
 import { preloadWatermarkLogo, autoWatermarkLogo } from './watermark';
@@ -63,8 +62,8 @@ interface AppContextValue {
   updateCoords: (patch: Partial<{ lat: string; lng: string }>) => void;
 
   /* Data laporan sadewa */
-  reportText: string;
-  setReportText: (text: string) => void;
+  /** Naik setiap kali laporan direset, agar form memuat ulang isian kosong. */
+  formEpoch: number;
 
   /* Foto */
   photos: PhotoData[];
@@ -178,7 +177,7 @@ export function AppProvider({
     ...emptyStructuredReport,
     kegiatan: category.name,
   });
-  const [reportText, setReportTextState] = useState('');
+  const [formEpoch, setFormEpoch] = useState(0);
   const [location, setLocation] = useState<ManualLocation>(defaultLocation);
   const [coords, setCoords] = useState<{ lat: string; lng: string }>(EMPTY_COORDS);
   const [photos, setPhotos] = useState<PhotoData[]>([]);
@@ -203,7 +202,6 @@ export function AppProvider({
    *  menyimpan sesi supaya data yang baru dipulihkan tidak tertimpa. */
   const readyRef = useRef(false);
   const settingsBootedRef = useRef(false);
-  const textSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const photosRef = useRef<PhotoData[]>([]);
   useEffect(() => {
     photosRef.current = photos;
@@ -259,8 +257,8 @@ export function AppProvider({
       }
 
       if (flow === 'sadewa') {
-        const savedText = await metaGet<string>(textKey);
-        if (savedText && active()) setReportTextState(savedText);
+        // Teks laporan versi lama; dulu ditebak kembali menjadi isian dan memunculkan nilai yang tidak pernah diketik.
+        void metaDel(textKey);
       }
 
       const saved = await loadPhotos(scope, MAX_PHOTOS);
@@ -428,19 +426,6 @@ export function AppProvider({
     setReport(previous => ({ ...previous, ...patch }));
   }, []);
 
-  const setReportText = useCallback(
-    (text: string) => {
-      setReportTextState(text);
-      const key = TEXT_META_PREFIX + scope;
-      if (textSaveTimer.current) clearTimeout(textSaveTimer.current);
-      textSaveTimer.current = setTimeout(() => {
-        if (text.trim()) void metaSet(key, text);
-        else void metaDel(key);
-      }, 500);
-    },
-    [scope],
-  );
-
   const setActiveDraftId = useCallback(
     (id: string | null) => {
       setActiveDraftIdState(id);
@@ -532,7 +517,7 @@ export function AppProvider({
       const current = photosRef.current;
       await clearScope(scope);
       void deletePhotos(current.map(photo => photo.id));
-      if (flow === 'sadewa') void metaDel(TEXT_META_PREFIX + scope);
+      clearForm(scope);
 
       try {
         sessionStorage.removeItem(SESSION_PREFIX + scope);
@@ -542,7 +527,7 @@ export function AppProvider({
       }
 
       setPhotos([]);
-      setReportTextState('');
+      setFormEpoch(previous => previous + 1);
       setActiveDraftIdState(null);
       setViewerIdx(null);
       setLocation(defaultLocation);
@@ -576,8 +561,7 @@ export function AppProvider({
       updateLocation,
       coords,
       updateCoords,
-      reportText,
-      setReportText,
+      formEpoch,
       photos,
       addPhotos,
       patchPhoto,
@@ -609,7 +593,7 @@ export function AppProvider({
     }),
     [
       scope, category, flow, settings, updateSettings, toggleTheme, report, updateReport,
-      location, updateLocation, coords, updateCoords, reportText, setReportText,
+      location, updateLocation, coords, updateCoords, formEpoch,
       photos, addPhotos, patchPhoto, removePhoto, reorderPhotos,
       activeDraftId, setActiveDraftId, ready,
       online, alertConfig, showAlert, closeAlert, confirmConfig, showConfirm,
@@ -622,12 +606,6 @@ export function AppProvider({
     () => ({ showSettings, setShowSettings }),
     [showSettings],
   );
-
-  useEffect(() => {
-    return () => {
-      if (textSaveTimer.current) clearTimeout(textSaveTimer.current);
-    };
-  }, []);
 
   return (
     <SettingsVisibilityContext.Provider value={settingsVisibility}>

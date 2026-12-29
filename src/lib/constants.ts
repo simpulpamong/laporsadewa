@@ -48,8 +48,8 @@ export interface CategoryDef {
 
 /**
  * DATA KATEGORI/SUBKATEGORI/TEMPLATE TIDAK DI-HARDCODE DI APP.
- * Sumber kebenaran runtime = Firestore (report_categories, report_subcategories),
- * diisi via seed: `sadewa/scripts/seed-categories.mts` atau endpoint bootstrap admin.
+ * Sumber kebenaran = Firestore (report_categories, report_subcategories),
+ * diatur seluruhnya di SADEWA Admin (Kategori & Folder, Format & Parser).
  */
 
 /** Batas jumlah foto per laporan. */

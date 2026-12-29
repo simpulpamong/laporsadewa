@@ -87,7 +87,7 @@ export const FIELDS = [
   { key: 'barang', label: 'Barang', type: 'table', options: ['Nama', 'Jumlah'] },
   { key: 'korban', label: 'Jumlah Korban', type: 'number' },
   { key: 'kronologi', label: 'Kronologi', type: 'multiline' },
-  { key: 'pelapor', label: 'Pelapor', type: 'text' },
+  { key: 'pelapor', label: 'Pelapor', type: 'text', role: 'pelapor' },
 ] as const;
 
 export function seedCategories() {

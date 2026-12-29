@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useApp } from '../core/AppContext';
 import { apiFetch } from '../core/apiClient';
 import { setProgress, startLoading, stopLoading } from '@/engine/loadingStore';
+import { answersFromText } from '@/engine/answers';
+import type { FormatField } from '@/engine/fieldCodec';
 import { fetchDraft, sendDraft } from '@/engine/transfer';
 import { esc } from '@/lib/html';
 import { MAX_PHOTOS } from '@/lib/constants';
@@ -42,6 +44,8 @@ function nextId() {
 }
 
 interface DraftFormBridge {
+  fields: FormatField[];
+  previewText: string;
   dynamicValues: () => Record<string, string>;
   loadValues: (saved: Record<string, string>) => void;
 }
@@ -52,11 +56,9 @@ export function useDraftManager(form: DraftFormBridge) {
   const {
     scope,
     photos,
-    reportText,
     activeDraftId,
     setActiveDraftId,
     addPhotos,
-    setReportText,
     showAlert,
     category,
     coords,
@@ -93,7 +95,7 @@ export function useDraftManager(form: DraftFormBridge) {
     try {
       const draftId = await sendDraft('/api/drafts', {
         draftId: activeDraftId,
-        teks: reportText,
+        teks: formRef.current.previewText,
         label: category.name || scope,
         kategori: category.name || scope,
         lat: Number(coords.lat) || null,
@@ -120,7 +122,7 @@ export function useDraftManager(form: DraftFormBridge) {
       savingRef.current = false;
       setSaving(false);
     }
-  }, [photos, reportText, scope, activeDraftId, setActiveDraftId, showAlert, category.name, coords.lat, coords.lng, location.jalan, location.nodukuh, location.desa, location.kec, location.kab, location.prov]);
+  }, [photos, scope, activeDraftId, setActiveDraftId, showAlert, category.name, coords.lat, coords.lng, location.jalan, location.nodukuh, location.desa, location.kec, location.kab, location.prov]);
 
   const openSheet = useCallback(async () => {
     setSheetOpen(true);
@@ -175,8 +177,9 @@ export function useDraftManager(form: DraftFormBridge) {
         });
 
         addPhotos(loaded);
-        if (result.dynamicValues && Object.values(result.dynamicValues).some(Boolean)) formRef.current.loadValues(result.dynamicValues);
-        else if (result.teks) setReportText(result.teks);
+        const saved = result.dynamicValues && Object.values(result.dynamicValues).some(Boolean)
+          ? result.dynamicValues : answersFromText(formRef.current.fields, result.teks);
+        if (Object.keys(saved).length) formRef.current.loadValues(saved);
         if (typeof result.lat === 'number' && Number.isFinite(result.lat) && typeof result.lng === 'number' && Number.isFinite(result.lng) && !(Math.abs(result.lat) < 0.000001 && Math.abs(result.lng) < 0.000001)) {
           updateCoords({ lat: String(result.lat), lng: String(result.lng) });
         }
@@ -198,7 +201,7 @@ export function useDraftManager(form: DraftFormBridge) {
         showAlert('error', 'Gagal Memuat Draft', (error as Error).message);
       }
     },
-    [photos.length, addPhotos, setReportText, setActiveDraftId, showAlert, updateCoords, updateLocation, location.jalan],
+    [photos.length, addPhotos, setActiveDraftId, showAlert, updateCoords, updateLocation, location.jalan],
   );
 
   const removeDraft = useCallback(

@@ -62,7 +62,7 @@ class Query {
   where(field: string, op: string, value: any) { return new Query(this.path, [...this.filters, [field, op, value]], this.max, this.order); }
   limit(max: number) { return new Query(this.path, this.filters, max, this.order); }
   orderBy(field: string, direction = 'asc') { return new Query(this.path, this.filters, this.max, [field, direction]); }
-  count() { return { get: async () => ({ data: () => ({ count: collectionOf(this.path).size }) }) }; }
+  count() { return { get: async () => { const { size } = await this.get(); return { data: () => ({ count: size }) }; } }; }
   async get() {
     if (this.filters.length && this.order) throw new Error('FAILED_PRECONDITION: butuh indeks komposit.');
     let docs = [...collectionOf(this.path).keys()].map(id => new Ref(this.path, id).snapshot())

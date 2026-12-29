@@ -41,9 +41,9 @@ export async function loadDynamicConfig(opts?: { force?: boolean }) {
 }
 
 /** Slug yang tidak dikenal ditolak agar tidak mem-bypass scope akses admin. */
-export async function resolveSubcategory(slugOrId: string) {
+export async function resolveSubcategory(slugOrId: string, opts?: { force?: boolean }) {
   const key = slugOrId.toLowerCase().trim();
-  const { categories, subcategories } = await loadDynamicConfig();
+  const { categories, subcategories } = await loadDynamicConfig(opts);
   const subcategory = subcategories.find(s => s.slug === key || s.id === slugOrId.trim() || s.name.toLowerCase() === key);
   if (!subcategory) throw new ApiError('Kategori/subkategori tidak dikenal.', 400, 'invalid_category');
   return { subcategory, category: categories.find(c => c.id === subcategory.categoryId) };

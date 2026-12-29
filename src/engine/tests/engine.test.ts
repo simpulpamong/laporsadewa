@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { formatFieldValue, parseTable, serializeTable, splitChoices, toControlValue } from '../fieldCodec';
-import { buildFormText, normalizeFieldValue, serializeDynamicValues, validateFormValues } from '../formValues';
-import { parseDynamic } from '../parser';
+import { buildFormText, extractCoords, normalizeFieldValue, serializeDynamicValues, validateFormValues } from '../formValues';
+import { answersFromText, readAnswers, roleField, summarize } from '../answers';
+import { configuredFields } from '../fields';
 import { parseIndonesianDate } from '../reportMeta';
 import { removeReports, syncReports, type SheetReport } from '../server/reportSheet';
 import { FIELDS } from './harness';
@@ -26,14 +27,50 @@ test('setiap jenis kolom kembali utuh dari teks tersimpan ke kontrol form', () =
 
 test('nilai yang dibaca server dari form sama dengan nilai yang dikirim', () => {
   const stored = serializeDynamicValues(fields, control);
-  const { values, missing } = parseDynamic(buildFormText(fields, control, ''), { fields }, stored);
+  const { values, missing } = readAnswers(fields, stored);
   assert.deepEqual(missing, []);
   assert.deepEqual(Object.fromEntries(fields.map(f => [f.key, values[f.key]])), stored);
 });
 
-test('kolom yang dikosongkan di form tidak diisi ulang dari teks', () => {
-  const { values } = parseDynamic('Pelapor: Orang Lain\nLokasi: Alun-alun', { fields }, { tanggal: '2026-03-03', lokasi: 'Alun-alun', pelapor: '' });
-  assert.equal(values.pelapor, '');
+test('data umum laporan mengikuti peran yang dipilih admin, bukan nama kolom', () => {
+  const custom = configuredFields({ fields: [
+    { key: 'pelapor', label: 'Pelapor', type: 'text' }, { key: 'lokasi', label: 'Lokasi', type: 'text' },
+    { key: 'a1', label: 'Titik Api', type: 'location' }, { key: 'a2', label: 'Kapan', type: 'datetime' },
+    { key: 'a3', label: 'Ketua Tim', type: 'text', role: 'pelapor' },
+  ] });
+  const values = { pelapor: 'Warga', lokasi: 'Dapur', a1: 'Alun-alun', a2: '3 Maret 2026', a3: 'Suyatno' };
+  assert.deepEqual(summarize(custom, values), { lokasi: 'Alun-alun', tanggal: '3 Maret 2026', pelapor: 'Suyatno' });
+  assert.equal(roleField(custom.map(f => (f.key === 'lokasi' ? { ...f, role: 'lokasi' as const } : f)), 'lokasi')!.key, 'lokasi', 'pilihan admin mengalahkan jenis kolom');
+  assert.deepEqual(summarize(custom.slice(0, 2), values), { lokasi: '', tanggal: '', pelapor: '' });
+});
+
+test('format yang belum diatur admin tidak memunculkan kolom karangan', () => {
+  assert.deepEqual(configuredFields(null), []);
+  assert.deepEqual(configuredFields({ fields: [] }), []);
+});
+
+test('teks draft lama hanya dibaca lewat label dan alias dari admin', () => {
+  const custom = [
+    { key: 'x', label: 'Titik Api', type: 'text' as const }, { key: 'y', label: 'Uraian', type: 'multiline' as const, aliases: ['Cerita'] },
+  ];
+  assert.deepEqual(answersFromText(custom, '*Lokasi:* Pasar\n- Titik Api : Dapur\nCerita:\nBaris 1\nBaris 2\n\nPenutup'), { x: 'Dapur', y: 'Baris 1\nBaris 2' });
+  assert.deepEqual(answersFromText(custom, 'Kepada Yth.\n\n- Titik Api : \n- Cerita : \n\nDemikian laporan'), {}, 'template kosong tidak menjadi isian');
+});
+
+test('nomor rumah tidak dianggap koordinat', () => {
+  assert.equal(extractCoords('Jl. Diponegoro No. 5, 12'), null);
+  assert.deepEqual(extractCoords('-7.869500, 111.462000 — Alun-alun'), { lat: -7.8695, lng: 111.462 });
+});
+
+test('template tanpa token diisi lewat label dan alias, sisanya tetap tercantum', () => {
+  const old = [
+    { key: 'hari', label: 'Hari', type: 'text' as const }, { key: 'tanggal', label: 'Tanggal', type: 'text' as const },
+    { key: 'waktu', label: 'Waktu', type: 'time' as const, aliases: ['Jam'] }, { key: 'rincian_kegiatan', label: 'Rincian Kegiatan', type: 'multiline' as const },
+    { key: 'objek_reklame', label: 'Objek Reklame', type: 'multiline' as const }, { key: 'pelapor', label: 'Yang Melaporkan', type: 'text' as const },
+  ];
+  const template = '*Hari Pelaksanaan dan Lokasi Kegiatan :*\n\n- Hari/Tanggal : \n- Jam      : \n\n*Rincian Kegiatan :*\n1. \n\nYang Melaporkan\n(Nama Petugas)\n\nTembusan :\n1. Kasatpol PP';
+  const text = buildFormText(old, { hari: 'Rabu', tanggal: 'Rabu, 30 Desember 2026', waktu: '08:15', rincian_kegiatan: 'Bongkar', objek_reklame: 'Baliho', pelapor: 'Budi' }, template);
+  assert.equal(text, '*Hari Pelaksanaan dan Lokasi Kegiatan :*\n\n- Hari/Tanggal : Rabu, 30 Desember 2026\n- Jam      : 08.15 WIB\n\n*Rincian Kegiatan :*\n1. Bongkar\n- Objek Reklame : Baliho\n\nYang Melaporkan\n(Budi)\n\nTembusan :\n1. Kasatpol PP');
 });
 
 test('opsi checklist yang mengandung koma tidak terpecah', () => {

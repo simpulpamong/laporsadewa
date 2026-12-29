@@ -18,6 +18,7 @@ interface DynamicField {
   aliases?: string[];
   required?: boolean;
   type?: DynamicFieldType | string;
+  role?: 'lokasi' | 'tanggal' | 'pelapor';
   placeholder?: string;
   options?: string[];
   helper?: string;
@@ -26,7 +27,6 @@ interface DynamicField {
 export interface DynamicFormat {
   template?: string;
   fields?: DynamicField[];
-  stopLabels?: string[];
   whatsappTemplate?: string;
   whatsappHeader?: string;
   whatsappFooter?: string;

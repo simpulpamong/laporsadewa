@@ -126,6 +126,8 @@ export interface TransferPhoto {
 export interface TransferReport {
   kategori: string; laporan: string; dynamicValues?: Record<string, unknown>;
   alamat?: string; lat?: number | string; lng?: number | string; draftId?: string | null;
+  /** Versi format yang sedang tampil, agar laporan tetap sah walau admin menggantinya di tengah pengisian. */
+  formatVersion?: number;
 }
 export interface TransferResult {
   reportId: string; jumlahFoto: number; draftRemoved: boolean; sheet: 'ok' | 'failed';

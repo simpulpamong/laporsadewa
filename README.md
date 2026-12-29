@@ -254,6 +254,9 @@ laporsadewa/
 
 - `src/engine/` harus sama persis di SADEWA dan SADEWA Admin. Setelah mengubahnya, jalankan `npm run engine:push`; `npm run engine:check` gagal bila keduanya berbeda. Deploy kedua aplikasi bersamaan.
 - `npm test` menjalankan server asli di atas Firestore, Drive, Sheet, dan Apps Script tiruan. Layanan produksi tidak disentuh.
+- Kode tidak mengenal nama kolom apa pun. Data umum (daftar Rekap, peta, folder Drive) diambil dari peran kolom yang dipilih admin: Lokasi, Tanggal, atau Pelapor. Tanpa pilihan, kolom berjenis lokasi dan tanggal pertama dipakai.
+- Isian form yang belum dikirim disimpan per kolom di `localStorage` (`sadewa:v6:form:<slug>`), tidak pernah ditebak dari teks laporan.
+- Setiap laporan menyimpan `formatVersion`. Format lama diarsipkan di koleksi `report_formats`, sehingga laporan lama tetap dibaca dan diedit dengan kolomnya sendiri.
 - `src/server/` adalah backend (bukan bagian bundle frontend Vite).
 - Frontend dibangun oleh Vite ke `dist/`.
 - Backend dibundle oleh esbuild ke `dist/server.js`.
@@ -990,8 +993,9 @@ Lalu periksa:
 ## Panduan Pengembangan Lanjutan
 
 ### Menambah Field Form Baru
-1. Pastikan config/backend mendukung tipe field.
-2. Update parser/normalizer jika perlu.
+Kolom laporan tidak pernah ditulis di kode. Tambah, ubah, dan hapus kolom lewat SADEWA Admin, menu Format & Parser. Langkah berikut hanya untuk menambah **jenis** kolom baru:
+1. Tambahkan jenisnya di `src/engine/fieldCodec.ts` dan `src/engine/fields.ts`.
+2. Jalankan `npm run engine:push`.
 3. Update `FieldControl.tsx` untuk render field.
 4. Update validasi.
 5. Update preview WA jika format output berubah.
