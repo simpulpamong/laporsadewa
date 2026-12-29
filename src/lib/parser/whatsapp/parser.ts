@@ -7,7 +7,7 @@ const MONTH_INDEX: Record<string, number> = {
 // Identitas bersifat opsional karena laporan evakuasi/non-kebakaran dapat memakai
 // objek (mis. Kucing) dan laporan kebakaran dapat tidak mencantumkan pemilik.
 const REQUIRED_FIELDS = ['lokasi', 'hari', 'tanggal', 'personil', 'danru'] as const;
-export type ReportField = (typeof REQUIRED_FIELDS)[number];
+type ReportField = (typeof REQUIRED_FIELDS)[number];
 export const FIELD_LABELS: Record<ReportField, string> = {
   lokasi: 'Lokasi kejadian', hari: 'Hari', tanggal: 'Tanggal',
   personil: 'Personil Satpol PP', danru: 'Regu / Danru',

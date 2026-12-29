@@ -17,7 +17,7 @@ import type { ExifData, GeoAddress, PhotoData } from './types';
  * selalu akurat dan antrean tidak membekukan antarmuka.
  */
 
-export interface ProcessContextInput {
+interface ProcessContextInput {
   exif: ExifData | null;
   address: GeoAddress | null;
   capturedAt: string;

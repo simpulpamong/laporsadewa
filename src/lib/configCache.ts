@@ -12,7 +12,7 @@ type DynamicFieldType =
   | 'radio'
   | 'checklist';
 
-export interface DynamicField {
+interface DynamicField {
   key: string;
   label: string;
   aliases?: string[];

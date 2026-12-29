@@ -5,7 +5,7 @@
 import type { ParsedReport } from '../whatsapp/parser';
 import { parseIndonesianDate } from '../whatsapp/parser';
 
-export interface DynamicFormatField {
+interface DynamicFormatField {
   key: string; label: string; aliases?: string[]; required?: boolean;
   type?: 'text'|'time'|'date'|'datetime'|'number'|'multiline'|'location'|'photo'|'file'|'select'|'radio'|'checklist';
   placeholder?: string; options?: string[]; helper?: string;

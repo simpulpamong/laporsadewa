@@ -1,5 +1,14 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": ["api/index.ts", "scripts/*.mts"],
-  "project": ["src/**/*.{ts,tsx,mts}", "api/**/*.ts", "scripts/*.mts"]
+  "entry": [
+    "src/main.tsx",
+    "api/index.ts",
+    "scripts/*.mts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,mts}",
+    "api/**/*.ts",
+    "scripts/*.mts"
+  ],
+  "ignoreExportsUsedInFile": true
 }

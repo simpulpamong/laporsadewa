@@ -30,7 +30,7 @@ const REPORT_HEADERS = CONTRACT_REPORT_HEADERS;
 const PHOTO_HEADERS = CONTRACT_PHOTO_HEADERS;
 const NARRATIVE_HEADERS = ['Waktu Submit', 'ID Laporan', 'Kategori', 'Narasi Asli', 'Folder Drive'];
 
-export interface PhotoMeta {
+interface PhotoMeta {
   hasGps?: boolean;
   lat?: number | null;
   lng?: number | null;

@@ -26,7 +26,7 @@ import {
 
 const FORM_SESSION_PREFIX = 'sadewa:v5:form:';
 
-export interface FormChecklistItem {
+interface FormChecklistItem {
   field: DynamicFormatField;
   value: FieldValue | undefined;
   filled: boolean;

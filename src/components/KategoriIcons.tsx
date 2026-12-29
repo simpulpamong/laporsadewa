@@ -78,7 +78,7 @@ const Lencana = ({ warna, children }: { warna: string; children: ReactNode }) =>
 
 /* ---------- 6 kategori awal ---------- */
 
-export const IconKendaraan: IconComponent = (p) => (
+const IconKendaraan: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Penggunaan kendaraan" {...p}>
     <rect x="39" y="20" width="10" height="8" rx="2" fill={C.biru} />
     <rect x="49" y="20" width="10" height="8" rx="2" fill={C.merah} />
@@ -92,7 +92,7 @@ export const IconKendaraan: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconReklame: IconComponent = (p) => (
+const IconReklame: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Penertiban reklame" {...p}>
     <path d="M28 56v26M62 56v26" fill="none" strokeWidth="6" />
     <rect x="12" y="17" width="68" height="42" rx="5" fill={C.putih} />
@@ -102,7 +102,7 @@ export const IconReklame: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconRokok: IconComponent = (p) => (
+const IconRokok: IconComponent = (p) => (
   <Icon bg={BG.merah} label="DBHCHT" {...p}>
     <path d="M27 34V15h9v19M36 34V11h9v23M45 34V17h9v17" fill={C.putih} />
     <path d="M27 15h9v8h-9zM36 11h9v8h-9zM45 17h9v8h-9z" fill={C.oranye} />
@@ -113,7 +113,7 @@ export const IconRokok: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconKebakaran: IconComponent = (p) => (
+const IconKebakaran: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Kebakaran" {...p}>
     <path d="M49 10c3 16 26 24 26 48 0 16-12 26-27 26S21 74 21 58c0-11 6-18 11-24 1 8 4 11 8 13-3-14 1-27 9-37z" fill={C.merah} />
     <path d="M48 34c3 12 18 18 18 32 0 11-8 18-18 18s-17-7-17-17c0-8 5-13 9-17 1 5 3 7 6 8-2-9-1-17 2-24z" fill={C.oranye} />
@@ -121,7 +121,7 @@ export const IconKebakaran: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconNonKebakaran: IconComponent = (p) => (
+const IconNonKebakaran: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="ODNK non kebakaran" {...p}>
     <path d="M62 27c-18-4-27 9-13 17s29 7 24 22-47 19-52 5 17-18 33-9" fill="none" strokeWidth="15" />
     <path d="M62 27c-18-4-27 9-13 17s29 7 24 22-47 19-52 5 17-18 33-9" fill="none" stroke={C.emas} strokeWidth="10" />
@@ -132,7 +132,7 @@ export const IconNonKebakaran: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPiket: IconComponent = (p) => (
+const IconPiket: IconComponent = (p) => (
   <Icon bg={BG.zaitun} label="Piket mako" {...p}>
     <path d="M26 62c0-22 44-22 44 0z" fill={C.khaki} />
     <circle cx="48" cy="34" r="13" fill={C.kulit} />
@@ -149,7 +149,7 @@ export const IconPiket: IconComponent = (p) => (
 
 /* ---------- kategori tambahan ---------- */
 
-export const IconPKL: IconComponent = (p) => (
+const IconPKL: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Penertiban PKL" {...p}>
     <path d="M22 38v16M70 38v16" fill="none" />
     <path d="M14 38q4-26 32-26t32 26z" fill={C.merah} />
@@ -162,7 +162,7 @@ export const IconPKL: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPatroli: IconComponent = (p) => (
+const IconPatroli: IconComponent = (p) => (
   <Icon bg={BG.zaitun} label="Patroli wilayah" {...p}>
     <path d="M25 26h14v14H25zM57 26h14v14H57z" fill={C.khaki} />
     <rect x="41" y="44" width="14" height="14" fill={C.abuTua} />
@@ -175,7 +175,7 @@ export const IconPatroli: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconUnjukRasa: IconComponent = (p) => (
+const IconUnjukRasa: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Pengamanan unjuk rasa" {...p}>
     <path d="M28 55l7 24h11l-7-24z" fill={C.abuTua} />
     <path d="M14 37h16v20H14q-4 0-4-4V41q0-4 4-4z" fill={C.putih} />
@@ -185,7 +185,7 @@ export const IconUnjukRasa: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPengawalan: IconComponent = (p) => (
+const IconPengawalan: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Pengawalan" {...p}>
     <path d="M48 11l31 11v22c0 20-13 33-31 40-18-7-31-20-31-40V22z" fill={C.biru} />
     <path d="M48 19l23 8v17c0 15-9 25-23 31-14-6-23-16-23-31V27z" fill={C.putih} />
@@ -193,7 +193,7 @@ export const IconPengawalan: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconAset: IconComponent = (p) => (
+const IconAset: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Pengamanan aset daerah" {...p}>
     <path d="M10 34L44 14l34 20z" fill={C.merahTua} />
     <rect x="16" y="34" width="56" height="44" fill={C.putih} />
@@ -206,7 +206,7 @@ export const IconAset: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPemilu: IconComponent = (p) => (
+const IconPemilu: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Pengamanan pemilu" {...p}>
     <path d="M33 45V14h30v31" fill={C.putih} />
     <path d="M40 28l6 6 11-12" fill="none" stroke={C.hijau} strokeWidth="5" />
@@ -217,14 +217,14 @@ export const IconPemilu: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconODGJ: IconComponent = (p) => (
+const IconODGJ: IconComponent = (p) => (
   <Icon bg={BG.toska} label="Penanganan ODGJ" {...p}>
     <path d="M27 82V66C16 58 13 44 19 31c7-15 27-22 42-13 10 6 14 15 13 25l8 12-8 3v9q0 7-9 6h-7v9z" fill={C.kulit} />
     <path d="M45 52C25 40 28 25 37 25q6 0 8 7 2-7 8-7c9 0 12 15-8 27z" fill={C.merah} />
   </Icon>
 );
 
-export const IconAnjal: IconComponent = (p) => (
+const IconAnjal: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Anak jalanan, gelandangan, dan pengemis" {...p}>
     <circle cx="48" cy="24" r="11" fill={C.kulit} />
     <path d="M37 22c0-15 22-15 22 0z" fill={C.ungu} />
@@ -233,7 +233,7 @@ export const IconAnjal: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconMiras: IconComponent = (p) => (
+const IconMiras: IconComponent = (p) => (
   <Icon bg={BG.pink} label="Operasi minuman keras" {...p}>
     <path d="M30 12h14v18q10 6 10 18v30q0 5-5 5H25q-5 0-5-5V48q0-12 10-18z" fill={C.hijau} />
     <rect x="29" y="9" width="16" height="9" rx="2" fill={C.kuning} />
@@ -243,7 +243,7 @@ export const IconMiras: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconRumahKos: IconComponent = (p) => (
+const IconRumahKos: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Razia rumah kos" {...p}>
     <path d="M18 40h52v41H18z" fill={C.krem} />
     <path d="M10 43L44 14l34 29z" fill={C.ungu} />
@@ -255,7 +255,7 @@ export const IconRumahKos: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPelajar: IconComponent = (p) => (
+const IconPelajar: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Penertiban pelajar bolos" {...p}>
     <path d="M36 25v-7q0-8 12-8t12 8v7" fill="none" strokeWidth="4" />
     <rect x="21" y="22" width="54" height="60" rx="18" fill={C.merah} />
@@ -266,7 +266,7 @@ export const IconPelajar: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconHiburan: IconComponent = (p) => (
+const IconHiburan: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Tempat hiburan malam" {...p}>
     <path d="M70 10a18 18 0 1016 26 15 15 0 01-16-26z" fill={C.kuning} />
     <path d="M36 68V30l32-7v38" fill="none" strokeWidth="6" />
@@ -276,7 +276,7 @@ export const IconHiburan: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconBangunanLiar: IconComponent = (p) => (
+const IconBangunanLiar: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Penertiban bangunan liar" {...p}>
     <path d="M16 42h48v39H16z" fill={C.coklat} />
     <path d="M28 43v37M52 43v37" fill="none" />
@@ -289,7 +289,7 @@ export const IconBangunanLiar: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconParkir: IconComponent = (p) => (
+const IconParkir: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Penertiban parkir liar" {...p}>
     <path d="M42 58v24M30 82h24" fill="none" strokeWidth="5" />
     <rect x="17" y="12" width="50" height="50" rx="10" fill={C.biru} />
@@ -298,7 +298,7 @@ export const IconParkir: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconAduan: IconComponent = (p) => (
+const IconAduan: IconComponent = (p) => (
   <Icon bg={BG.pink} label="Aduan masyarakat" {...p}>
     <path d="M18 14h54q8 0 8 8v30q0 8-8 8H42L22 78l4-18h-8q-8 0-8-8V22q0-8 8-8z" fill={C.putih} />
     <path d="M45 24v17" stroke={C.merah} strokeWidth="8" />
@@ -306,7 +306,7 @@ export const IconAduan: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconBencana: IconComponent = (p) => (
+const IconBencana: IconComponent = (p) => (
   <Icon bg={BG.toska} label="Deteksi dini bencana" {...p}>
     <path d="M25 37h46v30H25z" fill={C.krem} />
     <path d="M16 40L48 13l32 27z" fill={C.merah} />
@@ -316,7 +316,7 @@ export const IconBencana: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPedestrian: IconComponent = (p) => (
+const IconPedestrian: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Satgas pedestrian" {...p}>
     <path d="M24 14h48l14 68H10z" fill={C.abu} />
     <path d="M22 66h52M18 76h60" fill="none" stroke={C.putih} strokeWidth="5" />
@@ -326,7 +326,7 @@ export const IconPedestrian: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPoskamling: IconComponent = (p) => (
+const IconPoskamling: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Poskamling" {...p}>
     <path d="M17 40v42M65 40v42" fill="none" strokeWidth="5" />
     <rect x="17" y="58" width="48" height="18" fill={C.krem} />
@@ -338,7 +338,7 @@ export const IconPoskamling: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPosyandu: IconComponent = (p) => (
+const IconPosyandu: IconComponent = (p) => (
   <Icon bg={BG.pink} label="Posyandu" {...p}>
     <circle cx="44" cy="35" r="23" fill={C.kulit} />
     <path d="M44 12q-2-8 7-6" fill="none" />
@@ -352,7 +352,7 @@ export const IconPosyandu: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconPelayanan: IconComponent = (p) => (
+const IconPelayanan: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Pelayanan masyarakat" {...p}>
     <circle cx="48" cy="28" r="14" fill={C.kulit} />
     <path d="M34 28c-2-24 30-24 28 0" fill="none" strokeWidth="5" />
@@ -365,7 +365,7 @@ export const IconPelayanan: IconComponent = (p) => (
   </Icon>
 );
 
-export const IconLainnya: IconComponent = (p) => (
+const IconLainnya: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Lainnya" {...p}>
     <rect x="17" y="15" width="27" height="27" rx="8" fill={C.biru} />
     <rect x="52" y="15" width="27" height="27" rx="8" fill={C.kuning} />
@@ -377,199 +377,199 @@ export const IconLainnya: IconComponent = (p) => (
 
 /* ---------- kategori baru per bidang ---------- */
 
-export const IconRumah: IconComponent = (p) => (
+const IconRumah: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Kebakaran Rumah" {...p}>
     <rect x="20" y="42" width="52" height="39" rx="2" fill={C.krem} /><path d="M12 45L46 16l34 29z" fill={C.abuTua} /><g transform="translate(48 60) scale(1)"><path d="M2-20C4-8 16-4 16 8a16 16 0 01-32 0c0-8 4-11 7-15 1 5 3 6 5 7-3-8 0-15 6-20z" fill={C.oranye} /><path d="M0 2c2 6 8 8 8 13a8 8 0 01-16 0c0-5 5-7 8-13z" fill={C.kuning} /></g>
   </Icon>
 );
 
-export const IconKarhutla: IconComponent = (p) => (
+const IconKarhutla: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Kebakaran Hutan & Lahan" {...p}>
     <path d="M30 12L12 44h9L9 64h42L39 44h9z" fill={C.hijau} /><path d="M30 64v17" fill="none" strokeWidth="5" /><g transform="translate(64 58) scale(1.3)"><path d="M2-20C4-8 16-4 16 8a16 16 0 01-32 0c0-8 4-11 7-15 1 5 3 6 5 7-3-8 0-15 6-20z" fill={C.oranye} /><path d="M0 2c2 6 8 8 8 13a8 8 0 01-16 0c0-5 5-7 8-13z" fill={C.kuning} /></g>
   </Icon>
 );
 
-export const IconMobilTerbakar: IconComponent = (p) => (
+const IconMobilTerbakar: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Kebakaran Kendaraan" {...p}>
     <path d="M10 70V56l12-4 10-14h22l12 14 12 4v14z" fill={C.biru} /><circle cx="28" cy="71" r="9" fill={INK} /><circle cx="66" cy="71" r="9" fill={INK} /><g transform="translate(48 30) scale(1)"><path d="M2-20C4-8 16-4 16 8a16 16 0 01-32 0c0-8 4-11 7-15 1 5 3 6 5 7-3-8 0-15 6-20z" fill={C.oranye} /><path d="M0 2c2 6 8 8 8 13a8 8 0 01-16 0c0-5 5-7 8-13z" fill={C.kuning} /></g>
   </Icon>
 );
 
-export const IconListrik: IconComponent = (p) => (
+const IconListrik: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Korsleting Listrik" {...p}>
     <rect x="24" y="16" width="48" height="62" rx="9" fill={C.putih} /><path d="M52 22L32 51h14l-4 23 22-32H50z" fill={C.kuning} />
   </Icon>
 );
 
-export const IconGas: IconComponent = (p) => (
+const IconGas: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Kebocoran Gas" {...p}>
     <rect x="38" y="14" width="20" height="12" rx="4" fill={C.abuTua} /><rect x="22" y="26" width="52" height="54" rx="20" fill={C.hijau} /><path d="M36 46q6-6 12 0t12 0M36 60q6-6 12 0t12 0" fill="none" stroke={C.putih} strokeWidth="4" />
   </Icon>
 );
 
-export const IconTolong: IconComponent = (p) => (
+const IconTolong: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Pertolongan Manusia" {...p}>
     <path d="M48 80C20 62 12 49 12 35c0-22 28-26 36-8 8-18 36-14 36 8 0 14-8 27-36 45z" fill={C.merah} /><path d="M48 34v26M35 47h26" fill="none" stroke={C.putih} strokeWidth="10" />
   </Icon>
 );
 
-export const IconKucing: IconComponent = (p) => (
+const IconKucing: IconComponent = (p) => (
   <Icon bg={BG.toska} label="Evakuasi Kucing" {...p}>
     <path d="M22 46V14l16 12h20l16-12v32c0 40-52 40-52 0z" fill={C.oranye} /><circle cx="37" cy="44" r="3" fill={INK} /><circle cx="59" cy="44" r="3" fill={INK} /><path d="M44 55h8l-4 5z" fill={C.merah} /><path d="M14 52l18 4M14 66l19-4M82 52l-18 4M82 66l-19-4" fill="none" strokeWidth="2.5" />
   </Icon>
 );
 
-export const IconTawon: IconComponent = (p) => (
+const IconTawon: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Evakuasi Sarang Tawon" {...p}>
     <circle cx="36" cy="30" r="14" fill={C.biruMuda} /><circle cx="60" cy="30" r="14" fill={C.biruMuda} /><ellipse cx="48" cy="56" rx="21" ry="26" fill={C.kuning} /><path d="M29 49h38M28 63h40" fill="none" strokeWidth="7" /><path d="M42 31l-6-16M54 31l6-16" fill="none" strokeWidth="3" />
   </Icon>
 );
 
-export const IconBuaya: IconComponent = (p) => (
+const IconBuaya: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Evakuasi Buaya / Biawak" {...p}>
     <path d="M10 52l8-12h20q8-14 18 0l28 8v10l-20 2 4 14H56l-6-12H36l-6 12H18l4-16z" fill={C.hijau} /><circle cx="24" cy="42" r="5" fill={C.kuning} /><path d="M12 53h22" fill="none" strokeWidth="2.5" />
   </Icon>
 );
 
-export const IconCincin: IconComponent = (p) => (
+const IconCincin: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Pelepasan Cincin" {...p}>
     <circle cx="42" cy="54" r="24" fill="none" stroke={INK} strokeWidth="14" /><circle cx="42" cy="54" r="24" fill="none" stroke={C.kuning} strokeWidth="9" /><path d="M56 40L82 14M60 22l22 22" fill="none" strokeWidth="6" />
   </Icon>
 );
 
-export const IconSumur: IconComponent = (p) => (
+const IconSumur: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Evakuasi dari Sumur" {...p}>
     <path d="M16 36L48 12l32 24z" fill={C.coklat} /><path d="M24 36v24M72 36v24" fill="none" strokeWidth="5" /><path d="M48 36v18" fill="none" strokeWidth="2.5" /><rect x="40" y="48" width="16" height="13" rx="4" fill={C.kuning} /><rect x="16" y="60" width="64" height="22" rx="4" fill={C.abu} /><path d="M36 60v11M60 60v11M48 71v11M16 71h64" fill="none" strokeWidth="2.5" />
   </Icon>
 );
 
-export const IconPohon: IconComponent = (p) => (
+const IconPohon: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Pohon Tumbang" {...p}>
     <g transform="rotate(62 48 56)"><rect x="41" y="44" width="14" height="44" rx="4" fill={C.coklat} /><circle cx="48" cy="30" r="23" fill={C.hijau} /></g><path d="M10 80h76" fill="none" strokeWidth="5" />
   </Icon>
 );
 
-export const IconLaka: IconComponent = (p) => (
+const IconLaka: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Kecelakaan Lalu Lintas" {...p}>
     <path d="M8 68V54l10-12h16l6 14 4 12z" fill={C.biru} /><path d="M88 68V54l-10-12H62l-6 14-4 12z" fill={C.merah} /><circle cx="22" cy="70" r="8" fill={INK} /><circle cx="74" cy="70" r="8" fill={INK} /><path d="M48 8l4 13 13-6-7 12 11 7-14 1-7 11-5-13-14 2 10-10-8-12 13 4z" fill={C.kuning} />
   </Icon>
 );
 
-export const IconBanjir: IconComponent = (p) => (
+const IconBanjir: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Evakuasi Banjir" {...p}>
     <circle cx="36" cy="28" r="9" fill={C.kulit} /><path d="M26 26c0-14 20-14 20 0z" fill={C.merah} /><path d="M20 66c0-34 32-34 32 0z" fill={C.oranye} /><circle cx="62" cy="36" r="9" fill={C.kulit} /><path d="M52 34c0-14 20-14 20 0z" fill={C.biru} /><path d="M46 74c0-34 32-34 32 0z" fill={C.kuning} /><path d="M12 58h72l-12 18H24z" fill={C.merah} /><path d="M10 72q10-8 19 0t19 0 19 0 19 0v8H10z" fill={C.biru} />
   </Icon>
 );
 
-export const IconTenggelam: IconComponent = (p) => (
+const IconTenggelam: IconComponent = (p) => (
   <Icon bg={BG.toska} label="Pencarian Orang Tenggelam" {...p}>
     <circle cx="48" cy="40" r="24" fill="none" stroke={INK} strokeWidth="18" /><circle cx="48" cy="40" r="24" fill="none" stroke={C.putih} strokeWidth="13" /><circle cx="48" cy="40" r="24" fill="none" stroke={C.merah} strokeWidth="13" strokeDasharray="19 18.7" /><path d="M10 66q10-8 19 0t19 0 19 0 19 0v14H10z" fill={C.biru} />
   </Icon>
 );
 
-export const IconKunci: IconComponent = (p) => (
+const IconKunci: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Buka Pintu Terkunci" {...p}>
     <rect x="18" y="12" width="44" height="70" rx="4" fill={C.coklat} /><circle cx="51" cy="48" r="4" fill={C.kuning} /><circle cx="68" cy="44" r="13" fill={C.kuning} /><circle cx="68" cy="41" r="4" fill={C.putih} /><path d="M68 57v23M68 70h9M68 79h7" fill="none" strokeWidth="6" />
   </Icon>
 );
 
-export const IconApar: IconComponent = (p) => (
+const IconApar: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Sosialisasi APAR" {...p}>
     <rect x="30" y="30" width="30" height="52" rx="11" fill={C.merah} /><rect x="38" y="18" width="14" height="13" rx="4" fill={C.abu} /><path d="M38 20H26M52 22q22 0 18 36" fill="none" strokeWidth="4" /><rect x="36" y="48" width="18" height="14" rx="4" fill={C.putih} />
   </Icon>
 );
 
-export const IconHydrant: IconComponent = (p) => (
+const IconHydrant: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Inspeksi Hydrant" {...p}>
     <rect x="32" y="30" width="32" height="50" rx="4" fill={C.merah} /><path d="M32 32c0-28 32-28 32 0z" fill={C.merah} /><rect x="20" y="44" width="12" height="16" rx="4" fill={C.kuning} /><rect x="64" y="44" width="12" height="16" rx="4" fill={C.kuning} /><circle cx="48" cy="52" r="9" fill={C.abu} /><rect x="26" y="76" width="44" height="8" rx="4" fill={C.abuTua} />
   </Icon>
 );
 
-export const IconBalap: IconComponent = (p) => (
+const IconBalap: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Balap Liar" {...p}>
     <circle cx="24" cy="66" r="15" fill={INK} /><circle cx="72" cy="66" r="15" fill={INK} /><circle cx="24" cy="66" r="5" fill={C.abu} /><circle cx="72" cy="66" r="5" fill={C.abu} /><path d="M22 58l14-18h20l8 8 12-2-6 14-12 8H40z" fill={C.merah} /><path d="M60 46l-4-18h-10" fill="none" strokeWidth="4" /><path d="M8 26h22M12 38h14" fill="none" strokeWidth="4" />
   </Icon>
 );
 
-export const IconTernak: IconComponent = (p) => (
+const IconTernak: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Hewan Ternak Liar" {...p}>
     <path d="M24 38L6 30q2 18 20 19M72 38l18-8q-2 18-20 19" fill={C.coklat} /><path d="M26 26q22-16 44 0l-5 40q-17 20-34 0z" fill={C.krem} /><ellipse cx="48" cy="66" rx="18" ry="13" fill={C.kulit} /><circle cx="38" cy="42" r="3" fill={INK} /><circle cx="58" cy="42" r="3" fill={INK} /><circle cx="42" cy="66" r="3" fill={INK} /><circle cx="54" cy="66" r="3" fill={INK} />
   </Icon>
 );
 
-export const IconBising: IconComponent = (p) => (
+const IconBising: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Gangguan Kebisingan" {...p}>
     <path d="M14 38h16l24-20v60L30 58H14z" fill={C.ungu} /><path d="M64 36q10 12 0 24M73 27q19 21 0 42" fill="none" strokeWidth="5" />
   </Icon>
 );
 
-export const IconRonda: IconComponent = (p) => (
+const IconRonda: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Ronda Malam" {...p}>
     <path d="M70 8a14 14 0 1012 21 12 12 0 01-12-21z" fill={C.kuning} /><path d="M50 44l36-10v36L50 56z" fill={C.kuning} /><rect x="12" y="40" width="26" height="22" rx="4" fill={C.abuTua} /><path d="M38 42l14-6v30l-14-6z" fill={C.abu} /><path d="M20 50h10" fill="none" strokeWidth="4" />
   </Icon>
 );
 
-export const IconLatihLinmas: IconComponent = (p) => (
+const IconLatihLinmas: IconComponent = (p) => (
   <Icon bg={BG.zaitun} label="Pelatihan Linmas" {...p}>
     <circle cx="26" cy="38" r="9" fill={C.kulit} /><path d="M16 36c0-14 20-14 20 0z" fill={C.khaki} /><path d="M10 76c0-34 32-34 32 0z" fill={C.khaki} /><circle cx="70" cy="38" r="9" fill={C.kulit} /><path d="M60 36c0-14 20-14 20 0z" fill={C.khaki} /><path d="M54 76c0-34 32-34 32 0z" fill={C.khaki} /><circle cx="48" cy="26" r="9" fill={C.kulit} /><path d="M38 24c0-14 20-14 20 0z" fill={C.hijau} /><path d="M32 64c0-34 32-34 32 0z" fill={C.hijau} />
   </Icon>
 );
 
-export const IconAmanWarga: IconComponent = (p) => (
+const IconAmanWarga: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Pengamanan Kegiatan Warga" {...p}>
     <path d="M48 14l30 11v20c0 19-13 31-30 37-17-6-30-18-30-37V25z" fill={C.hijau} /><circle cx="48" cy="40" r="9" fill={C.kulit} /><path d="M38 38c0-14 20-14 20 0z" fill={C.hijau} /><path d="M32 78c0-34 32-34 32 0z" fill={C.putih} />
   </Icon>
 );
 
-export const IconDapurUmum: IconComponent = (p) => (
+const IconDapurUmum: IconComponent = (p) => (
   <Icon bg={BG.oranye} label="Dapur Umum" {...p}>
     <path d="M36 26q-6-6 0-14M50 26q-6-6 0-14M64 26q-6-6 0-14" fill="none" strokeWidth="3" /><path d="M20 40h56v30q0 12-12 12H32q-12 0-12-12z" fill={C.abu} /><rect x="16" y="33" width="64" height="10" rx="4" fill={C.abuTua} /><path d="M20 52h-9M76 52h9" fill="none" strokeWidth="5" />
   </Icon>
 );
 
-export const IconTeguran: IconComponent = (p) => (
+const IconTeguran: IconComponent = (p) => (
   <Icon bg={BG.kuning} label="Surat Teguran" {...p}>
     <rect x="22" y="13" width="50" height="68" rx="6" fill={C.putih} /><path d="M32 30h30M32 42h30M32 54h18" fill="none" stroke={C.abuTua} strokeWidth="4" /><Lencana warna={C.kuning}><path d="M69 59v9M69 75v.5" fill="none" strokeWidth="5" /></Lencana>
   </Icon>
 );
 
-export const IconSegel: IconComponent = (p) => (
+const IconSegel: IconComponent = (p) => (
   <Icon bg={BG.merah} label="Penyegelan" {...p}>
     <rect x="20" y="42" width="52" height="39" rx="2" fill={C.krem} /><path d="M12 45L46 16l34 29z" fill={C.merah} /><g transform="rotate(-18 48 60)"><rect x="8" y="52" width="80" height="17" rx="2" fill={C.kuning} /><path d="M20 53l-8 15M42 53l-8 15M64 53l-8 15M84 53l-8 15" fill="none" strokeWidth="4" /></g>
   </Icon>
 );
 
-export const IconSidang: IconComponent = (p) => (
+const IconSidang: IconComponent = (p) => (
   <Icon bg={BG.abu} label="Sidang Tipiring" {...p}>
     <g transform="rotate(-40 46 34)"><rect x="30" y="22" width="34" height="22" rx="4" fill={C.coklat} /><rect x="43" y="44" width="8" height="34" rx="4" fill={C.coklat} /></g><rect x="34" y="72" width="48" height="11" rx="4" fill={C.abuTua} />
   </Icon>
 );
 
-export const IconPerizinan: IconComponent = (p) => (
+const IconPerizinan: IconComponent = (p) => (
   <Icon bg={BG.hijau} label="Pemeriksaan Perizinan" {...p}>
     <rect x="22" y="13" width="50" height="68" rx="6" fill={C.putih} /><path d="M32 30h30M32 42h30M32 54h18" fill="none" stroke={C.abuTua} strokeWidth="4" /><Lencana warna={C.hijau}><path d="M62 67l5 5 9-10" fill="none" stroke={C.putih} strokeWidth="5" /></Lencana>
   </Icon>
 );
 
-export const IconSosper: IconComponent = (p) => (
+const IconSosper: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Sosialisasi Perda" {...p}>
     <path d="M48 24q-18-12-36-4v54q18-8 36 4 18-12 36-4V20q-18-8-36 4z" fill={C.putih} /><path d="M48 24v54M22 36h16M22 48h16M58 36h16M58 48h16" fill="none" strokeWidth="3" />
   </Icon>
 );
 
-export const IconPPNS: IconComponent = (p) => (
+const IconPPNS: IconComponent = (p) => (
   <Icon bg={BG.ungu} label="Penyidikan PPNS" {...p}>
     <rect x="22" y="13" width="50" height="68" rx="6" fill={C.putih} /><path d="M32 30h30M32 42h30M32 54h18" fill="none" stroke={C.abuTua} strokeWidth="4" /><circle cx="60" cy="56" r="17" fill={C.biruMuda} /><path d="M72 69l13 13" fill="none" strokeWidth="8" />
   </Icon>
 );
 
-export const IconApel: IconComponent = (p) => (
+const IconApel: IconComponent = (p) => (
   <Icon bg={BG.zaitun} label="Apel Pasukan" {...p}>
     <path d="M22 10v72" fill="none" strokeWidth="4" /><rect x="24" y="12" width="46" height="28" rx="1" fill={C.putih} /><rect x="24" y="12" width="46" height="14" rx="1" fill={C.merah} /><circle cx="56" cy="52" r="9" fill={C.kulit} /><path d="M46 50c0-14 20-14 20 0z" fill={C.khaki} /><path d="M40 90c0-34 32-34 32 0z" fill={C.khaki} />
   </Icon>
 );
 
-export const IconRapat: IconComponent = (p) => (
+const IconRapat: IconComponent = (p) => (
   <Icon bg={BG.biru} label="Rapat Koordinasi" {...p}>
     <circle cx="24" cy="24" r="9" fill={C.kulit} /><path d="M14 22c0-14 20-14 20 0z" fill={INK} /><path d="M8 62c0-34 32-34 32 0z" fill={C.biru} /><circle cx="72" cy="24" r="9" fill={C.kulit} /><path d="M62 22c0-14 20-14 20 0z" fill={INK} /><path d="M56 62c0-34 32-34 32 0z" fill={C.hijau} /><circle cx="48" cy="20" r="9" fill={C.kulit} /><path d="M38 18c0-14 20-14 20 0z" fill={INK} /><path d="M32 58c0-34 32-34 32 0z" fill={C.oranye} /><rect x="10" y="56" width="76" height="14" rx="4" fill={C.coklat} /><path d="M22 70v12M74 70v12" fill="none" strokeWidth="5" />
   </Icon>
@@ -594,7 +594,7 @@ const IconSatpolLogo = logo(LOGO_SATPOL, BG.biru, "Satpol PP");
 const IconDamkarLogo = logo(LOGO_DAMKAR, BG.merah, "Damkar");
 const IconLinmas = logo(LOGO_LINMAS, BG.hijau, "Linmas");
 
-export const KATEGORI = [
+const KATEGORI = [
   { id: "damkar-logo", nama: "Damkar", grup: "damkar", Icon: IconDamkarLogo },
   { id: "kebakaran", nama: "Kebakaran", grup: "damkar", Icon: IconKebakaran },
   { id: "non-kebakaran", nama: "Evakuasi Ular", grup: "damkar", Icon: IconNonKebakaran },
@@ -660,14 +660,6 @@ export const KATEGORI = [
   { id: "penyidikan", nama: "Penyidikan PPNS", grup: "gakda", Icon: IconPPNS },
 ];
 
-export const GRUP = [
-  { id: "damkar", nama: "Damkar & Penyelamatan" },
-  { id: "tibum", nama: "Ketertiban Umum (Tibum)" },
-  { id: "linmas", nama: "Perlindungan Masyarakat (Linmas)" },
-  { id: "gakda", nama: "Penegakan Perda (Gakda)" },
-];
-
-export const getKategoriByGrup = (grup: string) => KATEGORI.filter((k) => k.grup === grup);
 
 // Pemetaan id numerik lama (1..10) ke id ikon terbaru, agar data lama tetap tampil.
 const LEGACY_NUMERIC_ICON: Record<string, string> = {
@@ -689,24 +681,4 @@ export function getKategoriIcon(id?: string | number | null): IconComponent | nu
   if (!raw) return null;
   const key = LEGACY_NUMERIC_ICON[raw] || raw;
   return KATEGORI.find((item) => item.id === key)?.Icon || null;
-}
-
-export default function GaleriKategori() {
-  return (
-    <div style={{ padding: 16, fontFamily: "system-ui, sans-serif" }}>
-      {GRUP.map((g) => (
-        <section key={g.id}>
-          <h2>{g.nama}</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", gap: 16 }}>
-            {getKategoriByGrup(g.id).map(({ id, nama, Icon }) => (
-              <figure key={id} style={{ margin: 0, textAlign: "center", fontSize: 12 }}>
-                <Icon size={80} />
-                <figcaption>{nama}</figcaption>
-              </figure>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
-  );
 }

@@ -77,7 +77,7 @@ export const defaultLocation: ManualLocation = {
 };
 
 /** Sumber koordinat: GPS perangkat atau dipilih manual dari peta. */
-export type CoordSource = 'gps' | 'manual';
+type CoordSource = 'gps' | 'manual';
 
 /** Data laporan kategori terstruktur. */
 export interface StructuredReport {
@@ -109,7 +109,7 @@ export const emptyStructuredReport: StructuredReport = {
 };
 
 
-export type AlertType = 'success' | 'error' | 'warn' | 'info';
+type AlertType = 'success' | 'error' | 'warn' | 'info';
 
 export interface AlertConfig {
   type: AlertType;
