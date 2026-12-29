@@ -23,6 +23,10 @@ const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','A
 function normalizeClientValue(field: DynamicFormatField | undefined, raw: unknown): string {
   if (raw === null || raw === undefined) return '';
   const type = field?.type;
+  if (Array.isArray(raw)) {
+    const items = raw.map((x) => String(x ?? '').trim()).filter(Boolean);
+    return items.join(', ');
+  }
   const value = String(raw).trim();
   if (!value) return '';
   if (type === 'date' || /tanggal|tgl|date/i.test(String(field?.key || ''))) {
@@ -35,6 +39,13 @@ function normalizeClientValue(field: DynamicFormatField | undefined, raw: unknow
   if (type === 'time' || /jam|waktu|time|pukul/i.test(String(field?.key || ''))) {
     const m = /^(\d{1,2})[:.](\d{2})$/.exec(value);
     if (m) return `${String(Number(m[1])).padStart(2, '0')}.${m[2]} WIB`;
+  }
+  if (type === 'datetime') {
+    const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2})[:.](\d{2})$/.exec(value);
+    if (m) return `${m[1]} ${String(Number(m[2])).padStart(2, '0')}.${m[3]} WIB`;
+  }
+  if (type === 'checklist') {
+    return value.split(/\s*[,;\n]\s*/).map((s) => s.trim()).filter(Boolean).join(', ');
   }
   return value;
 }
@@ -465,6 +476,12 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
       values[f.key] = ls.length ? ls.join('\n') : clientVal;
     } else if (f.type === 'time') {
       values[f.key] = normalizeTime(raw) || clientVal;
+    } else if (f.type === 'checklist') {
+      const items = String(raw || '')
+        .split(/\s*[,;\n]\s*/)
+        .map((s) => tidy(s, false))
+        .filter(Boolean);
+      values[f.key] = items.join(', ');
     } else {
       let v = single(raw, false);
       // cleanup: generic jam/waktu field polluted by narrative text -> keep time/range if present
