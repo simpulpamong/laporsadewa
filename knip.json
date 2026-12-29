@@ -2,13 +2,19 @@
   "$schema": "https://unpkg.com/knip@5/schema.json",
   "entry": [
     "src/main.tsx",
-    "api/index.ts",
-    "scripts/*.mts"
+    "src/engine/server/driveOps.ts",
+    "scripts/*.{mts,mjs}",
+    "tests/*.test.ts",
+    "src/engine/tests/*.test.ts"
   ],
   "project": [
     "src/**/*.{ts,tsx,mts}",
     "api/**/*.ts",
-    "scripts/*.mts"
+    "scripts/*.{mts,mjs}",
+    "tests/**/*.ts"
   ],
-  "ignoreExportsUsedInFile": true
+  "ignoreExportsUsedInFile": true,
+  "ignoreIssues": {
+    "src/engine/**": ["exports", "types"]
+  }
 }

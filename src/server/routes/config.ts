@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { loadDynamicConfig } from '../lib-shared/server/dynamicConfig.js';
+import { loadDynamicConfig } from '../../engine/server/dynamicConfig.js';
 
 const router = Router();
 

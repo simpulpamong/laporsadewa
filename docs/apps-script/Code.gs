@@ -133,11 +133,10 @@ function uploadFile_(body, data) {
   var folder = resolveFolder_(body, data, targetFolderId);
   // Hindari duplikat nama di folder target bila retry.
   var existing = folder.getFilesByName(name);
-  var file = existing.hasNext() ? existing.next() : folder.createFile(blob);
-  if (existing.hasNext() || file.getSize() !== bytes.length) {
-    // Jika file sudah ada dengan nama sama, pakai yang ada (idempotent upload).
-    try { file.setContent(blob.getDataAsString()); } catch (e) { /* DriveApp may not allow binary setContent; keep existing */ }
-  }
+  var file = existing.hasNext() ? existing.next() : null;
+  // Ukuran berbeda berarti isinya lain. setContent hanya aman untuk teks, jadi file lama diganti utuh.
+  if (file && file.getSize() !== bytes.length) { file.setTrashed(true); file = null; }
+  if (!file) file = folder.createFile(blob);
 
   makePublicReader_(file);
   shareDeveloper_(file);

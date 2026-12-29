@@ -2,53 +2,10 @@
  * Dynamic report parser — config-driven (Firestore/admin), no hardcoded labels.
  * Extracts labeled sections from WhatsApp-style text using format.fields aliases.
  */
-import type { ParsedReport } from '../whatsapp/parser';
-import { parseIndonesianDate } from '../whatsapp/parser';
-
-export interface DynamicFormatField {
-  key: string; label: string; aliases?: string[]; required?: boolean;
-  type?: 'text'|'time'|'date'|'datetime'|'number'|'multiline'|'location'|'photo'|'file'|'select'|'radio'|'checklist';
-  placeholder?: string; options?: string[]; helper?: string;
-}
-export interface DynamicFormatConfig {
-  template?: string; fields: DynamicFormatField[]; stopLabels?: string[];
-  whatsappTemplate?: string; whatsappHeader?: string; whatsappFooter?: string; version?: number;
-}
+import { formatFieldValue, splitChoices, type FormatConfig, type FormatField } from './fieldCodec';
+import { DAY_NAMES, parseIndonesianDate, type ParsedReport } from './reportMeta';
 
 const MARK_OPEN = '\u0001'; const MARK_CLOSE = '\u0002';
-const DAY_NAMES = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-
-/** Nilai kolom dari form admin: tanggal ISO & jam HH:mm dinormalisasi ke teks laporan. */
-function normalizeClientValue(field: DynamicFormatField | undefined, raw: unknown): string {
-  if (raw === null || raw === undefined) return '';
-  const type = field?.type;
-  if (Array.isArray(raw)) {
-    const items = raw.map((x) => String(x ?? '').trim()).filter(Boolean);
-    return items.join(', ');
-  }
-  const value = String(raw).trim();
-  if (!value) return '';
-  if (type === 'date' || /tanggal|tgl|date/i.test(String(field?.key || ''))) {
-    const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-    if (iso) {
-      const d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-      return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTH_NAMES[d.getMonth()]} ${d.getFullYear()}`;
-    }
-  }
-  if (type === 'time' || /jam|waktu|time|pukul/i.test(String(field?.key || ''))) {
-    const m = /^(\d{1,2})[:.](\d{2})$/.exec(value);
-    if (m) return `${String(Number(m[1])).padStart(2, '0')}.${m[2]} WIB`;
-  }
-  if (type === 'datetime') {
-    const m = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2})[:.](\d{2})$/.exec(value);
-    if (m) return `${m[1]} ${String(Number(m[2])).padStart(2, '0')}.${m[3]} WIB`;
-  }
-  if (type === 'checklist') {
-    return value.split(/\s*[,;\n]\s*/).map((s) => s.trim()).filter(Boolean).join(', ');
-  }
-  return value;
-}
 
 function normalizeRaw(text: string): string {
   return String(text || '')
@@ -125,7 +82,7 @@ function fieldSemantic(keyLabel: string): Set<string> {
   return s;
 }
 
-function expandFieldAliases(f: DynamicFormatField, allFields?: DynamicFormatField[]): string[] {
+function expandFieldAliases(f: FormatField, allFields?: FormatField[]): string[] {
   const base = Array.from(new Set([f.label, ...(f.aliases || [])].filter(Boolean)));
   const extra: string[] = [];
   const kl = (f.key + ' ' + f.label).toLowerCase();
@@ -190,7 +147,7 @@ function expandFieldAliases(f: DynamicFormatField, allFields?: DynamicFormatFiel
   return [...base, ...extra];
 }
 
-function markLabels(raw: string, fields: DynamicFormatField[]): string {
+function markLabels(raw: string, fields: FormatField[]): string {
   let t = normalizeRaw(raw)
     .replace(/[ \t]*\b(GPS|KOORDINAT)\b(?=[ \t]*[:：]?[ \t]*[-+]?\d)/gi, '\n$1')
     // eslint-disable-next-line no-control-regex -- sentinel \x01/\u0001 is intentionally embedded by normalizeRaw()
@@ -280,7 +237,7 @@ function markLabels(raw: string, fields: DynamicFormatField[]): string {
   return t;
 }
 
-function splitSections(raw: string, fields: DynamicFormatField[]): Record<string, string> {
+function splitSections(raw: string, fields: FormatField[]): Record<string, string> {
   const marked = stripMarkup(markLabels(raw, fields));
   const parts = marked.split(new RegExp(`${MARK_OPEN}([\\w-]+)${MARK_CLOSE}`));
   const sections: Record<string, string> = {};
@@ -373,13 +330,13 @@ interface DynamicParseResult {
   missing: Array<{ key: string; label: string }>;
   parsed: ParsedReport;
   formatVersion?: number;
-  derivedFields?: DynamicFormatField[];
+  derivedFields?: FormatField[];
 }
 
 /** Ekstrak definisi field dari template (baris berlabel "LABEL:"). Berguna sebagai fallback saat fields belum dikonfigurasi. */
-export function extractFieldsFromTemplate(template: string): DynamicFormatField[] {
+export function extractFieldsFromTemplate(template: string): FormatField[] {
   const lines = String(template || '').split(/\r?\n/);
-  const found: DynamicFormatField[] = [];
+  const found: FormatField[] = [];
   const seen = new Set<string>();
   const add = (label: string) => {
     label = label.trim().replace(/\s+/g, ' ');
@@ -396,7 +353,7 @@ export function extractFieldsFromTemplate(template: string): DynamicFormatField[
     const key = label.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/(^_|_$)/g, '').slice(0, 48);
     if (!key || key.length < 2 || seen.has(key)) return; seen.add(key);
     const lower = label.toLowerCase();
-    let type: DynamicFormatField['type'] = 'text';
+    let type: FormatField['type'] = 'text';
     if (/mulai|selesai|kembali|berangkat|tiba|laporan\s+masuk|waktu|jam|pukul/.test(lower) && !/estimasi/.test(lower)) type = 'time';
     else if (/kronolog|tindakan|uraian|rincian|kegiatan|kendala|personil|keterangan|catatan/.test(lower)) type = 'multiline';
     // mulai/selesai/kembali/tiba/laporan masuk are time-like in this domain
@@ -444,9 +401,9 @@ export function extractFieldsFromTemplate(template: string): DynamicFormatField[
  * Parse report text using a dynamic format config. Returns canonical ParsedReport-compatible
  * shape (for sheet row mapping) plus raw dynamic values.
  */
-export function parseDynamic(rawText: string, format: DynamicFormatConfig, clientValues?: Record<string, unknown>): DynamicParseResult {
+export function parseDynamic(rawText: string, format: FormatConfig, clientValues?: Record<string, unknown>): DynamicParseResult {
   let fields = Array.isArray(format?.fields) ? format.fields.filter(f => f && f.key && f.label) : [];
-  let derived: DynamicFormatField[] | undefined;
+  let derived: FormatField[] | undefined;
   if (!fields.length && format?.template) {
     derived = extractFieldsFromTemplate(format.template);
     fields = derived;
@@ -457,16 +414,12 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
 
   const values: Record<string,string> = {};
   // Nilai terstruktur dari form admin menang atas hasil parsing teks (sumber kebenaran kolom).
-  if (clientValues && typeof clientValues === 'object') {
-    const byKey = new Map(fields.map(f => [f.key, f]));
-    for (const [rawKey, rawValue] of Object.entries(clientValues)) {
-      const normalizedKey = String(rawKey || '').toLowerCase();
-      if (!normalizedKey) continue;
-      const field = byKey.get(normalizedKey);
-      const normalized = normalizeClientValue(field, rawValue);
-      if (normalized) values[field ? field.key : normalizedKey] = normalized;
-    }
+  const structured: Record<string, string> = {};
+  for (const [rawKey, rawValue] of Object.entries(clientValues || {})) {
+    const field = fields.find(f => f.key === rawKey) || fields.find(f => f.key.toLowerCase() === rawKey.toLowerCase());
+    if (rawKey) structured[field?.key || rawKey] = formatFieldValue(field || { key: rawKey }, rawValue);
   }
+  Object.assign(values, structured);
   for (const f of fields) {
     // Prefer structured client form value (source of truth) over parsed text.
     const clientVal = String(values[f.key] ?? '').trim();
@@ -477,11 +430,9 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
     } else if (f.type === 'time') {
       values[f.key] = normalizeTime(raw) || clientVal;
     } else if (f.type === 'checklist') {
-      const items = String(raw || '')
-        .split(/\s*[,;\n]\s*/)
-        .map((s) => tidy(s, false))
-        .filter(Boolean);
-      values[f.key] = items.join(', ');
+      values[f.key] = splitChoices(raw, f.options).join(', ');
+    } else if (f.type === 'table') {
+      values[f.key] = formatFieldValue(f, raw);
     } else {
       let v = single(raw, false);
       // cleanup: generic jam/waktu field polluted by narrative text -> keep time/range if present
@@ -648,7 +599,7 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
   const penghuniVal = g(['penghuni','jumlah_penghuni'], [k=>/penghuni/i.test(k)]);
 
   // Fallback: if a required/configured field is still empty, try to extract by its own label/aliases from text
-  const fillFromText = (f: DynamicFormatField): string => {
+  const fillFromText = (f: FormatField): string => {
     const aliases = Array.from(new Set([f.label, ...(f.aliases || [])])).filter(Boolean).sort((a,b)=>b.length-a.length);
     for (const a of aliases) {
       const tok = String(a || '').trim().replace(/[*_`~]/g,'').split(/[/(]/)[0].trim();
@@ -739,7 +690,7 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
   }
 
   // Final canonical resolution AFTER sync/fill: derive from synced values so custom-key formats are fully supported
-  const fv = (pred: (sem: Set<string>, f: DynamicFormatField) => boolean, mode: 'single'|'block'|'time'='single'): string => {
+  const fv = (pred: (sem: Set<string>, f: FormatField) => boolean, mode: 'single'|'block'|'time'='single'): string => {
     for (const f of fields) {
       const sem = fieldSemantic((f.key + ' ' + f.label).toLowerCase());
       if (!pred(sem, f)) continue;
@@ -802,6 +753,9 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
   // If a configured field is semantically "jenis" (object type), prefer it for objek when objekVal empty
   const jenisFieldVal = fv(s=>s.has('jenis') && !s.has('armada'), 'single');
 
+  // Kolom yang dikirim form tidak boleh diisi tebakan parser, termasuk yang sengaja dikosongkan.
+  Object.assign(values, structured);
+
   const missing = fields.filter(f => f.required).filter(f => !String(values[f.key]||'').trim()).map(f => ({ key: f.key, label: f.label || f.key }));
 
   const parsed: ParsedReport = {
@@ -836,104 +790,9 @@ export function parseDynamic(rawText: string, format: DynamicFormatConfig, clien
     kendala: fKendala,
     rincianKegiatan: fRincian || fTindakan,
     keterangan: fKeterangan,
-    missing: missing.map(m => m.key) as any,
+    missing: missing.map(m => m.key),
   };
   (parsed as any).dynamic = values;
   (parsed as any).dynamicMissing = missing;
   return { values, missing, parsed, formatVersion: format?.version, derivedFields: derived };
 }
-
-/* Format nilai kolom → teks laporan                                           */
-/* -------------------------------------------------------------------------- */
-
-function formatIsoDateId(value: string): string {
-  const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-  if (!iso) return String(value || '').trim();
-  const d = new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-  if (Number.isNaN(d.getTime())) return String(value).trim();
-  return `${DAY_NAMES[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
-
-function formatTimeToken(value: string): string {
-  const raw = String(value || '').trim();
-  const m = /^(\d{1,2})[:.](\d{2})/.exec(raw.replace(/\s+/g, ''));
-  if (m) return `${String(Number(m[1])).padStart(2, '0')}.${m[2]} WIB`;
-  return raw;
-}
-
-export function formatFieldValue(field: { type?: string; key?: string }, raw: unknown): string {
-  if (raw === null || raw === undefined) return '';
-  if (Array.isArray(raw)) return raw.map((x) => String(x ?? '').trim()).filter(Boolean).join(', ');
-  const value = String(raw).trim();
-  if (!value) return '';
-  const type = field.type || 'text';
-  const key = String(field.key || '').toLowerCase();
-  if (type === 'date') return formatIsoDateId(value);
-  if (type === 'time') return formatTimeToken(value);
-  if (type === 'datetime') {
-    const [d, t] = value.split(/[T ]+/);
-    const parts = [d ? formatIsoDateId(d) : '', t ? formatTimeToken(t.slice(0, 5)) : ''].filter(Boolean);
-    return parts.join(' pukul ');
-  }
-  if (/tanggal|tgl|date/.test(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)) return formatIsoDateId(value);
-  if (/jam|waktu|pukul|time/.test(key) && /^\d{1,2}[:.]\d{2}/.test(value)) return formatTimeToken(value);
-  return value;
-}
-
-const TOKEN_RE = /\{\{\s*([\w.-]+)\s*\}\}|\{\s*([\w.-]+)\s*\}/g;
-
-function renderTemplateTokens(template: string, values: Record<string, unknown>, meta?: Record<string, unknown>): string {
-  const source = String(template || '');
-  if (!source.trim()) return '';
-  const flat: Record<string, unknown> = { ...(meta || {}), ...values };
-  return source.replace(TOKEN_RE, (match, doubleToken?: string, singleToken?: string) => {
-    const key = String(doubleToken || singleToken || '');
-    if (!key) return match;
-    if (!Object.prototype.hasOwnProperty.call(flat, key)) return match;
-    const raw = flat[key];
-    if (raw === null || raw === undefined) return '';
-    if (Array.isArray(raw)) return raw.filter(Boolean).join(', ');
-    return String(raw);
-  }).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
-
-export function buildDynamicText(
-  fields: DynamicFormatField[],
-  values: Record<string, unknown>,
-  template?: string,
-  header = '',
-  footer = '',
-  meta?: Record<string, unknown>,
-  whatsappTemplate?: string,
-): string {
-  const formatted: Record<string, string> = {};
-  for (const field of fields) formatted[field.key] = formatFieldValue(field, values[field.key]);
-
-  if (whatsappTemplate && String(whatsappTemplate).trim()) {
-    const rendered = renderTemplateTokens(whatsappTemplate, formatted, meta);
-    if (rendered) return rendered;
-  }
-
-  const body = fields
-    .map((field) => {
-      const value = formatted[field.key];
-      return value ? `*${field.label}:* ${value}` : '';
-    })
-    .filter(Boolean)
-    .join('\n');
-
-  const replace = (source: string) => renderTemplateTokens(source, formatted);
-  const prefix = replace(header);
-  const suffix = replace(footer);
-
-  // Jika format admin memiliki field, jangan bocorkan template mentah; teks dibangun dari field/header/footer.
-  if (!body) {
-    if (fields.length > 0) return [prefix, suffix].filter(Boolean).join('\n\n');
-    return String(template || '').trim();
-  }
-  return [prefix, body, suffix].filter(Boolean).join('\n\n');
-}
-
-
-const MONTHS = MONTH_NAMES;

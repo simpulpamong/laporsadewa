@@ -2,25 +2,24 @@ import { createPortal } from 'react-dom';
 import { Check, Info, LoaderCircle } from 'lucide-react';
 import Icon from '@/components/ui/Icon';
 import type { IconName } from '@/components/ui/Icon';
-import type { LoadingOverlayState } from '@/features/core/types';
+import { useLoadingState } from '@/engine/loadingStore';
 import { usePortalScope } from '@/components/ui/PortalScope';
 import { cn } from '@/lib/cn';
 
-interface Props {
-  state: LoadingOverlayState;
-}
-
-export default function LoadingOverlay({ state }: Props) {
+export default function LoadingOverlay() {
+  const state = useLoadingState();
   const { container, scoped } = usePortalScope();
   if (!state.show) return null;
 
-  const progress = Math.max(0, Math.min(100, Math.round(state.progress)));
+  // Gerak halus sudah dihitung meter progres; transisi CSS tambahan justru membuatnya tertinggal.
+  const value = Math.max(0, Math.min(100, state.progress));
+  const progress = Math.floor(value);
   const stepCount = state.steps.length;
   const activeStep = state.step >= 0 ? state.step : 0;
   const currentStep = Math.min(stepCount, activeStep + 1);
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - progress / 100);
+  const dashOffset = circumference * (1 - value / 100);
 
   const node = (
     <div
@@ -28,9 +27,8 @@ export default function LoadingOverlay({ state }: Props) {
         'animate-overlay-in z-[11000] flex items-center justify-center px-4 bg-[rgba(11,20,26,0.72)] backdrop-blur-md',
         scoped ? 'absolute left-0 right-0 bottom-0 top-[68px]' : 'fixed inset-0'
       )}
+      role="alertdialog"
       aria-modal="true"
-      role="status"
-      aria-live="polite"
       aria-busy="true"
       aria-label={state.title}
     >
@@ -72,7 +70,6 @@ export default function LoadingOverlay({ state }: Props) {
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={dashOffset}
-                  style={{ transition: 'stroke-dashoffset .5s ease' }}
                 />
               </svg>
               <span className="absolute inset-0 flex items-center justify-center text-[19px] font-semibold tabular-nums text-[var(--wa-accent-strong)]">
@@ -82,15 +79,18 @@ export default function LoadingOverlay({ state }: Props) {
 
             <h3 className="text-[20px] font-semibold leading-snug text-[var(--wa-text)]">{state.title}</h3>
             {state.sub ? (
-              <p className="mt-1.5 max-w-[310px] text-[13px] leading-relaxed text-[var(--wa-text-muted)]">{state.sub}</p>
+              <p className="mt-1.5 max-w-[310px] text-[13px] leading-relaxed tabular-nums text-[var(--wa-text-muted)]">{state.sub}</p>
             ) : null}
           </div>
 
           <div className="relative mt-6">
-            <div className="h-[6px] overflow-hidden rounded-full bg-[rgba(148,163,184,0.18)]">
+            <div
+              className="h-[6px] overflow-hidden rounded-full bg-[rgba(148,163,184,0.18)]"
+              role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={state.title}
+            >
               <div
-                className="wa-progress-fill h-full rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${progress}%` }}
+                className="wa-progress-fill"
+                style={{ width: `${value}%` }}
               />
             </div>
             <div className="mt-2 flex items-center justify-between text-[11.5px] text-[var(--wa-text-muted)]">

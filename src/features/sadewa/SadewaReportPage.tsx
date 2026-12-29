@@ -20,8 +20,8 @@ export default function SadewaReportPage({ template = '', format = null, embedde
   const { activeDraftId, isProcessing, photoCount, category, online, ready } = useApp();
   const buildContext = useSadewaWatermarkContext();
   const controller = useSadewaForm({ template, format, categoryName: category.name });
-  const drafts = useDraftManager({ getDynamicValues: () => controller.dynamicValues() });
-  const { submit, busy } = useSadewaSubmit({ controller, format });
+  const drafts = useDraftManager(controller);
+  const { submit, busy } = useSadewaSubmit(controller);
   const formatIssues = useMemo(() => controller.issues.filter(i => i.severity === 'format').length, [controller.issues]);
   const formReady = controller.missingRequired.length === 0 && formatIssues === 0;
   const paneRef = useRef<HTMLDivElement>(null);

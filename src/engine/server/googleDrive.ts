@@ -52,14 +52,16 @@ async function createSharedFolder(parentId: string, name: string): Promise<strin
   const folder = await withDriveFallback(drive =>
     drive.files.create({
       supportsAllDrives: true,
-      resource: { name, mimeType: FOLDER_MIME, parents: [parentId] },
-      fields: 'id',
-    } as never),
+      requestBody: { name, mimeType: FOLDER_MIME, parents: [parentId] },
+      fields: 'id,permissionIds',
+    }),
   );
 
   const folderId = folder.data.id!;
-  await shareReader(folderId);
-  await shareDeveloper(folderId);
+  // Izin diwarisi dari folder induk; bagikan ulang hanya bila induknya belum publik.
+  if (!folder.data.permissionIds?.includes('anyoneWithLink')) {
+    await Promise.all([shareReader(folderId), shareDeveloper(folderId)]);
+  }
   return folderId;
 }
 
@@ -114,15 +116,12 @@ interface UploadResult {
   storage: 'apps-script' | 'next';
 }
 
-const uploadCache = new Map<string, UploadResult>();
-
 interface UploadOptions {
   folderMonth: string;
   folderDate: string;
   category?: string;
   reportId?: string;
-  /** Kunci stabil agar retry tidak membuat file duplikat. */
-  idempotencyKey?: string;
+  /** Nama unik per isi foto: retry menemukan berkas yang sama alih-alih menggandakannya. */
   fileName: string;
   mime: string;
   /** Data URL berisi foto. */
@@ -131,12 +130,18 @@ interface UploadOptions {
   driveFolder?: string;
   /** Root folder Drive per-kategori/sub (dari admin). Fallback ke env global. */
   driveRootFolderId?: string;
+  /** Folder laporan yang sudah disiapkan; melewati pencarian folder per foto. */
+  folderId?: string;
 }
 
-/**
- * Unggah satu foto ke Drive dan kembalikan link publik + link folder.
- * Memakai Apps Script bila tersedia, dengan fallback otomatis ke Drive API.
- */
+const folderUrlOf = (id: string) => `https://drive.google.com/drive/folders/${id}`;
+
+/** Siapkan folder laporan sekali sebelum foto diunggah paralel (mencegah folder kembar). */
+export async function prepareReportFolder(options: Omit<UploadOptions, 'fileName' | 'mime' | 'dataUrl'>): Promise<{ folderId: string; folderUrl: string }> {
+  const folderId = await resolveUploadFolder(options);
+  return { folderId, folderUrl: folderUrlOf(folderId) };
+}
+
 /**
  * Unggah satu foto ke Drive dan kembalikan link publik + link folder.
  *
@@ -144,23 +149,12 @@ interface UploadOptions {
  * digunakan bila Apps Script memang tidak dikonfigurasi.
  */
 export async function uploadPhotoToDateFolder(options: UploadOptions): Promise<UploadResult> {
-  const cacheKey = options.idempotencyKey;
-  if (cacheKey) {
-    const cached = uploadCache.get(cacheKey);
-    if (cached) return cached;
-  }
   const appsScriptUrl = process.env.APPS_SCRIPT_URL;
-  if (appsScriptUrl) {
-    const result = await uploadViaAppsScript(appsScriptUrl, options);
-    if (cacheKey) uploadCache.set(cacheKey, result);
-    return result;
-  }
-  const result = await uploadViaDriveApi(options);
-  if (cacheKey) uploadCache.set(cacheKey, result);
-  return result;
+  return appsScriptUrl ? uploadViaAppsScript(appsScriptUrl, options) : uploadViaDriveApi(options);
 }
 
-async function resolveUploadFolder(options: UploadOptions): Promise<string> {
+async function resolveUploadFolder(options: Omit<UploadOptions, 'fileName' | 'mime' | 'dataUrl'>): Promise<string> {
+  if (options.folderId) return options.folderId;
   let parent = options.driveRootFolderId || getMainFolderId();
   const catFolder = options.driveFolder || (options.category ? String(options.category).replace(/[^A-Za-z0-9_-]+/g, '_').toUpperCase() : '');
   if (catFolder) parent = await getOrCreateFolder(parent, catFolder);
@@ -181,7 +175,10 @@ async function uploadViaAppsScript(
   // Hindari resolve via Drive API di sisi Next.js saat Apps Script tersedia (mencegah gagal
   // karena kredensial Next.js tidak punya akses ke folder ID tertentu).
   let preResolvedFolderId = '';
-  try { preResolvedFolderId = await resolveUploadFolder(options); } catch { preResolvedFolderId = ''; }
+  try { preResolvedFolderId = await resolveUploadFolder(options); } catch (error) {
+    console.warn('[drive] folder disiapkan Apps Script:', (error as Error).message);
+  }
+  const rootFolderId = options.driveRootFolderId || process.env.GOOGLE_DRIVE_FOLDER_ID || process.env.FOLDER_UTAMA_ID || undefined;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), APPS_SCRIPT_TIMEOUT_MS);
@@ -196,9 +193,9 @@ async function uploadViaAppsScript(
         category: options.category || '',
         date: options.folderDate,
         reportId: options.reportId || '',
-        idempotencyKey: options.idempotencyKey || '',
         folderId: preResolvedFolderId || undefined,
-        rootFolderId: options.driveRootFolderId || process.env.GOOGLE_DRIVE_FOLDER_ID || process.env.FOLDER_UTAMA_ID || undefined,
+        // Apps Script membaca root dari `data`, bukan dari level atas.
+        data: { rootFolderId },
         fileData: { content: base64, mimeType: options.mime, name: options.fileName },
       }),
       signal: controller.signal,
@@ -283,7 +280,7 @@ async function uploadViaDriveApi(options: UploadOptions): Promise<UploadResult> 
     linkFile: `https://drive.google.com/file/d/${fileId}/view?usp=sharing`,
     fileId,
     folderId: reportFolderId,
-    folderUrl: `https://drive.google.com/drive/folders/${reportFolderId}`,
+    folderUrl: folderUrlOf(reportFolderId),
     fileName: options.fileName,
     storage: 'next',
   };

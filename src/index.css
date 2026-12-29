@@ -525,7 +525,6 @@ html.light-mode .wa-bubble-out {
   height: 100%;
   background: var(--wa-accent);
   border-radius: 999px;
-  transition: width .25s ease;
 }
 
 .wa-intro-logo { filter: brightness(0) invert(1); opacity: .92; }

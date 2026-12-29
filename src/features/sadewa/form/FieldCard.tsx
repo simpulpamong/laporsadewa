@@ -1,15 +1,16 @@
 import type { ReactNode } from 'react';
 import { Check, CircleAlert } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import type { DynamicFormatField } from '@/lib/parser/dynamic/parse';
-import { effectiveFieldType } from './fieldMeta';
+import type { FormatField } from '@/engine/fieldCodec';
+import { effectiveFieldType } from '@/engine/fields';
+import { isFilledValue } from '@/engine/formValues';
 import type { SadewaFormController } from './useSadewaForm';
 import { fieldCardDomId, fieldDomId } from './useSadewaForm';
 
-const WIDE = new Set(['multiline', 'radio', 'checklist', 'location', 'datetime']);
+const WIDE = new Set(['multiline', 'radio', 'checklist', 'location', 'datetime', 'table']);
 
 interface Props {
-  field: DynamicFormatField;
+  field: FormatField;
   controller: SadewaFormController;
   children: ReactNode;
   index?: number;
@@ -23,7 +24,7 @@ export default function FieldCard({ field, controller, children, index = 0 }: Pr
   const helpId  = helper ? `${domId}-helper` : undefined;
   const errorId = issue  ? `${domId}-error`  : undefined;
   const wide    = WIDE.has(type);
-  const filled  = controller.getText(field.key).trim().length > 0 || (Array.isArray(controller.getValue(field.key)) && (controller.getValue(field.key) as any[]).length > 0);
+  const filled  = isFilledValue(controller.getValue(field.key));
 
   return (
     <div

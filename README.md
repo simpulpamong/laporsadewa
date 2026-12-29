@@ -93,7 +93,7 @@ Aplikasi ini dirancang untuk:
 
 ### 2. Form Laporan Dinamis
 - Kolom form dibangun dari konfigurasi format subkategori.
-- Mendukung berbagai tipe field (teks, multiline/paragraf, angka, tanggal, jam, datetime, lokasi, select, radio, checklist).
+- Mendukung berbagai tipe field (teks, multiline/paragraf, angka, tanggal, jam, datetime, lokasi, select, radio, checklist, tabel).
 - Validasi required/format.
 - Aksi cepat: Pratinjau WA, Periksa, Bersihkan.
 
@@ -228,6 +228,9 @@ laporsadewa/
 │  │  ├─ modals/                # Modal umum
 │  │  ├─ pwa/                   # PWA install helper
 │  │  └─ ui/                    # UI primitives (sheet/modal/picker/location)
+│  ├─ engine/                   # engine laporan bersama, identik dengan SADEWA Admin
+│  │  ├─ server/                # Firestore, Drive, Sheet, draft, submit
+│  │  └─ tests/                 # tes engine dan layanan tiruan di memori
 │  ├─ features/                 # Fitur domain
 │  │  ├─ core/                  # context, storage, api client, util core
 │  │  ├─ landing/               # landing/guide
@@ -237,8 +240,7 @@ laporsadewa/
 │  ├─ pages/                    # halaman route (Home, Category, NotFound, redirect)
 │  └─ server/                   # backend Express (dipindah ke dalam src)
 │     ├─ index.ts               # entry server
-│     ├─ routes/                # route API (config, drafts, sadewa)
-│     └─ lib-shared/            # utilitas server/shared
+│     └─ routes/                # route API (config, drafts, sadewa)
 ├─ .env.example                 # contoh env
 ├─ index.html                   # HTML entry Vite
 ├─ package.json                 # scripts & dependencies
@@ -250,6 +252,8 @@ laporsadewa/
 
 ### Catatan Struktur Penting
 
+- `src/engine/` harus sama persis di SADEWA dan SADEWA Admin. Setelah mengubahnya, jalankan `npm run engine:push`; `npm run engine:check` gagal bila keduanya berbeda. Deploy kedua aplikasi bersamaan.
+- `npm test` menjalankan server asli di atas Firestore, Drive, Sheet, dan Apps Script tiruan. Layanan produksi tidak disentuh.
 - `src/server/` adalah backend (bukan bagian bundle frontend Vite).
 - Frontend dibangun oleh Vite ke `dist/`.
 - Backend dibundle oleh esbuild ke `dist/server.js`.
@@ -291,9 +295,9 @@ laporsadewa/
 
 1. Pengguna klik kirim.
 2. Frontend validasi data/foto.
-3. Payload dikirim ke server.
-4. Server memproses penyimpanan final (Drive/Sheets, sesuai env/service config).
-5. Frontend menampilkan status hasil.
+3. Server menerbitkan ID laporan, lalu foto diunggah paralel ke satu folder Drive.
+4. Laporan disimpan ke Firestore, lalu ditulis ke Sheet. Bila Sheet gagal, laporan tetap tersimpan dan ditandai untuk Sinkron Sheet di SADEWA Admin.
+5. Pengiriman ulang memakai ID yang sama, sehingga laporan dan foto tidak ganda.
 
 ---
 

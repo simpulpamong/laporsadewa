@@ -44,7 +44,7 @@ export default function DraftCard({ draft, index, removing, remainingSlots, isAc
             )}
           </div>
           <span className="flex items-center gap-1 text-xs text-[var(--wa-text-muted)] mt-0.5">
-            <Clock className="w-3 h-3" /> {draft.timestamp || 'Waktu tidak tercatat'}
+            <Clock className="w-3 h-3" /> {draft.createdAt ? new Date(draft.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Waktu tidak tercatat'}
           </span>
         </div>
       </div>

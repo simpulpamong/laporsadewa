@@ -1,34 +1,10 @@
-import type { IconName } from '@/components/ui/Icon';
-import {
-  extractFieldsFromTemplate,
-  type DynamicFormatConfig,
-  type DynamicFormatField,
-} from '@/lib/parser/dynamic/parse';
+/** Definisi kolom efektif sebuah format; dipakai form, server, dan Sheet. */
+import type { FieldType, FormatConfig, FormatField } from './fieldCodec';
+import { extractFieldsFromTemplate } from './parser';
 
-type FieldType = NonNullable<DynamicFormatField['type']>;
-
-interface FieldTypeMeta {
-  type: FieldType;
-  icon: IconName;
-  label: string;
-  hint: string;
-}
-
-const FIELD_TYPE_META: Record<FieldType, FieldTypeMeta> = {
-  text: { type: 'text', icon: 'type', label: 'Teks singkat', hint: 'Jawaban singkat satu baris' },
-  number: { type: 'number', icon: 'hash', label: 'Angka', hint: 'Isi dengan angka' },
-  multiline: { type: 'multiline', icon: 'alignLeft', label: 'Paragraf', hint: 'Uraian panjang' },
-  date: { type: 'date', icon: 'calendar', label: 'Tanggal', hint: 'Pilih tanggal' },
-  time: { type: 'time', icon: 'clock', label: 'Waktu', hint: 'Pilih jam WIB' },
-  datetime: { type: 'datetime', icon: 'calendarClock', label: 'Tanggal & waktu', hint: 'Pilih tanggal dan jam' },
-  location: { type: 'location', icon: 'mapPin', label: 'Lokasi', hint: 'Alamat atau titik peta' },
-  photo: { type: 'photo', icon: 'camera', label: 'Foto', hint: 'Dokumentasi foto' },
-  file: { type: 'file', icon: 'paperclip', label: 'Berkas', hint: 'Lampiran berkas' },
-  select: { type: 'select', icon: 'list', label: 'Pilihan', hint: 'Pilih satu opsi' },
-  radio: { type: 'radio', icon: 'circleDot', label: 'Pilihan tunggal', hint: 'Pilih satu jawaban' },
-  checklist: { type: 'checklist', icon: 'listChecks', label: 'Daftar centang', hint: 'Boleh pilih lebih dari satu' },
-};
-
+const FIELD_TYPES: FieldType[] = [
+  'text', 'number', 'multiline', 'date', 'time', 'datetime', 'location', 'photo', 'file', 'select', 'radio', 'checklist', 'table',
+];
 
 function normalizeFieldType(value?: string): FieldType {
   const key = String(value || 'text').toLowerCase().trim();
@@ -39,8 +15,8 @@ function normalizeFieldType(value?: string): FieldType {
   if (key === 'checkbox' || key === 'checkboxes' || key === 'multi') return 'checklist';
   if (key === 'map' || key === 'address' || key === 'coordinate') return 'location';
   if (key === 'date_time' || key === 'datetime-local') return 'datetime';
-  if (key in FIELD_TYPE_META) return key as FieldType;
-  return 'text';
+  if (key === 'grid' || key === 'tabel') return 'table';
+  return FIELD_TYPES.includes(key as FieldType) ? key as FieldType : 'text';
 }
 
 
@@ -48,7 +24,7 @@ function normalizeFieldType(value?: string): FieldType {
  * Alias tambahan mengikuti perilaku admin InputLaporan. Tujuannya agar teks
  * laporan lama atau salinan WhatsApp tetap terbaca menjadi kolom yang tepat.
  */
-function enrichAliases(field: DynamicFormatField): DynamicFormatField {
+function enrichAliases(field: FormatField): FormatField {
   const base = [field.label, ...(field.aliases || [])].filter(Boolean);
   const k = normKey(`${field.key} ${field.label}`);
   const extra: string[] = [];
@@ -76,14 +52,14 @@ function enrichAliases(field: DynamicFormatField): DynamicFormatField {
   };
 }
 
-const ESSENTIAL_FIELDS: DynamicFormatField[] = [
+const ESSENTIAL_FIELDS: FormatField[] = [
   { key: 'tanggal', label: 'Hari/Tanggal', required: true, aliases: ['hari dan tanggal', 'hari,tanggal'], type: 'date' },
   { key: 'lokasi', label: 'Lokasi', required: true, aliases: ['alamat', 'tempat kejadian'], type: 'location' },
   { key: 'personil', label: 'Personil', required: false, aliases: ['petugas', 'regu', 'personil yang terlibat'], type: 'multiline' },
   { key: 'pelapor', label: 'Pelapor/Yang Melaporkan', required: false, aliases: ['pelapor', 'pemohon', 'pemberi informasi'] },
 ];
 
-function uniqueFields(fields: DynamicFormatField[], by: 'label' | 'key'): DynamicFormatField[] {
+function uniqueFields(fields: FormatField[], by: 'label' | 'key'): FormatField[] {
   const seen = new Set<string>();
   return fields.filter(field => {
     const token = normKey(by === 'label' ? (field.label || field.key) : (field.key || field.label));
@@ -99,13 +75,13 @@ function uniqueFields(fields: DynamicFormatField[], by: 'label' | 'key'): Dynami
  * berlaku saat admin belum mengisi fields sama sekali.
  */
 export function buildEffectiveFields(
-  template: string,
-  format?: DynamicFormatConfig | null,
+  template = '',
+  format?: FormatConfig | null,
   scope?: string,
-): DynamicFormatField[] {
+): FormatField[] {
   const fromFormat = Array.isArray(format?.fields)
     ? format!.fields
-        .filter((field): field is DynamicFormatField => Boolean(field && (field.key || field.label)))
+        .filter((field): field is FormatField => Boolean(field && (field.key || field.label)))
         .map((field, index) => enrichAliases({
           ...field,
           key: String(field.key || `field_${index + 1}`),
@@ -142,7 +118,7 @@ export function buildEffectiveFields(
   return uniqueFields(fields, 'label');
 }
 
-function fieldTypeOf(field?: DynamicFormatField | null): FieldType {
+function fieldTypeOf(field?: FormatField | null): FieldType {
   return normalizeFieldType(field?.type);
 }
 
@@ -156,17 +132,17 @@ function normKey(value: unknown): string {
     .trim();
 }
 
-export function visibleFormFields(fields: DynamicFormatField[]): DynamicFormatField[] {
+export function visibleFormFields(fields: FormatField[]): FormatField[] {
   return fields.filter(field => !['photo', 'file'].includes(fieldTypeOf(field)));
 }
 
-export function findLocationField(fields: DynamicFormatField[]): DynamicFormatField | null {
+export function findLocationField(fields: FormatField[]): FormatField | null {
   return fields.find(field => fieldTypeOf(field) === 'location') ||
     fields.find(field => /lokasi|alamat|tempat/i.test(`${field.key} ${field.label}`)) ||
     null;
 }
 
-export function fieldPlaceholder(field: DynamicFormatField): string {
+export function fieldPlaceholder(field: FormatField): string {
   if (field.placeholder?.trim()) return field.placeholder.trim();
   const type = fieldTypeOf(field);
   const label = field.label.toLowerCase();
@@ -191,7 +167,7 @@ export function fieldPlaceholder(field: DynamicFormatField): string {
 }
 
 
-export function fieldOptions(field: DynamicFormatField): string[] {
+export function fieldOptions(field: FormatField): string[] {
   const raw = field.options;
   if (Array.isArray(raw)) {
     return raw.map(option => String(option ?? '').trim()).filter(Boolean);
@@ -206,7 +182,7 @@ export function fieldOptions(field: DynamicFormatField): string[] {
 }
 
 /** Kolom dengan opsi tetapi tipe belum sesuai (data admin lama) tetap tampil sebagai pilihan. */
-export function effectiveFieldType(field: DynamicFormatField): FieldType {
+export function effectiveFieldType(field: FormatField): FieldType {
   const type = fieldTypeOf(field);
   if (type === 'text' && fieldOptions(field).length >= 2 && /pilih|status|jenis|kategori/i.test(`${field.key} ${field.label}`)) {
     return 'select';

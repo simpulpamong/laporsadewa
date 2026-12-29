@@ -25,9 +25,6 @@ import {
   type AlertConfig,
   type AppSettings,
   type ConfirmConfig,
-  type LoadingKind,
-  type LoadingOverlayState,
-  type LoadingStep,
   type ManualLocation,
   type MapModalState,
   type PhotoData,
@@ -108,10 +105,6 @@ interface AppContextValue {
   openMapPicker: () => void;
   closeMapPicker: () => void;
 
-  loading: LoadingOverlayState;
-  startLoading: (kind: LoadingKind, title: string, sub: string, steps: LoadingStep[]) => void;
-  setProgress: (step: number, progress: number, sub?: string) => void;
-  stopLoading: () => void;
 
   /* Aksi tingkat tinggi */
   resetReport: (options?: { silent?: boolean }) => Promise<void>;
@@ -198,15 +191,6 @@ export function AppProvider({
   const [viewerIdx, setViewerIdx] = useState<number | null>(null);
   const [mapModal, setMapModal] = useState<MapModalState | null>(null);
   const [mapPickerOpen, setMapPickerOpen] = useState(false);
-  const [loading, setLoading] = useState<LoadingOverlayState>({
-    show: false,
-    kind: 'generic',
-    title: '',
-    sub: '',
-    progress: 0,
-    step: -1,
-    steps: [],
-  });
 
   /* Nomor urut pemuatan. Setiap kali efek berjalan (mount baru atau
      pergantian kategori) nomor dinaikkan; hanya eksekusi terakhir yang
@@ -542,24 +526,6 @@ export function AppProvider({
   const openMapPicker = useCallback(() => setMapPickerOpen(true), []);
   const closeMapPicker = useCallback(() => setMapPickerOpen(false), []);
 
-  const startLoading = useCallback(
-    (kind: LoadingKind, title: string, sub: string, steps: LoadingStep[]) => {
-      setLoading({ show: true, kind, title, sub, progress: 0, step: steps.length ? 0 : -1, steps });
-    },
-    [],
-  );
-  const setProgress = useCallback((step: number, progress: number, sub?: string) => {
-    setLoading(previous => ({
-      ...previous,
-      step,
-      progress: Math.max(0, Math.min(100, progress)),
-      sub: sub ?? previous.sub,
-    }));
-  }, []);
-  const stopLoading = useCallback(() => {
-    setLoading(previous => ({ ...previous, show: false }));
-  }, []);
-
   /* ── Reset ─────────────────────────────────────────────────────── */
   const resetReport = useCallback(
     async (options?: { silent?: boolean }) => {
@@ -639,10 +605,6 @@ export function AppProvider({
       mapPickerOpen,
       openMapPicker,
       closeMapPicker,
-      loading,
-      startLoading,
-      setProgress,
-      stopLoading,
       resetReport,
     }),
     [
@@ -653,7 +615,7 @@ export function AppProvider({
       online, alertConfig, showAlert, closeAlert, confirmConfig, showConfirm,
       closeConfirm, viewerIdx, openViewer, closeViewer, navigateViewer, mapModal,
       openMapModal, closeMapModal, mapPickerOpen, openMapPicker, closeMapPicker,
-      loading, startLoading, setProgress, stopLoading, resetReport,
+      resetReport,
     ],
   );
   const settingsVisibility = useMemo(

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DynamicFormatConfig, DynamicFormatField } from '@/lib/parser/dynamic/parse';
+import { splitChoices, type FormatConfig, type FormatField } from '@/engine/fieldCodec';
 import { useApp } from '@/features/core/AppContext';
 import {
   buildEffectiveFields,
@@ -7,7 +7,7 @@ import {
   fieldOptions,
   findLocationField,
   visibleFormFields,
-} from './fieldMeta';
+} from '@/engine/fields';
 import {
   buildFormText,
   createInitialValues,
@@ -22,12 +22,12 @@ import {
   type FieldValue,
   type FieldValues,
   type ValidationIssue,
-} from './formValues';
+} from '@/engine/formValues';
 
 const FORM_SESSION_PREFIX = 'sadewa:v5:form:';
 
 interface FormChecklistItem {
-  field: DynamicFormatField;
+  field: FormatField;
   value: FieldValue | undefined;
   filled: boolean;
   required: boolean;
@@ -38,9 +38,9 @@ interface FormChecklistItem {
 
 export interface SadewaFormController {
   template: string;
-  format: DynamicFormatConfig;
-  fields: DynamicFormatField[];
-  formFields: DynamicFormatField[];
+  format: FormatConfig;
+  fields: FormatField[];
+  formFields: FormatField[];
   values: FieldValues;
   issues: ValidationIssue[];
   touched: Record<string, boolean>;
@@ -51,7 +51,7 @@ export interface SadewaFormController {
   missingRequired: ValidationIssue[];
   progress: number;
   previewText: string;
-  locationField: DynamicFormatField | null;
+  locationField: FormatField | null;
   getText: (key: string) => string;
   getList: (key: string) => string[];
   getValue: (key: string) => FieldValue | undefined;
@@ -61,6 +61,8 @@ export interface SadewaFormController {
   revealIssues: () => ValidationIssue[];
   resetForm: (options?: { keepText?: boolean }) => void;
   clearForm: () => void;
+  /** Pulihkan nilai kolom terstruktur, mis. dari draft server. */
+  loadValues: (saved: Record<string, string>) => void;
   dynamicValues: () => Record<string, string>;
   buildText: (valuesOverride?: FieldValues) => string;
   focusField: (key: string) => void;
@@ -93,7 +95,7 @@ function removeFormSession(scope: string) {
   } catch { /* abaikan */ }
 }
 
-function mergeSessionValues(fields: DynamicFormatField[], base: FieldValues, saved: FieldValues | null): FieldValues {
+function mergeSessionValues(fields: FormatField[], base: FieldValues, saved: FieldValues | null): FieldValues {
   const next = { ...base };
   if (!saved) return next;
   for (const field of fields) {
@@ -106,7 +108,7 @@ function mergeSessionValues(fields: DynamicFormatField[], base: FieldValues, sav
   return next;
 }
 
-function fieldsSignature(fields: DynamicFormatField[]): string {
+function fieldsSignature(fields: FormatField[]): string {
   return fields
     .map(field => [
       field.key,
@@ -126,7 +128,7 @@ export function useSadewaForm({
   categoryName = '',
 }: {
   template?: string;
-  format?: DynamicFormatConfig | null;
+  format?: FormatConfig | null;
   categoryName?: string;
 }): SadewaFormController {
   const { scope, reportText, setReportText, ready, updateCoords } = useApp();
@@ -135,7 +137,7 @@ export function useSadewaForm({
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [attempted, setAttempted] = useState(false);
 
-  const effectiveFormat = useMemo<DynamicFormatConfig>(() => ({
+  const effectiveFormat = useMemo<FormatConfig>(() => ({
     template,
     fields: buildEffectiveFields(template, format, scope),
     version: format?.version || 1,
@@ -369,6 +371,12 @@ export function useSadewaForm({
     setReportText(text);
   }, [fields, scope, setReportText, buildText]);
 
+  const loadValues = useCallback((saved: Record<string, string>) => {
+    setValuesState(mergeSessionValues(fields, createInitialValues(fields), saved));
+    setTouched({});
+    setAttempted(false);
+  }, [fields]);
+
   const dynamicValues = useCallback((): Record<string, string> => serializeDynamicValues(fields, valuesRef.current), [fields]);
 
   const focusField = useCallback((key: string) => {
@@ -394,8 +402,8 @@ export function useSadewaForm({
   const getText = useCallback((key: string) => valueAsText(values[key]), [values]);
   const getList = useCallback((key: string) => {
     const value = values[key];
-    return Array.isArray(value) ? value : valueAsText(value).split(',').map(item => item.trim()).filter(Boolean);
-  }, [values]);
+    return splitChoices(value, fields.find(field => field.key === key)?.options);
+  }, [values, fields]);
   const getValue = useCallback((key: string) => values[key], [values]);
 
   return {
@@ -423,6 +431,7 @@ export function useSadewaForm({
     revealIssues,
     resetForm,
     clearForm,
+    loadValues,
     dynamicValues,
     buildText,
     focusField,

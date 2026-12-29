@@ -129,23 +129,6 @@ export interface ConfirmConfig {
   onConfirm: () => void;
 }
 
-export type LoadingKind = 'submit' | 'draft' | 'generic';
-
-export interface LoadingStep {
-  icon: string;
-  label: string;
-}
-
-export interface LoadingOverlayState {
-  show: boolean;
-  kind: LoadingKind;
-  title: string;
-  sub: string;
-  progress: number;
-  step: number;
-  steps: LoadingStep[];
-}
-
 export interface MapModalState {
   lat: number;
   lng: number;

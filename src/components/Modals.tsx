@@ -10,7 +10,6 @@ export default function Modals() {
     alertConfig, closeAlert,
     confirmConfig, closeConfirm,
     photos, viewerIdx, closeViewer, navigateViewer,
-    loading,
   } = useApp();
 
   return (
@@ -23,7 +22,7 @@ export default function Modals() {
         onClose={closeViewer}
         onNavigate={navigateViewer}
       />
-      <LoadingOverlay state={loading} />
+      <LoadingOverlay />
       <MapModal />
     </>
   );

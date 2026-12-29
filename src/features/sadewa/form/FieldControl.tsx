@@ -4,9 +4,10 @@ import { cn } from '@/lib/cn';
 import DatePickerField from '@/components/ui/DatePickerField';
 import TimePickerField from '@/components/ui/TimePickerField';
 import LocationPickerField from '@/components/ui/LocationPickerField';
-import type { DynamicFormatField } from '@/lib/parser/dynamic/parse';
-import { effectiveFieldType, fieldOptions, fieldPlaceholder } from './fieldMeta';
-import { joinDateTime, splitDateTime, valueAsText, type FieldValue } from './formValues';
+import { splitChoices, type FormatField } from '@/engine/fieldCodec';
+import { effectiveFieldType, fieldOptions, fieldPlaceholder } from '@/engine/fields';
+import { joinDateTime, splitDateTime, valueAsText, type FieldValue } from '@/engine/formValues';
+import TableField from './TableField';
 import { fieldDomId, type SadewaFormController } from './useSadewaForm';
 
 /* WA-themed input */
@@ -26,12 +27,12 @@ function inputCls(invalid: boolean, extra?: string) {
 }
 
 interface Props {
-  field: DynamicFormatField;
+  field: FormatField;
   controller: SadewaFormController;
   disabled?: boolean;
 }
 
-function described(field: DynamicFormatField, invalid: boolean) {
+function described(field: FormatField, invalid: boolean) {
   const base = fieldDomId(field.key);
   return [`${base}-helper`, invalid ? `${base}-error` : ''].filter(Boolean).join(' ');
 }
@@ -164,11 +165,14 @@ export default function FieldControl({ field, controller, disabled = false }: Pr
     );
   }
 
+  if (type === 'table') return (
+    <TableField id={id} label={field.label} columns={options} value={valueAsText(value)} disabled={disabled}
+      describedBy={describedBy} onChange={onChange} onBlur={onBlur}
+    />
+  );
+
   if (type === 'checklist') {
-    const raw = value;
-    const selected = Array.isArray(raw)
-      ? raw
-      : valueAsText(raw).split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+    const selected = splitChoices(value, options);
     if (!options.length) return (
       <input {...common} className={cls} type="text" autoComplete="off"
         value={valueAsText(value)} placeholder={placeholder}

@@ -1,10 +1,8 @@
-import {
-  buildDynamicText,
-  formatFieldValue,
-  parseDynamic,
-  type DynamicFormatConfig,
-  type DynamicFormatField,
-} from '@/lib/parser/dynamic/parse';
+/** Nilai kontrol form: normalisasi, validasi, dan pemulihan dari teks. */
+import { formatFieldValue, toControlValue, type FormatConfig, type FormatField } from './fieldCodec';
+import { effectiveFieldType, fieldOptions } from './fields';
+import { parseDynamic } from './parser';
+import { buildReportText } from './reportText';
 
 export type FieldValue = string | string[];
 export type FieldValues = Record<string, FieldValue>;
@@ -14,26 +12,18 @@ interface ParsedGps {
   lng: number;
 }
 
-function effectiveFieldType(field: DynamicFormatField): string {
-  return String(field.type || 'text').trim().toLowerCase() || 'text';
-}
-
-function fieldOptions(field: DynamicFormatField): string[] {
-  return Array.isArray(field.options) ? field.options.map((v) => String(v).trim()).filter(Boolean) : [];
-}
-
 function pad2(value: number): string {
   return String(Math.max(0, Math.floor(value))).padStart(2, '0');
 }
 
 /** Nilai awal kolom: kosong saat form dibuka; isi berasal dari input/draft/server. */
-function emptyValue(field: DynamicFormatField): FieldValue {
+function emptyValue(field: FormatField): FieldValue {
   const type = effectiveFieldType(field);
   if (type === 'checklist') return [];
   return '';
 }
 
-export function createInitialValues(fields: DynamicFormatField[]): FieldValues {
+export function createInitialValues(fields: FormatField[]): FieldValues {
   const values: FieldValues = {};
   for (const field of fields) values[field.key] = emptyValue(field);
   return values;
@@ -41,7 +31,7 @@ export function createInitialValues(fields: DynamicFormatField[]): FieldValues {
 
 export function isFilledValue(value: FieldValue | undefined): boolean {
   if (Array.isArray(value)) return value.some(item => String(item).trim().length > 0);
-  return String(value ?? '').trim().length > 0;
+  return String(value ?? '').replace(/[|\s]/g, '').length > 0; // "|" = baris tabel yang masih kosong
 }
 
 export function valueAsText(value: FieldValue | undefined): string {
@@ -49,7 +39,7 @@ export function valueAsText(value: FieldValue | undefined): string {
   return String(value ?? '');
 }
 
-function looksLikeTemplateGarbage(field: DynamicFormatField, value: string): boolean {
+function looksLikeTemplateGarbage(field: FormatField, value: string): boolean {
   const v = String(value || '').trim();
   if (!v) return false;
   if (/\{\{?\s*[\w.-]+\s*\}?\}/.test(v)) return true; // unresolved template token
@@ -65,37 +55,9 @@ function looksLikeTemplateGarbage(field: DynamicFormatField, value: string): boo
   return false;
 }
 
-export function normalizeFieldValue(field: DynamicFormatField, raw: unknown): FieldValue {
-  const type = effectiveFieldType(field);
-  if (type === 'checklist') {
-    const items = (Array.isArray(raw) ? raw : String(raw ?? '').split(/\s*,\s*|\s*;\s*/))
-      .map(item => String(item ?? '').trim())
-      .filter(Boolean)
-      .filter(item => !looksLikeTemplateGarbage(field, item));
-    return items;
-  }
-  if (type === 'date') {
-    const value = String(raw ?? '').trim();
-    return /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : '';
-  }
-  if (type === 'time') {
-    const value = String(raw ?? '').trim().replace('.', ':');
-    const match = /^(\d{1,2}):(\d{2})/.exec(value);
-    if (!match) return '';
-    const hour = Math.min(23, Math.max(0, Number(match[1])));
-    const minute = Math.min(59, Math.max(0, Number(match[2])));
-    return `${pad2(hour)}:${pad2(minute)}`;
-  }
-  if (type === 'datetime') {
-    const value = String(raw ?? '').trim();
-    const match = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2})[:.](\d{2})/.exec(value);
-    if (match) {
-      const hour = Math.min(23, Math.max(0, Number(match[2])));
-      return `${match[1]}T${pad2(hour)}:${match[3]}`;
-    }
-    return '';
-  }
-  const value = String(raw ?? '');
+export function normalizeFieldValue(field: FormatField, raw: unknown): FieldValue {
+  const value = toControlValue({ ...field, type: effectiveFieldType(field), options: fieldOptions(field) }, raw);
+  if (Array.isArray(value)) return value.filter(item => !looksLikeTemplateGarbage(field, item));
   return looksLikeTemplateGarbage(field, value) ? '' : value;
 }
 
@@ -130,8 +92,8 @@ export function extractCoords(text: string): ParsedGps | null {
 
 /** Parse teks laporan lama/draft menjadi nilai kolom tanpa menimpa nilai yang sudah ada. */
 export function mergeParsedText(
-  fields: DynamicFormatField[],
-  format: DynamicFormatConfig,
+  fields: FormatField[],
+  format: FormatConfig,
   text: string,
   base: FieldValues,
 ): FieldValues {
@@ -154,7 +116,7 @@ export function mergeParsedText(
   return next;
 }
 
-export function serializeDynamicValues(fields: DynamicFormatField[], values: FieldValues): Record<string, string> {
+export function serializeDynamicValues(fields: FormatField[], values: FieldValues): Record<string, string> {
   const dynamicValues: Record<string, string> = {};
   for (const field of fields) {
     dynamicValues[field.key] = formatFieldValue(field, values[field.key]);
@@ -163,22 +125,13 @@ export function serializeDynamicValues(fields: DynamicFormatField[], values: Fie
 }
 
 export function buildFormText(
-  fields: DynamicFormatField[],
+  fields: FormatField[],
   values: FieldValues,
   template: string,
-  format?: DynamicFormatConfig | null,
+  format?: FormatConfig | null,
   meta?: Record<string, unknown>,
 ): string {
-  const waTemplate = String(format?.whatsappTemplate || template || '').trim();
-  return buildDynamicText(
-    fields,
-    values,
-    template,
-    format?.whatsappHeader,
-    format?.whatsappFooter,
-    meta,
-    waTemplate || undefined,
-  );
+  return buildReportText(fields, values, { ...format, template: template || format?.template }, meta);
 }
 
 export interface ValidationIssue {
@@ -192,7 +145,7 @@ export interface ValidationIssue {
  * Validasi ringan level klien. Format teks tetap menjadi sumber akhir di server,
  * tetapi pengguna mendapat umpan balik instan sebelum mengunggah foto.
  */
-function validateFieldValue(field: DynamicFormatField, value: FieldValue | undefined): ValidationIssue | null {
+function validateFieldValue(field: FormatField, value: FieldValue | undefined): ValidationIssue | null {
   const label = field.label || field.key;
   const type = effectiveFieldType(field);
   const filled = isFilledValue(value);
@@ -238,7 +191,7 @@ function validateFieldValue(field: DynamicFormatField, value: FieldValue | undef
   return null;
 }
 
-export function validateFormValues(fields: DynamicFormatField[], values: FieldValues): ValidationIssue[] {
+export function validateFormValues(fields: FormatField[], values: FieldValues): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   for (const field of fields) {
     const issue = validateFieldValue(field, values[field.key]);
@@ -247,17 +200,7 @@ export function validateFormValues(fields: DynamicFormatField[], values: FieldVa
   return issues;
 }
 
-/** Bersihkan teks laporan dari spasi/tanda baca berlebih hanya untuk pratinjau. */
 /** Ringkasan singkat nilai kolom untuk panel review. */
-export function summarizeValue(field: DynamicFormatField, value: FieldValue | undefined): string {
-  const type = effectiveFieldType(field);
-  const formatted = formatFieldValue(field, value);
-  if (!formatted) return 'Belum diisi';
-  if (type === 'checklist') return formatted;
-  if (type === 'location') {
-    const coords = extractCoords(formatted);
-    return coords ? formatted : formatted;
-  }
-  return formatted;
+export function summarizeValue(field: FormatField, value: FieldValue | undefined): string {
+  return formatFieldValue(field, value) || 'Belum diisi';
 }
-

@@ -13,7 +13,10 @@
     "build:server": "esbuild src/server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=dist/server.js",
     "start": "NODE_ENV=production node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "tsx --test src/engine/tests/engine.test.ts tests/app.test.ts",
+    "engine:check": "node scripts/engine.mjs check",
+    "engine:push": "node scripts/engine.mjs push"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
