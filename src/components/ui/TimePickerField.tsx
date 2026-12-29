@@ -21,17 +21,6 @@ function formatTimeId(value: string): string {
   return parsed ? `${pad2(parsed.hour)}:${pad2(parsed.minute)} WIB` : '';
 }
 
-function relativeTimeLabel(value: string): string {
-  const parsed = parseTimeValue(value);
-  if (!parsed) return '';
-  const now = new Date();
-  const diff = parsed.hour * 60 + parsed.minute - (now.getHours() * 60 + now.getMinutes());
-  if (Math.abs(diff) <= 2) return 'Sekarang';
-  if (diff > 0 && diff <= 60) return `${diff} menit lagi`;
-  if (diff < 0 && diff >= -60) return `${Math.abs(diff)} menit lalu`;
-  return '';
-}
-
 interface TimePickerFieldProps {
   id?: string;
   value: string;
@@ -43,8 +32,8 @@ interface TimePickerFieldProps {
   ariaLabel?: string;
 }
 
-const ITEM_H = 40;
-const VISIBLE = 5;
+const ITEM_H = 36;
+const VISIBLE = 3;
 const PAD = Math.floor(VISIBLE / 2) * ITEM_H;
 
 function WheelColumn({
@@ -89,28 +78,20 @@ function WheelColumn({
   const onScroll = () => {
     if (internal.current) return;
     if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(settle, 80);
+    timer.current = window.setTimeout(settle, 70);
   };
 
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center">
-      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--wa-text-muted)]">{label}</div>
+      <div className="mb-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--wa-text-muted)]">{label}</div>
       <div className="relative w-full" style={{ height: ITEM_H * VISIBLE }}>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-xl border border-[rgba(var(--wa-accent-rgb),0.22)] bg-[rgba(var(--wa-accent-rgb),0.10)]"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-lg border border-[rgba(var(--wa-accent-rgb),0.22)] bg-[rgba(var(--wa-accent-rgb),0.10)]"
           style={{ height: ITEM_H }}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10"
-          style={{ height: PAD, background: 'linear-gradient(to bottom, var(--wa-panel, #fff) 10%, transparent)' }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
-          style={{ height: PAD, background: 'linear-gradient(to top, var(--wa-panel, #fff) 10%, transparent)' }}
-        />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-10" style={{ height: PAD, background: 'linear-gradient(to bottom, var(--wa-panel, #fff) 18%, transparent)' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10" style={{ height: PAD, background: 'linear-gradient(to top, var(--wa-panel, #fff) 18%, transparent)' }} />
         <div
           ref={ref}
           onScroll={onScroll}
@@ -130,10 +111,8 @@ function WheelColumn({
                   onSelect(v);
                 }}
                 className={[
-                  'flex w-full items-center justify-center tabular-nums transition-[color,transform,opacity] duration-150',
-                  active
-                    ? 'text-[22px] font-bold text-[var(--wa-accent)]'
-                    : 'text-[15px] font-medium text-[var(--wa-text-muted)] opacity-70 hover:opacity-100',
+                  'flex w-full items-center justify-center tabular-nums transition-[color,opacity] duration-150',
+                  active ? 'text-[20px] font-bold text-[var(--wa-accent)]' : 'text-[14px] font-medium text-[var(--wa-text-muted)] opacity-65 hover:opacity-100',
                 ].join(' ')}
                 style={{ height: ITEM_H, scrollSnapAlign: 'center' }}
               >
@@ -164,9 +143,7 @@ export default function TimePickerField({
   const hasValue = Boolean(parsed);
   const hour = parsed?.hour ?? 7;
   const minute = parsed?.minute ?? 0;
-
   const display = hasValue ? formatTimeId(value) : '';
-  const relative = hasValue ? relativeTimeLabel(value) : '';
 
   const close = useCallback(() => {
     setOpen(false);
@@ -208,12 +185,7 @@ export default function TimePickerField({
         ].join(' ')}
       >
         <span className={display ? 'flex-1 min-w-0 truncate text-[var(--wa-text)] inline-flex items-center gap-2' : 'flex-1 min-w-0 truncate text-[var(--wa-text-muted)]'}>
-          {display ? (
-            <>
-              <span className="truncate">{display}</span>
-              {relative ? <em className="not-italic shrink-0 text-[11px] font-semibold text-[var(--wa-accent)] bg-[rgba(var(--wa-accent-rgb),0.12)] px-1.5 py-0.5 rounded-full">{relative}</em> : null}
-            </>
-          ) : placeholder}
+          {display || placeholder}
         </span>
         <span className={['grid h-8 w-8 shrink-0 place-items-center rounded-[10px] transition-colors', open ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'bg-[var(--wa-chip-bg)] text-[var(--wa-icon)]'].join(' ')} aria-hidden="true">
           <Icon name="clock" />
@@ -225,58 +197,16 @@ export default function TimePickerField({
         onClose={close}
         anchorRef={buttonRef}
         title="Pilih jam"
-        width={300}
+        width={220}
         hideHeader
         panelClassName="time-shell"
-        footer={(
-          <div className="flex items-center justify-between gap-2 flex-wrap mt-1">
-            <button
-              type="button"
-              className="inline-flex items-center gap-1.5 px-1 py-2 text-[12px] font-semibold text-rose-600 hover:text-rose-500 disabled:opacity-40 disabled:cursor-not-allowed "
-              disabled={!clearable || !hasValue}
-              onClick={() => {
-                onChange('');
-                close();
-              }}
-            >
-              <Icon name="x" /> Hapus
-            </button>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[13px] font-bold tabular-nums text-[var(--wa-text)]">
-              <span className="text-[var(--wa-accent)]">{pad2(selectedHour)}</span>
-              <span className="text-[var(--wa-text-muted)]">:</span>
-              <span className="text-[var(--wa-accent)]">{pad2(selectedMinute)}</span>
-              <span className="ml-1 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
-            </div>
-            <button
-              type="button"
-              className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]"
-              onClick={() => {
-                const now = new Date();
-                setHM(now.getHours(), now.getMinutes());
-              }}
-            >
-              Sekarang
-            </button>
-          </div>
-        )}
       >
-        <div className="px-1 pt-1 pb-1">
-          <div className="mb-3 flex items-center justify-center gap-2">
-            <div className="inline-flex items-end gap-1 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header)]/50 px-3 py-1.5">
-              <span className="min-w-[2.6ch] text-center text-[30px] font-bold leading-none tabular-nums text-[var(--wa-accent)]">{pad2(selectedHour)}</span>
-              <span className="pb-1 text-[30px] font-bold leading-none text-[var(--wa-text-muted)]">:</span>
-              <span className="min-w-[2.6ch] text-center text-[30px] font-bold leading-none tabular-nums text-[var(--wa-accent)]">{pad2(selectedMinute)}</span>
-              <span className="ml-1 pb-1.5 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
-            </div>
-          </div>
-
-          <div className="flex items-stretch gap-3">
+        <div className="px-1 py-1">
+          <div className="flex items-stretch gap-2">
             <WheelColumn label="Jam" values={hours} selected={selectedHour} onSelect={(h) => setHM(h, selectedMinute)} />
-            <div className="flex items-center pb-2 pt-7 text-2xl font-bold text-[var(--wa-text-muted)]">:</div>
+            <div className="flex items-center pt-4 text-xl font-bold text-[var(--wa-text-muted)]">:</div>
             <WheelColumn label="Menit" values={minutes} selected={selectedMinute} onSelect={(m) => setHM(selectedHour, m)} />
           </div>
-
-          <p className="mt-3 text-center text-[11px] text-[var(--wa-text-muted)]">Geser untuk memilih jam & menit (24 jam).</p>
         </div>
       </PickerShell>
     </div>
