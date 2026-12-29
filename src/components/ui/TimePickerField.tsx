@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Icon from './Icon';
 import PickerShell from './PickerShell';
 
@@ -32,8 +32,6 @@ function relativeTimeLabel(value: string): string {
   return '';
 }
 
-type Mode = 'hour' | 'minute';
-
 interface TimePickerFieldProps {
   id?: string;
   value: string;
@@ -45,35 +43,108 @@ interface TimePickerFieldProps {
   ariaLabel?: string;
 }
 
-function pointToValue(clientX: number, clientY: number, rect: DOMRect, mode: Mode): number {
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const dx = clientX - cx;
-  const dy = clientY - cy;
-  const angle = (Math.atan2(dy, dx) * 180) / Math.PI; // -180..180, 0 at right
-  // convert so 0 is at top
-  let deg = angle + 90;
-  if (deg < 0) deg += 360;
-  if (mode === 'minute') {
-    const minute = Math.round(deg / 6) % 60;
-    return minute;
-  }
-  // hour: determine inner/outer ring by distance
-  const dist = Math.sqrt(dx * dx + dy * dy);
-  const radius = rect.width / 2;
-  const inner = dist < radius * 0.72;
-  let hour = Math.round(deg / 30) % 12; // 0..11 where 0 means 12
-  if (inner) {
-    // inner ring: 00,13..23 (0 -> 0, 1->13 etc)
-    hour = hour === 0 ? 0 : hour + 12;
-  } else {
-    // outer ring: 12,1..11
-    hour = hour === 0 ? 12 : hour;
-    if (hour === 12) hour = 12;
-  }
-  // normalize: we want 0-23
-  if (hour === 24) hour = 0;
-  return hour;
+const ITEM_H = 40;
+const VISIBLE = 5;
+const PAD = Math.floor(VISIBLE / 2) * ITEM_H;
+
+function WheelColumn({
+  label,
+  values,
+  selected,
+  onSelect,
+}: {
+  label: string;
+  values: number[];
+  selected: number;
+  onSelect: (v: number) => void;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | null>(null);
+  const internal = useRef(false);
+
+  const indexFor = useCallback((v: number) => {
+    const idx = values.indexOf(v);
+    return idx >= 0 ? idx : 0;
+  }, [values]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const idx = indexFor(selected);
+    internal.current = true;
+    el.scrollTop = idx * ITEM_H;
+    const t = window.setTimeout(() => { internal.current = false; }, 60);
+    return () => window.clearTimeout(t);
+  }, [selected, indexFor]);
+
+  const settle = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const idx = Math.max(0, Math.min(values.length - 1, Math.round(el.scrollTop / ITEM_H)));
+    const next = values[idx];
+    el.scrollTo({ top: idx * ITEM_H, behavior: 'smooth' });
+    if (next !== selected) onSelect(next);
+  }, [values, selected, onSelect]);
+
+  const onScroll = () => {
+    if (internal.current) return;
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(settle, 80);
+  };
+
+  return (
+    <div className="flex min-w-0 flex-1 flex-col items-center">
+      <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--wa-text-muted)]">{label}</div>
+      <div className="relative w-full" style={{ height: ITEM_H * VISIBLE }}>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 rounded-xl border border-[rgba(var(--wa-accent-rgb),0.22)] bg-[rgba(var(--wa-accent-rgb),0.10)]"
+          style={{ height: ITEM_H }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10"
+          style={{ height: PAD, background: 'linear-gradient(to bottom, var(--wa-panel, #fff) 10%, transparent)' }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
+          style={{ height: PAD, background: 'linear-gradient(to top, var(--wa-panel, #fff) 10%, transparent)' }}
+        />
+        <div
+          ref={ref}
+          onScroll={onScroll}
+          className="h-full overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ scrollSnapType: 'y mandatory', paddingTop: PAD, paddingBottom: PAD }}
+        >
+          {values.map((v) => {
+            const active = v === selected;
+            return (
+              <button
+                key={v}
+                type="button"
+                onClick={() => {
+                  const el = ref.current;
+                  const idx = values.indexOf(v);
+                  if (el) el.scrollTo({ top: idx * ITEM_H, behavior: 'smooth' });
+                  onSelect(v);
+                }}
+                className={[
+                  'flex w-full items-center justify-center tabular-nums transition-[color,transform,opacity] duration-150',
+                  active
+                    ? 'text-[22px] font-bold text-[var(--wa-accent)]'
+                    : 'text-[15px] font-medium text-[var(--wa-text-muted)] opacity-70 hover:opacity-100',
+                ].join(' ')}
+                style={{ height: ITEM_H, scrollSnapAlign: 'center' }}
+              >
+                {pad2(v)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function TimePickerField({
@@ -87,10 +158,7 @@ export default function TimePickerField({
   ariaLabel,
 }: TimePickerFieldProps) {
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Mode>('hour');
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const faceRef = useRef<HTMLDivElement>(null);
-  const draggingRef = useRef(false);
 
   const parsed = parseTimeValue(value);
   const hasValue = Boolean(parsed);
@@ -102,7 +170,6 @@ export default function TimePickerField({
 
   const close = useCallback(() => {
     setOpen(false);
-    setMode('hour');
     window.setTimeout(() => buttonRef.current?.focus({ preventScroll: true }), 0);
   }, []);
 
@@ -110,78 +177,17 @@ export default function TimePickerField({
     onChange(`${pad2(((h % 24) + 24) % 24)}:${pad2(((m % 60) + 60) % 60)}`);
   }, [onChange]);
 
-  const commitFromPointer = useCallback((clientX: number, clientY: number, commitMinute: boolean) => {
-    const face = faceRef.current;
-    if (!face) return;
-    const rect = face.getBoundingClientRect();
-    const next = pointToValue(clientX, clientY, rect, mode);
-    if (mode === 'hour') {
-      setHM(next, minute);
-    } else {
-      const step = Math.max(1, Math.min(30, minuteStep | 0 || 5));
-      const snapped = step > 1 ? Math.round(next / step) * step % 60 : next;
-      setHM(hour, snapped);
-      if (commitMinute) close();
-    }
-  }, [mode, minute, hour, minuteStep, setHM, close]);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-    draggingRef.current = true;
-    commitFromPointer(e.clientX, e.clientY, false);
-  };
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingRef.current) return;
-    commitFromPointer(e.clientX, e.clientY, false);
-  };
-  const onPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!draggingRef.current) return;
-    draggingRef.current = false;
-    commitFromPointer(e.clientX, e.clientY, true);
-    if (mode === 'hour') setMode('minute');
-  };
-
-  const hourNumbers = useMemo(() => {
-    const items: Array<{ value: number; label: string; x: number; y: number; inner: boolean }> = [];
-    const size = 240;
-    const cx = size / 2;
-    const cy = size / 2;
-    const outerR = 92;
-    const innerR = 62;
-    for (let i = 0; i < 12; i++) {
-      const angle = ((i * 30) - 90) * Math.PI / 180;
-      const outerVal = i === 0 ? 12 : i;
-      const innerVal = i === 0 ? 0 : i + 12;
-      items.push({ value: outerVal, label: String(outerVal), x: cx + outerR * Math.cos(angle), y: cy + outerR * Math.sin(angle), inner: false });
-      items.push({ value: innerVal, label: pad2(innerVal), x: cx + innerR * Math.cos(angle), y: cy + innerR * Math.sin(angle), inner: true });
-    }
-    return items;
-  }, []);
-
-  const minuteNumbers = useMemo(() => {
-    const items: Array<{ value: number; label: string; x: number; y: number }> = [];
-    const size = 240;
-    const cx = size / 2;
-    const cy = size / 2;
-    const r = 92;
-    for (let i = 0; i < 12; i++) {
-      const val = (i * 5) % 60;
-      const angle = ((i * 30) - 90) * Math.PI / 180;
-      items.push({ value: val, label: pad2(val), x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) });
-    }
-    return items;
-  }, []);
+  const hours = useMemo(() => Array.from({ length: 24 }, (_, i) => i), []);
+  const minutes = useMemo(() => {
+    const step = Math.max(1, Math.min(30, minuteStep | 0 || 5));
+    const arr: number[] = [];
+    for (let i = 0; i < 60; i += step) arr.push(i);
+    if (!arr.includes(minute)) arr.push(minute);
+    return arr.sort((a, b) => a - b);
+  }, [minuteStep, minute]);
 
   const selectedHour = ((hour % 24) + 24) % 24;
   const selectedMinute = ((minute % 60) + 60) % 60;
-  const handAngle = mode === 'hour'
-    ? ((selectedHour % 12) * 30)
-    : (selectedMinute * 6);
-  const handLength = mode === 'hour'
-    ? (selectedHour === 0 || selectedHour > 12 ? 62 : 92)
-    : 92;
-  const handColor = 'var(--wa-picker-hand, var(--wa-accent))';
 
   return (
     <div className="picker-anchor">
@@ -190,7 +196,7 @@ export default function TimePickerField({
         id={id}
         type="button"
         disabled={disabled}
-        onClick={() => { setOpen(previous => !previous); setMode('hour'); }}
+        onClick={() => setOpen(previous => !previous)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={ariaLabel}
@@ -219,7 +225,7 @@ export default function TimePickerField({
         onClose={close}
         anchorRef={buttonRef}
         title="Pilih jam"
-        width={252}
+        width={300}
         hideHeader
         panelClassName="time-shell"
         footer={(
@@ -235,6 +241,12 @@ export default function TimePickerField({
             >
               <Icon name="x" /> Hapus
             </button>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[13px] font-bold tabular-nums text-[var(--wa-text)]">
+              <span className="text-[var(--wa-accent)]">{pad2(selectedHour)}</span>
+              <span className="text-[var(--wa-text-muted)]">:</span>
+              <span className="text-[var(--wa-accent)]">{pad2(selectedMinute)}</span>
+              <span className="ml-1 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
+            </div>
             <button
               type="button"
               className="inline-flex items-center rounded-full border border-[var(--wa-border)] bg-[var(--wa-panel)] px-3 py-1.5 text-[12px] font-semibold text-[var(--wa-text)] hover:bg-[var(--wa-list-hover)]"
@@ -248,73 +260,23 @@ export default function TimePickerField({
           </div>
         )}
       >
-        <div className="flex flex-col items-center gap-3">
-          <div className="inline-flex items-end gap-1 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header)]/50 px-2 py-1">
-            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'hour' ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]'}`} onClick={() => setMode('hour')}>
-              {pad2(selectedHour)}
-            </button>
-            <span className="pb-1 text-[30px] font-bold leading-none text-[var(--wa-text-muted)]">:</span>
-            <button type="button" className={`min-w-[2.6ch] rounded-lg px-1 py-1 text-[30px] font-bold leading-none tabular-nums transition-colors ${mode === 'minute' ? 'bg-[rgba(var(--wa-accent-rgb),0.12)] text-[var(--wa-accent)]' : 'text-[var(--wa-text-muted)] hover:text-[var(--wa-text)]'}`} onClick={() => setMode('minute')}>
-              {pad2(selectedMinute)}
-            </button>
-            <span className="ml-1 pb-1.5 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
+        <div className="px-1 pt-1 pb-1">
+          <div className="mb-3 flex items-center justify-center gap-2">
+            <div className="inline-flex items-end gap-1 rounded-xl border border-[var(--wa-border)] bg-[var(--wa-panel-header)]/50 px-3 py-1.5">
+              <span className="min-w-[2.6ch] text-center text-[30px] font-bold leading-none tabular-nums text-[var(--wa-accent)]">{pad2(selectedHour)}</span>
+              <span className="pb-1 text-[30px] font-bold leading-none text-[var(--wa-text-muted)]">:</span>
+              <span className="min-w-[2.6ch] text-center text-[30px] font-bold leading-none tabular-nums text-[var(--wa-accent)]">{pad2(selectedMinute)}</span>
+              <span className="ml-1 pb-1.5 text-[10px] font-extrabold tracking-[0.06em] text-[var(--wa-text-muted)]">WIB</span>
+            </div>
           </div>
 
-          <div
-            ref={faceRef}
-            className="h-[210px] w-[210px] max-w-full rounded-full touch-none select-none"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={onPointerUp}
-            onPointerCancel={() => { draggingRef.current = false; }}
-            role="application"
-            aria-label={mode === 'hour' ? 'Pilih jam' : 'Pilih menit'}
-          >
-            <svg viewBox="0 0 240 240" width="240" height="240" className="block h-full w-full">
-              <circle cx="120" cy="120" r="116" className="fill-[var(--wa-picker-control)] stroke-[var(--wa-border)]" strokeWidth="1" />
-              <circle cx="120" cy="120" r="2.5" fill={handColor} />
-              <line
-                x1="120" y1="120"
-                x2={120 + handLength * Math.sin((handAngle * Math.PI) / 180)}
-                y2={120 - handLength * Math.cos((handAngle * Math.PI) / 180)}
-                stroke={handColor} strokeWidth="2.5" strokeLinecap="round"
-              />
-              <circle
-                cx={120 + handLength * Math.sin((handAngle * Math.PI) / 180)}
-                cy={120 - handLength * Math.cos((handAngle * Math.PI) / 180)}
-                r="16" fill={handColor}
-              />
-              {(mode === 'hour' ? hourNumbers : minuteNumbers).map((item) => {
-                const selected = mode === 'hour' ? item.value === selectedHour : item.value === selectedMinute;
-                return (
-                  <g key={`${mode}-${item.value}-${(item as any).inner ? 'i' : 'o'}`}>
-                    <text
-                      x={item.x}
-                      y={item.y}
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      className={(item as any).inner ? 'fill-[var(--wa-text-muted)]' : 'fill-[var(--wa-text)]'}
-                      style={{ fontSize: (item as any).inner ? 10 : 13, fontWeight: 600, fontVariantNumeric: 'tabular-nums', opacity: selected ? 0 : 1 }}
-                    >
-                      {item.label}
-                    </text>
-                  </g>
-                );
-              })}
-              {/* selected number shown in hand circle */}
-              <text
-                x={120 + handLength * Math.sin((handAngle * Math.PI) / 180)}
-                y={120 - handLength * Math.cos((handAngle * Math.PI) / 180)}
-                textAnchor="middle" dominantBaseline="central"
-                className="fill-white"
-                style={{ fontSize: 14, fontWeight: 700, fontVariantNumeric: 'tabular-nums', pointerEvents: 'none' }}
-              >
-                {mode === 'hour' ? pad2(selectedHour) : pad2(selectedMinute)}
-              </text>
-            </svg>
+          <div className="flex items-stretch gap-3">
+            <WheelColumn label="Jam" values={hours} selected={selectedHour} onSelect={(h) => setHM(h, selectedMinute)} />
+            <div className="flex items-center pb-2 pt-7 text-2xl font-bold text-[var(--wa-text-muted)]">:</div>
+            <WheelColumn label="Menit" values={minutes} selected={selectedMinute} onSelect={(m) => setHM(selectedHour, m)} />
           </div>
 
-          {/* indikator mode dihapus agar lebih simpel */}
+          <p className="mt-3 text-center text-[11px] text-[var(--wa-text-muted)]">Geser untuk memilih jam & menit (24 jam).</p>
         </div>
       </PickerShell>
     </div>
