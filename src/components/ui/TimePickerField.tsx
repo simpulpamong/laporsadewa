@@ -132,7 +132,7 @@ export default function TimePickerField({
   onChange,
   placeholder = 'Pilih jam',
   minuteStep = 5,
-  clearable = true,
+  clearable: _clearable = true,
   disabled = false,
   ariaLabel,
 }: TimePickerFieldProps) {
