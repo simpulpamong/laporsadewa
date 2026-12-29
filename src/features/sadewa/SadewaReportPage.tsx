@@ -77,8 +77,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
             <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-32 md:pb-6">
               <div className="h-4" />
               {chatIntro}
-              <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
-                <SadewaForm className="slot-form" controller={controller} disabled={busy} onContinue={jumpToPhotos} />
+              <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(340px,.95fr)_minmax(0,1.05fr)]">
                 <PhotoManager className="slot-photos" buildContext={buildContext}>
                   <div className="flex gap-2">
                     <button type="button" className={draftButton} onClick={drafts.saveDraft} disabled={drafts.saving || busy || !ready}>
@@ -90,6 +89,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
                     </button>
                   </div>
                 </PhotoManager>
+                <SadewaForm className="slot-form" controller={controller} disabled={busy} onContinue={jumpToPhotos} />
               </div>
             </main>
           </div>
@@ -112,8 +112,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
         <main className="mx-auto flex min-h-0 w-full max-w-[1240px] flex-1 flex-col px-[max(14px,env(safe-area-inset-left))] pb-24 md:pb-8">
         <div className="h-4" />
         {chatIntro}
-        <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(0,1.05fr)_minmax(340px,.95fr)]">
-          <SadewaForm className="slot-form" controller={controller} disabled={busy} onContinue={jumpToPhotos} />
+        <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(340px,.95fr)_minmax(0,1.05fr)]">
           <PhotoManager className="slot-photos" buildContext={buildContext}>
             <div className="flex gap-2">
               <button type="button" className={draftButton} onClick={drafts.saveDraft} disabled={drafts.saving || busy || !ready}>
@@ -125,6 +124,7 @@ export default function SadewaReportPage({ template = '', format = null, embedde
               </button>
             </div>
           </PhotoManager>
+          <SadewaForm className="slot-form" controller={controller} disabled={busy} onContinue={jumpToPhotos} />
         </div>
         <SubmitBar onSubmit={submit} busy={busy} disabled={photoCount === 0 || isProcessing} formReady={formReady && online} photoBusy={isProcessing} label="KIRIM LAPORAN" onFixForm={jumpToIncomplete} onJumpToPhotos={jumpToPhotos} />
         </main>
