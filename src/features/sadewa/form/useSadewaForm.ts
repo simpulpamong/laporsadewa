@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { splitChoices, type FormatConfig, type FormatField } from '@/engine/fieldCodec';
 import { useApp } from '@/features/core/AppContext';
-import { roleField } from '@/engine/answers';
+import { mainLocationField } from '@/engine/answers';
 import { configuredFields, effectiveFieldType, fieldOptions, visibleFormFields } from '@/engine/fields';
 import {
   buildFormText,
@@ -65,7 +65,6 @@ function fieldsSignature(fields: FormatField[]): string {
       field.key,
       field.label,
       effectiveFieldType(field),
-      field.role || '',
       field.required ? '1' : '0',
       (field.options || []).join('~'),
       field.placeholder || '',
@@ -99,7 +98,7 @@ export function useSadewaForm({
 
   const fields = useMemo(() => effectiveFormat.fields, [effectiveFormat]);
   const formFields = useMemo(() => visibleFormFields(fields), [fields]);
-  const locationField = useMemo(() => roleField(fields, 'lokasi'), [fields]);
+  const locationField = useMemo(() => mainLocationField(fields), [fields]);
 
   /* ── Isian: dimuat ulang saat subkategori, susunan kolom, atau reset berubah ── */
   const source = `${scope}#${formEpoch}#${useMemo(() => fieldsSignature(fields), [fields])}`;

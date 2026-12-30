@@ -30,10 +30,9 @@ export const formatDateFolder = (date: Date) => `${date.getDate()} ${formatMonth
 
 const EXTENSIONS: Record<string, string> = { 'image/png': '.png', 'image/gif': '.gif', 'image/webp': '.webp' };
 
-/** Nama berkas foto di Drive, mis. "[KAMERA]_26 September 2026_Suyatno_1_a1b2c3d4.jpg". */
-export function buildPhotoFileName(options: { source: string; date: Date; person?: string; index: number; mime: string; digest: string }): string {
-  const person = String(options.person || '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 20);
+/** Nama berkas foto di Drive, mis. "[KAMERA]_26 September 2026_1_a1b2c3d4.jpg". */
+export function buildPhotoFileName(options: { source: string; date: Date; index: number; mime: string; digest: string }): string {
   return [
-    options.source === 'camera' ? '[KAMERA]' : '[GALERI]', formatDateFolder(options.date), person, options.index, options.digest,
-  ].filter(Boolean).join('_') + (EXTENSIONS[options.mime] || '.jpg');
+    options.source === 'camera' ? '[KAMERA]' : '[GALERI]', formatDateFolder(options.date), options.index, options.digest,
+  ].join('_') + (EXTENSIONS[options.mime] || '.jpg');
 }

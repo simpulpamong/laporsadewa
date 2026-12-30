@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { formatFieldValue, parseTable, serializeTable, splitChoices, toControlValue } from '../fieldCodec';
 import { buildFormText, extractCoords, normalizeFieldValue, serializeDynamicValues, validateFormValues } from '../formValues';
-import { answersFromText, readAnswers, roleField, summarize } from '../answers';
+import { answersFromText, readAnswers, summarize } from '../answers';
 import { configuredFields } from '../fields';
 import { parseIndonesianDate } from '../reportMeta';
 import { removeReports, syncReports, type SheetReport } from '../server/reportSheet';
@@ -32,16 +32,15 @@ test('nilai yang dibaca server dari form sama dengan nilai yang dikirim', () => 
   assert.deepEqual(Object.fromEntries(fields.map(f => [f.key, values[f.key]])), stored);
 });
 
-test('data umum laporan mengikuti peran yang dipilih admin, bukan nama kolom', () => {
+test('data umum laporan mengikuti jenis kolom, bukan nama kolom', () => {
   const custom = configuredFields({ fields: [
-    { key: 'pelapor', label: 'Pelapor', type: 'text' }, { key: 'lokasi', label: 'Lokasi', type: 'text' },
+    { key: 'tanggal', label: 'Tanggal', type: 'text' }, { key: 'lokasi', label: 'Lokasi', type: 'text' },
     { key: 'a1', label: 'Titik Api', type: 'location' }, { key: 'a2', label: 'Kapan', type: 'datetime' },
-    { key: 'a3', label: 'Ketua Tim', type: 'text', role: 'pelapor' },
+    { key: 'a3', label: 'Selesai', type: 'date' },
   ] });
-  const values = { pelapor: 'Warga', lokasi: 'Dapur', a1: 'Alun-alun', a2: '3 Maret 2026', a3: 'Suyatno' };
-  assert.deepEqual(summarize(custom, values), { lokasi: 'Alun-alun', tanggal: '3 Maret 2026', pelapor: 'Suyatno' });
-  assert.equal(roleField(custom.map(f => (f.key === 'lokasi' ? { ...f, role: 'lokasi' as const } : f)), 'lokasi')!.key, 'lokasi', 'pilihan admin mengalahkan jenis kolom');
-  assert.deepEqual(summarize(custom.slice(0, 2), values), { lokasi: '', tanggal: '', pelapor: '' });
+  const values = { tanggal: 'Kemarin', lokasi: 'Dapur', a1: 'Alun-alun', a2: '3 Maret 2026', a3: '4 Maret 2026' };
+  assert.deepEqual(summarize(custom, values), { lokasi: 'Alun-alun', tanggal: '3 Maret 2026' });
+  assert.deepEqual(summarize(custom.slice(0, 2), values), { lokasi: '', tanggal: '' });
 });
 
 test('format yang belum diatur admin tidak memunculkan kolom karangan', () => {

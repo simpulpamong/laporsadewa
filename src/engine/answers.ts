@@ -2,20 +2,18 @@
  * Membaca isian laporan sesuai kolom yang diatur admin.
  *
  * Tidak ada nama kolom yang dikenal di sini. Data umum untuk daftar Rekap, peta,
- * dan nama folder Drive diambil dari peran kolom (`role`) yang dipilih admin.
+ * dan nama folder Drive diambil dari kolom pertama berjenis lokasi dan tanggal.
  */
-import { formatFieldValue, type FieldRole, type FormatField } from './fieldCodec';
+import { formatFieldValue, type FormatField } from './fieldCodec';
 
-/** Tipe kolom yang dengan sendirinya memegang peran bila admin tidak memilih kolom lain. */
-const ROLE_TYPES: Record<FieldRole, string[]> = { lokasi: ['location'], tanggal: ['date', 'datetime'], pelapor: [] };
+const firstOfType = (fields: FormatField[], ...types: string[]) => fields.find(f => types.includes(f.type || 'text')) ?? null;
 
-export function roleField(fields: FormatField[], role: FieldRole): FormatField | null {
-  return fields.find(f => f.role === role) ?? fields.find(f => !f.role && ROLE_TYPES[role].includes(f.type || 'text')) ?? null;
-}
+/** Kolom yang menentukan titik laporan di peta. */
+export const mainLocationField = (fields: FormatField[]) => firstOfType(fields, 'location');
 
-export function summarize(fields: FormatField[], values: Record<string, string>): Record<FieldRole, string> {
-  const of = (role: FieldRole) => values[roleField(fields, role)?.key ?? ''] || '';
-  return { lokasi: of('lokasi'), tanggal: of('tanggal'), pelapor: of('pelapor') };
+export function summarize(fields: FormatField[], values: Record<string, string>): { lokasi: string; tanggal: string } {
+  const answer = (field: FormatField | null) => (field ? values[field.key] || '' : '');
+  return { lokasi: answer(mainLocationField(fields)), tanggal: answer(firstOfType(fields, 'date', 'datetime')) };
 }
 
 export const words = (text: unknown) => String(text ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();

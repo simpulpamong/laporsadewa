@@ -8,8 +8,8 @@ import { APP_NAME, APP_TAGLINE } from '@/lib/constants';
 import { resolveKategoriImage, resolveKategoriImageOrNull } from '@/lib/kategoriImage';
 import { getCategoryLogoSrc } from '@/lib/categoryLogo';
 import { useTheme } from '@/lib/theme';
-import { fetchConfigSWR, type DynamicCategory, type DynamicConfig, type DynamicSubcategory } from '@/lib/configCache';
-import { getLastCatId, setLastCatId, setLastSubSlug } from '@/lib/navMemory';
+import { fetchConfigSWR, peekConfig, type DynamicCategory, type DynamicConfig, type DynamicSubcategory } from '@/lib/configCache';
+import { getLastCatId, peekLastCatId, setLastCatId, setLastSubSlug } from '@/lib/navMemory';
 import LandingGuideSheet from '@/features/landing/LandingGuideSheet';
 
 function sortItems<T extends { order?: number; name: string; id: string }>(arr: T[]) {
@@ -18,6 +18,14 @@ function sortItems<T extends { order?: number; name: string; id: string }>(arr: 
     const ob = Number.isFinite(b.order) ? b.order! : Infinity;
     return oa - ob || a.name.localeCompare(b.name);
   });
+}
+
+const isActive = (item: { active?: boolean }) => item.active !== false;
+
+/** Kategori yang harus terbuka: induk subkategori aktif, atau kategori terakhir yang dibuka. */
+function openedCategory(cats: DynamicCategory[], subs: DynamicSubcategory[], activeSlug?: string, lastCatId?: string | null) {
+  const sub = activeSlug ? subs.find(s => s.slug === activeSlug || s.id === activeSlug) : undefined;
+  return cats.find(c => c.id === (sub?.categoryId ?? lastCatId)) ?? null;
 }
 
 function Avatar({ src, alt }: { src?: string | null; alt: string }) {
@@ -53,10 +61,11 @@ function ListSkeleton() {
 export default function CategorySidebar({ activeSlug, onNavigateSub, onOpenAdmin, onOpenLaporan, adminActive = false }: { activeSlug?: string; onNavigateSub?: (slug: string) => void; onOpenAdmin?: () => void; onOpenLaporan?: () => void; adminActive?: boolean }) {
   const { theme, toggleTheme, mounted: themeMounted } = useTheme();
 
-  const [cats, setCats] = useState<DynamicCategory[]>([]);
-  const [subs, setSubs] = useState<DynamicSubcategory[]>([]);
-  const [selCat, setSelCat] = useState<DynamicCategory | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [cats, setCats] = useState<DynamicCategory[]>(() => sortItems((peekConfig()?.categories ?? []).filter(isActive)));
+  const [subs, setSubs] = useState<DynamicSubcategory[]>(() => sortItems((peekConfig()?.subcategories ?? []).filter(isActive)));
+  const [selCat, setSelCat] = useState<DynamicCategory | null>(() => openedCategory(cats, subs, activeSlug, peekLastCatId()));
+  // Daftar baru tampil setelah kategori terakhir diketahui, supaya tidak berganti isi sesaat setelah muncul.
+  const [loading, setLoading] = useState(() => !cats.length || (!activeSlug && peekLastCatId() === undefined));
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -70,26 +79,17 @@ export default function CategorySidebar({ activeSlug, onNavigateSub, onOpenAdmin
 
   useEffect(() => {
     let off = false;
-    const apply = (cfg: DynamicConfig) => {
+    const apply = async (cfg: DynamicConfig) => {
+      const lastCatId = await getLastCatId().catch(() => null);
       if (off) return;
       setError('');
-      const nextCats = sortItems(cfg.categories.filter(c => c.active !== false));
-      const nextSubs = sortItems(cfg.subcategories.filter(s => s.active !== false));
+      const nextCats = sortItems(cfg.categories.filter(isActive));
+      const nextSubs = sortItems(cfg.subcategories.filter(isActive));
       setCats(nextCats); setSubs(nextSubs); setLoading(false);
 
-      // If there's an active slug, open its parent category
-      if (activeSlug) {
-        const sub = nextSubs.find(s => s.slug === activeSlug || s.id === activeSlug);
-        if (sub) {
-          const cat = nextCats.find(c => c.id === sub.categoryId);
-          if (cat) { setSelCat(cat); void setLastCatId(cat.id); return; }
-        }
-      }
-      getLastCatId().then(id => {
-        if (!id || off) return;
-        const found = nextCats.find(c => c.id === id);
-        if (found) { setSelCat(found); }
-      }).catch(() => {});
+      const opened = openedCategory(nextCats, nextSubs, activeSlug, lastCatId);
+      setSelCat(opened);
+      if (activeSlug && opened) void setLastCatId(opened.id);
     };
     const refresh = (force = false) => {
       fetchConfigSWR({ force }).then(apply).catch((e: unknown) => {
@@ -162,7 +162,7 @@ export default function CategorySidebar({ activeSlug, onNavigateSub, onOpenAdmin
 
       <div className="shrink-0 px-3 pb-2 flex items-center gap-2 overflow-x-auto scrollbar-hide">
         <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--wa-chip-active-bg)] text-[var(--wa-chip-active-text)] text-[13px] font-medium whitespace-nowrap">{selCat ? 'Subkategori' : 'Semua'}</span>
-        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--wa-chip-bg)] text-[var(--wa-chip-text)] text-[13px] font-medium whitespace-nowrap">{selCat ? `${filteredSubs.length} item` : `${filteredCats.length} kategori`}</span>
+        <span className="inline-flex items-center px-3 py-1.5 rounded-full bg-[var(--wa-chip-bg)] text-[var(--wa-chip-text)] text-[13px] font-medium whitespace-nowrap">{loading ? 'Memuat…' : selCat ? `${filteredSubs.length} item` : `${filteredCats.length} kategori`}</span>
       </div>
 
       <div className="h-px bg-[var(--wa-border)] mx-0" />

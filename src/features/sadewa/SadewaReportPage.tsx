@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CloudDownload, CloudUpload, Lock } from 'lucide-react';
+import { useOutletContext } from 'react-router-dom';
 import { cn } from '@/lib/cn';
+import type { ShellContext } from '@/components/WorkspaceShell';
 import BrandHeader from '@/components/layout/BrandHeader';
 import Modals from '@/components/Modals';
 import SettingsSheet from '@/components/SettingsSheet';
@@ -24,6 +26,8 @@ export default function SadewaReportPage({ template = '', format = null, embedde
   const { submit, busy } = useSadewaSubmit(controller);
   const formatIssues = useMemo(() => controller.issues.filter(i => i.severity === 'format').length, [controller.issues]);
   const formReady = controller.missingRequired.length === 0 && formatIssues === 0;
+  const { setLocked } = useOutletContext<ShellContext>();
+  useEffect(() => { setLocked(busy); return () => setLocked(false); }, [busy, setLocked]);
   const paneRef = useRef<HTMLDivElement>(null);
   const [paneEl, setPaneEl] = useState<HTMLElement | null>(null);
   useEffect(() => { setPaneEl(paneRef.current); }, []);
@@ -54,8 +58,8 @@ export default function SadewaReportPage({ template = '', format = null, embedde
 
   const chatIntro = (
     <div className="mb-3 flex flex-col items-center gap-2.5 pt-1">
-      <span className="wa-date-chip wa-bubble-in">HARI INI</span>
-      <div className="wa-notice-bubble wa-bubble-in max-w-[min(92%,520px)] rounded-[10px] px-3 py-1.5 text-center shadow-sm">
+      <span className="wa-date-chip">HARI INI</span>
+      <div className="wa-notice-bubble max-w-[min(92%,520px)] rounded-[10px] px-3 py-1.5 text-center shadow-sm">
         <p className="m-0 text-[11px] leading-snug">
           <span className="inline-flex items-start justify-center gap-1.5">
             <Lock className="mt-[2px] h-3 w-3 shrink-0 text-[var(--wa-text-muted)]" aria-hidden="true" />
@@ -72,9 +76,9 @@ export default function SadewaReportPage({ template = '', format = null, embedde
       <PortalScopeProvider container={paneEl} scoped={Boolean(paneEl)}>
         <div ref={paneRef} className="relative isolate h-full min-h-0 overflow-hidden bg-[var(--wa-app-bg)] flex flex-col">
           <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
-          <BrandHeader embedded={embedded} />
+          <BrandHeader />
           <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
-            <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-32 md:pb-6">
+            <main className="wa-page-enter mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-32 md:pb-6">
               <div className="h-4" />
               {chatIntro}
               <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(340px,.95fr)_minmax(0,1.05fr)]">
@@ -108,8 +112,8 @@ export default function SadewaReportPage({ template = '', format = null, embedde
     <div className="relative isolate min-h-dvh bg-[var(--wa-app-bg)]">
       <div className="wa-chat-pattern pointer-events-none absolute inset-0 -z-10 opacity-60" />
       <div className="flex min-h-dvh w-full flex-col">
-        <BrandHeader embedded />
-        <main className="mx-auto flex min-h-0 w-full max-w-[1240px] flex-1 flex-col px-[max(14px,env(safe-area-inset-left))] pb-24 md:pb-8">
+        <BrandHeader />
+        <main className="wa-page-enter mx-auto flex min-h-0 w-full max-w-[1240px] flex-1 flex-col px-[max(14px,env(safe-area-inset-left))] pb-24 md:pb-8">
         <div className="h-4" />
         {chatIntro}
         <div className="grid flex-1 grid-cols-1 items-start gap-4 pb-2 xl:grid-cols-[minmax(340px,.95fr)_minmax(0,1.05fr)]">

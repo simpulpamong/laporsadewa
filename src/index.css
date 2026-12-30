@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Great+Vibes&family=Inter:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @import "./styles/wa-polish.css";
 
@@ -29,13 +28,11 @@
   }
   *, *::before, *::after { box-sizing: border-box; }
   #root { min-height: 100vh; min-height: -webkit-fill-available; width: 100%; overflow-x: clip; }
-  @keyframes wa-route-enter {
-    from { opacity: .72; transform: translateY(3px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-  #root.route-changing { animation: wa-route-enter .18s ease-out both; }
+  /* Hanya opacity: transform pada pembungkus membuat elemen fixed ikut bergeser. */
+  @keyframes wa-page-enter { from { opacity: 0; } }
+  .wa-page-enter { animation: wa-page-enter .16s ease-out; }
   @media (prefers-reduced-motion: reduce) {
-    #root.route-changing { animation: none; }
+    .wa-page-enter { animation: none; }
   }
   :focus-visible { outline: 2px solid var(--wa-accent); outline-offset: 2px; }
   button, input, textarea, select { font: inherit; }
@@ -54,18 +51,12 @@ html.light-mode ::-webkit-scrollbar-thumb { background-color: rgba(148,163,184,.
 @keyframes sheet-in   { from { opacity:0; transform:translateY(100%) } to { opacity:1; transform:translateY(0) } }
 @keyframes overlay-in { from { opacity:0 } to { opacity:1 } }
 @keyframes spin-k     { to { transform:rotate(360deg) } }
-@keyframes pulse-k    { 0%,100% { opacity:.35 } 50% { opacity:.8 } }
-@keyframes fade-up    { from { opacity:0; transform:translateY(8px) } to { opacity:1; transform:translateY(0) } }
-@keyframes toast-in   { from { opacity:0; transform:translateX(16px) scale(.96) } to { opacity:1; transform:translateX(0) scale(1) } }
 @keyframes shimmer    { from { background-position: -200% 0 } to { background-position: 200% 0 } }
 
 .animate-modal-in   { animation: modal-in   .2s cubic-bezier(.22,.68,0,1.1) both; }
 .animate-sheet-in   { animation: sheet-in   .3s cubic-bezier(.22,.68,0,1.1) both; }
 .animate-overlay-in { animation: overlay-in .15s ease-out both; }
 .animate-spin-custom { animation: spin-k .8s linear infinite; }
-.animate-pulse-skel  { animation: pulse-k 1.5s ease-in-out infinite; }
-.animate-fade-up     { animation: fade-up .2s ease-out both; }
-.animate-toast-in    { animation: toast-in .22s cubic-bezier(.22,.68,0,1.1) both; }
 .animate-shimmer     {
   background: linear-gradient(90deg, transparent 0%, rgba(148,163,184,.08) 50%, transparent 100%);
   background-size: 200% 100%;
@@ -413,17 +404,6 @@ html.light-mode .wa-chat-pattern {
   background-size: 300px 300px;
   background-repeat: repeat;
 }
-
-@keyframes wa-slide-in-right {
-  from { transform: translateX(18%); opacity: .4; }
-  to   { transform: translateX(0); opacity: 1; }
-}
-@keyframes wa-slide-in-left {
-  from { transform: translateX(-18%); opacity: .4; }
-  to   { transform: translateX(0); opacity: 1; }
-}
-.wa-slide-right { animation: wa-slide-in-right .18s ease-out; }
-.wa-slide-left  { animation: wa-slide-in-left .18s ease-out; }
 
 @keyframes wa-bubble-in {
   from { opacity: 0; transform: translateY(8px) scale(.98); }

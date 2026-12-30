@@ -150,7 +150,6 @@ export async function uploadPhoto(data: SubmitData) {
     folderId: trusted ? folderId : undefined,
     fileName: buildPhotoFileName({
       source: data.foto?.source === 'camera' ? 'camera' : 'gallery', date,
-      person: ctx.summary.pelapor,
       // Sidik isi membuat retry memakai berkas yang sama, sedangkan foto pengganti selalu berkas baru.
       index, mime, digest: crypto.createHash('sha256').update(dataUrl).digest('hex').slice(0, 8),
     }),

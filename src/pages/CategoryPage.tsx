@@ -1,17 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useOutletContext, useParams } from 'react-router-dom';
 import { ArrowLeft, Moon, Send, Settings, Sun, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/cn';
 import { AppProvider } from '@/features/core/AppContext';
 import SadewaReportPage from '@/features/sadewa/SadewaReportPage';
-import CategorySidebar from '@/components/CategorySidebar';
-import AdminWorkspace from '@/components/AdminWorkspace';
+import type { ShellContext } from '@/components/WorkspaceShell';
 import type { CategoryDef } from '@/lib/constants';
-import { fetchConfigSWR, findSubcategory, type DynamicFormat } from '@/lib/configCache';
+import { fetchConfigSWR, findSubcategory, peekConfig, type DynamicConfig, type DynamicSubcategory } from '@/lib/configCache';
 import { getCategoryIdentity } from '@/lib/categoryLogo';
 import { useTheme } from '@/lib/theme';
 import NotFoundPage from './NotFoundPage';
-import { PortalScopeProvider } from '@/components/ui/PortalScope';
 
 function Shimmer({ className }: { className?: string }) {
   return <div className={cn('rounded-xl bg-[var(--wa-panel-header)] animate-shimmer', className)} />;
@@ -24,7 +22,7 @@ function humanizeSlug(slug?: string) {
 }
 
 /** Topbar loading: sudah berbentuk topbar asli (bukan skeleton). */
-function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle: string; embedded?: boolean }) {
+function LoadingTopbar({ title, subtitle }: { title: string; subtitle: string }) {
   const { theme, toggleTheme } = useTheme();
   return (
     <header className="wa-mobile-header relative z-40 w-full shrink-0 px-[max(14px,env(safe-area-inset-left))] pt-[max(8px,env(safe-area-inset-top))] pb-2 mb-0 border-b border-[var(--wa-border)]">
@@ -53,7 +51,7 @@ function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle:
           <button
             type="button"
             onClick={toggleTheme}
-            className={cn('wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors', embedded && 'md:hidden')}
+            className={cn('wa-mobile-header-icon w-10 h-10 rounded-full grid place-items-center text-[var(--wa-icon)] hover:bg-[rgba(134,150,160,0.1)] transition-colors md:hidden')}
             aria-label="Ganti tema"
             title="Ganti tema"
           >
@@ -73,9 +71,9 @@ function LoadingTopbar({ title, subtitle, embedded }: { title: string; subtitle:
 }
 
 /** Submit bar loading: tombol kirim sudah terbentuk, hanya nonaktif sementara. */
-function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
+function LoadingSubmitBar() {
   return (
-    <div className={cn('relative z-[2] shrink-0 bg-transparent', embedded && 'bg-transparent')}>
+    <div className="relative z-[2] shrink-0">
       <div className="mx-auto flex w-full max-w-[980px] min-w-0 items-end gap-2 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-3">
         <button
           type="button"
@@ -99,7 +97,7 @@ function LoadingSubmitBar({ embedded }: { embedded?: boolean }) {
           className="wa-send-btn inline-flex h-[48px] shrink-0 cursor-not-allowed items-center justify-center gap-2 rounded-full px-4 text-white opacity-60 shadow-[var(--wa-shadow)] sm:px-5"
         >
           <Send className="h-[20px] w-[20px] translate-x-[1px]" />
-          <span className="hidden sm:inline text-[13px] font-bold tracking-wide">Kirim</span>
+          <span className="hidden md:inline text-[13px] font-bold tracking-wide">Kirim</span>
         </button>
       </div>
     </div>
@@ -186,127 +184,96 @@ function FormContentSkeleton() {
   );
 }
 
+/** Topbar dan bilah kirim sudah terbentuk; hanya isi form yang berupa skeleton. */
+function LoadingPane({ title, isDesktop }: { title: string; isDesktop: boolean }) {
+  return (
+    <div className={cn('relative isolate flex flex-col overflow-hidden bg-[var(--wa-app-bg)]', isDesktop ? 'h-full' : 'h-dvh')}>
+      <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
+      <LoadingTopbar title={title} subtitle="Memuat formulir laporan..." />
+      <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
+        <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
+          <div className="h-4" />
+          <LoadingChatIntro title={title} />
+          <FormContentSkeleton />
+        </main>
+      </div>
+      <LoadingSubmitBar />
+    </div>
+  );
+}
+
+function LoadFailed({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="grid h-full min-h-dvh place-items-center bg-[var(--wa-app-bg)] p-6 text-center md:min-h-0">
+      <div className="max-w-sm">
+        <h1 className="text-base font-semibold text-[var(--wa-text)]">Formulir belum bisa dimuat</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--wa-text-muted)]">{message}</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <Link to="/" className="inline-flex min-h-[42px] items-center rounded-full border border-[var(--wa-border)] px-5 text-sm font-semibold text-[var(--wa-text)]">Kembali</Link>
+          <button type="button" onClick={onRetry} className="inline-flex min-h-[42px] items-center rounded-full bg-[var(--wa-accent)] px-5 text-sm font-semibold text-white">Coba lagi</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function describeCategory(cfg: DynamicConfig, sub: DynamicSubcategory): CategoryDef {
+  const cat = cfg.categories.find(c => c.id === sub.categoryId);
+  const identity = getCategoryIdentity({
+    id: cat?.id,
+    slug: `${cat?.slug ?? ''} ${sub.slug ?? ''}`.trim(),
+    name: `${cat?.name ?? ''} ${sub.name ?? ''}`.trim(),
+    description: `${cat?.description ?? ''} ${sub.description ?? ''}`.trim(),
+  });
+  return {
+    slug: sub.slug,
+    name: sub.name,
+    description: sub.description || cat?.description || '',
+    href: `/${sub.slug}`,
+    flow: 'sadewa',
+    photoHint: 'Foto lokasi dan dokumentasi',
+    image: sub.image || cat?.image || '/assets/sadewa.svg',
+    parentCategory: cat ? { id: cat.id, name: cat.name, slug: cat.slug, image: cat.image } : undefined,
+    watermarkLogo: identity.logo,
+    watermarkBrand: identity.brand,
+  };
+}
+
 export default function CategoryPage() {
   const { category: slug } = useParams<{ category: string }>();
-  const [adminOpen, setAdminOpen] = useState(false);
-  const [paneEl, setPaneEl] = useState<HTMLElement | null>(null);
-  const paneRef = useCallback((node: HTMLDivElement | null) => { setPaneEl(node); }, []);
-  const [isDesktop, setIsDesktop] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches);
-  useEffect(() => {
-    const m = window.matchMedia('(min-width: 768px)');
-    const on = () => setIsDesktop(m.matches);
-    on();
-    m.addEventListener?.('change', on);
-    return () => m.removeEventListener?.('change', on);
-  }, []);
-  const [state, setState] = useState<{
-    status: 'loading' | 'ready' | 'notfound';
-    cat?: CategoryDef;
-    template?: string;
-    format?: DynamicFormat | null;
-  }>({ status: 'loading' });
+  const { isDesktop } = useOutletContext<ShellContext>();
+  // Konfigurasi tersimpan langsung dipakai, jadi form terbuka seketika lalu disegarkan di latar.
+  const [cfg, setCfg] = useState(peekConfig);
+  const [checked, setChecked] = useState<{ slug?: string; error: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let off = false;
-    (async () => {
-      try {
-        let cfg;
-        try { cfg = await fetchConfigSWR({ force: true }); }
-        catch { cfg = await fetchConfigSWR(); }
-        if (off) return;
-        const sub = findSubcategory(cfg, slug);
-        if (!sub) { setState({ status: 'notfound' }); return; }
-        const cat = cfg.categories.find(c => c.id === sub.categoryId);
-        const identity = getCategoryIdentity({
-          id: cat?.id,
-          slug: `${cat?.slug ?? ''} ${sub.slug ?? ''}`.trim(),
-          name: `${cat?.name ?? ''} ${sub.name ?? ''}`.trim(),
-          description: `${cat?.description ?? ''} ${sub.description ?? ''}`.trim(),
-        });
-        const catDef: CategoryDef = {
-          slug: sub.slug,
-          name: sub.name,
-          description: sub.description || cat?.description || '',
-          href: `/${sub.slug}`,
-          flow: 'sadewa',
-          photoHint: 'Foto lokasi dan dokumentasi',
-          image: sub.image || cat?.image || '/assets/sadewa.svg',
-          parentCategory: cat ? { id: cat.id, name: cat.name, slug: cat.slug, image: cat.image } : undefined,
-          watermarkLogo: identity.logo,
-          watermarkBrand: identity.brand,
-        };
-        document.title = `SADEWA — ${sub.name}`;
-        setState({ status: 'ready', cat: catDef, template: sub.format?.template || '', format: (sub.format as DynamicFormat) || null });
-      } catch {
-        if (!off) setState({ status: 'notfound' });
-      }
-    })();
+    fetchConfigSWR({ force: true }).then(next => {
+      if (off) return;
+      // Objek lama dipertahankan bila isinya sama supaya form tidak dirender ulang.
+      setCfg(previous => (JSON.stringify(previous) === JSON.stringify(next) ? previous : next));
+      setChecked({ slug, error: '' });
+    }).catch((e: unknown) => {
+      if (!off) setChecked({ slug, error: e instanceof Error ? e.message : 'Periksa koneksi internet lalu coba lagi.' });
+    });
     return () => { off = true; };
-  }, [slug]);
+  }, [slug, attempt]);
 
-  if (state.status === 'loading') {
-    const loadingTitle = humanizeSlug(slug);
-    const loadingSubtitle = 'Memuat formulir laporan...';
-    if (isDesktop) {
-      return (
-        /* Desktop: sidebar + chat pane; topbar & composer sudah terbentuk */
-        <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
-          <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
-            <CategorySidebar activeSlug={slug} onOpenAdmin={() => setAdminOpen(true)} onOpenLaporan={() => setAdminOpen(false)} adminActive={adminOpen} />
-          </div>
-          <div className="relative flex flex-1 min-w-0 h-full min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)]">
-            <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
-            <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} embedded />
-            <div className="relative z-[1] flex-1 min-h-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
-              <main className="mx-auto flex min-h-full w-full min-w-0 max-w-[1320px] flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
-                <div className="h-4" />
-                <LoadingChatIntro title={loadingTitle} />
-                <FormContentSkeleton />
-              </main>
-            </div>
-            <LoadingSubmitBar embedded />
-          </div>
-        </div>
-      );
-    }
-    return (
-      /* Mobile: topbar + submit bar sudah terbentuk, hanya isi form yang skeleton */
-      <div className="relative isolate flex h-dvh flex-col overflow-hidden bg-[var(--wa-app-bg)]">
-        <div className="wa-chat-pattern pointer-events-none absolute inset-0 z-0 opacity-60" />
-        <LoadingTopbar title={loadingTitle} subtitle={loadingSubtitle} />
-        <div className="relative z-[1] flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden wa-scroll overscroll-contain">
-          <main className="mx-auto flex min-h-full w-full min-w-0 flex-col overflow-x-clip px-[max(14px,env(safe-area-inset-left))] pb-6">
-            <div className="h-4" />
-            <FormContentSkeleton />
-          </main>
-        </div>
-        <LoadingSubmitBar />
-      </div>
-    );
+  const sub = useMemo(() => findSubcategory(cfg, slug), [cfg, slug]);
+  const category = useMemo(() => (cfg && sub ? describeCategory(cfg, sub) : null), [cfg, sub]);
+  useEffect(() => { if (category) document.title = `SADEWA — ${category.name}`; }, [category]);
+
+  if (!sub || !category) {
+    if (checked?.slug !== slug) return <LoadingPane title={humanizeSlug(slug)} isDesktop={isDesktop} />;
+    if (checked?.error) return <LoadFailed message={checked.error} onRetry={() => { setChecked(null); setAttempt(n => n + 1); }} />;
+    return <NotFoundPage />;
   }
 
-  if (state.status === 'notfound' || !state.cat) return <NotFoundPage />;
-
   return (
-    <AppProvider scope={state.cat.slug} category={state.cat}>
-      {isDesktop ? (
-        /* Desktop: WhatsApp Web shell (sidebar + chat/form pane) */
-        <div className="flex h-dvh w-full bg-[var(--wa-app-bg)] overflow-hidden">
-          <PortalScopeProvider container={paneEl} scoped={Boolean(paneEl)}>
-            <div className="w-[320px] lg:w-[360px] xl:w-[380px] h-full min-h-0 shrink-0">
-              <CategorySidebar activeSlug={slug} onOpenAdmin={() => setAdminOpen(true)} onOpenLaporan={() => setAdminOpen(false)} adminActive={adminOpen} />
-            </div>
-            <div ref={paneRef} className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col">
-              {adminOpen ? <AdminWorkspace embedded /> : <SadewaReportPage template={state.template ?? ''} format={state.format} embedded />}
-            </div>
-          </PortalScopeProvider>
-        </div>
-      ) : (
-        /* Mobile: full screen form like WhatsApp chat */
-        <div className="min-h-dvh">
-          <SadewaReportPage template={state.template ?? ''} format={state.format} />
-        </div>
-      )}
+    // `key` memisahkan foto dan status tiap subkategori; tanpa ini foto subkategori sebelumnya ikut terbawa.
+    <AppProvider key={category.slug} scope={category.slug} category={category}>
+      <SadewaReportPage template={sub.format?.template || ''} format={sub.format || null} embedded={isDesktop} />
     </AppProvider>
   );
 }

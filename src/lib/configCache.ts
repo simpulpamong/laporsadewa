@@ -18,7 +18,6 @@ interface DynamicField {
   aliases?: string[];
   required?: boolean;
   type?: DynamicFieldType | string;
-  role?: 'lokasi' | 'tanggal' | 'pelapor';
   placeholder?: string;
   options?: string[];
   helper?: string;
@@ -115,18 +114,19 @@ async function fetchFresh(force = false): Promise<DynamicConfig> {
   }
 }
 
+/** Konfigurasi terakhir yang diketahui, tanpa menunggu jaringan. */
+export function peekConfig(): DynamicConfig | null {
+  if (!MEM.data) {
+    const s = readSession();
+    if (s) { MEM.data = s.data; MEM.at = s.at; }
+  }
+  return MEM.data;
+}
+
 /** Stale-while-revalidate: kembalikan cache instan bila ada, revalidasi di latar. Gesit & tetap segar. */
 export async function fetchConfigSWR(opts?: { force?: boolean }): Promise<DynamicConfig> {
   const now = Date.now();
-  if (!opts?.force && MEM.data?.categories.length && now - MEM.at < TTL) return MEM.data;
-  if (!opts?.force && !MEM.data) {
-    const s = readSession();
-    if (s) {
-      MEM.data = s.data;
-      MEM.at = s.at;
-      if (s.data.categories.length && now - s.at < TTL) return s.data;
-    }
-  }
+  if (!opts?.force && peekConfig()?.categories.length && now - MEM.at < TTL) return MEM.data!;
   if (MEM.inflight) {
     return opts?.force || !MEM.data?.categories.length ? MEM.inflight : MEM.data;
   }

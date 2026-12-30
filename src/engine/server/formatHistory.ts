@@ -70,11 +70,7 @@ export function formatOfReport(doc: Record<string, any>, versions: FormatVersion
     ?? versions.find(sameKeys)
     // Format belum pernah diubah sejak riwayat dicatat, jadi hanya ada satu kemungkinan.
     ?? (versions.length === 1 && !doc.formatVersion ? versions[0] : undefined);
-  if (hit) {
-    // Peran kolom adalah pengaturan tampilan, jadi pilihan admin terbaru berlaku juga untuk laporan lama.
-    const role = (key: string) => versions[0].format.fields.find(f => f.key === key)?.role;
-    return { version: hit.version, format: { ...hit.format, fields: hit.format.fields.map(f => ({ ...f, role: role(f.key) ?? f.role })) } };
-  }
+  if (hit) return { version: hit.version, format: hit.format };
 
   const known = (key: string) => versions.flatMap(v => v.format.fields).find(f => f.key === key);
   const fields = own.length ? own : answered.map(key => ({ key, label: known(key)?.label || key }));

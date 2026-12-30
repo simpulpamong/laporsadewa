@@ -171,7 +171,7 @@ export function saveStoredTheme(theme: ThemeMode): void {
 }
 
 /**
- * Hook reaktif untuk komponen mandiri (seperti CategoryLanding & )
+ * Hook reaktif untuk komponen mandiri (seperti CategorySidebar)
  * agar tema dapat diubah dan selalu tersinkronisasi otomatis antar halaman/tab.
  */
 export function useTheme() {

@@ -26,7 +26,7 @@ export default function AdminWorkspace({ embedded = false }: { embedded?: boolea
   }, [theme, loaded]);
   return (
     <section className={cn(
-      'relative flex min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)] animate-[wa-route-enter_.18s_ease-out_both]',
+      'relative flex min-h-0 flex-col overflow-hidden bg-[var(--wa-app-bg)]',
       embedded ? 'h-full w-full flex-1' : 'h-dvh w-full pb-[calc(76px+env(safe-area-inset-bottom))]',
     )}>
 

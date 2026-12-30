@@ -50,7 +50,7 @@ export default function PhotoManager({ buildContext, children, className }: Phot
     <section
       id="dokumentasi-foto"
       className={cn(
-        'relative flex min-w-0 flex-col gap-2.5',
+        'relative flex min-w-0 scroll-mt-20 flex-col gap-2.5 md:scroll-mt-4',
         className,
       )}
       onDragEnter={onDragEnter}

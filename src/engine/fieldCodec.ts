@@ -11,19 +11,12 @@ export type FieldType =
   | 'multiline' | 'location' | 'photo' | 'file'
   | 'select' | 'radio' | 'checklist' | 'table';
 
-/**
- * Peran kolom dalam data umum laporan (daftar Rekap, peta, folder Drive).
- * Dipilih admin per kolom; nama dan label kolomnya bebas.
- */
-export type FieldRole = 'lokasi' | 'tanggal' | 'pelapor';
-
 export interface FormatField {
   key: string;
   label: string;
   aliases?: string[];
   required?: boolean;
   type?: FieldType;
-  role?: FieldRole;
   placeholder?: string;
   /** Pilihan untuk select/radio/checklist; nama kolom untuk tipe table. */
   options?: string[];
